@@ -35,3 +35,17 @@ assert.deepEqual(at(".github/workflows/ci.yml", "          go-version: stable"),
 assert.deepEqual(at(".github/workflows/ci.yml", "          go-version-file: go.mod"), []);       // near-miss key
 assert.ok(scannable("go.mod"));
 console.log("more Go ok");
+
+// --- AWS SDK for JavaScript v2 ----------------------------------------------------------------
+const PKG = '{"dependencies":{"aws-sdk":"^2.1400.0"},"peerDependencies":{"left-pad":"1.0.0"}}';
+assert.deepEqual(at("package.json", PKG), ["Frameworks|aws-sdk (v2)|eol"]);
+assert.deepEqual(at("package.json", '{"peerDependencies":{"aws-sdk":"^2.1.0"}}'), []);           // peer-only
+assert.deepEqual(at("package.json", '{"dependencies":{"aws-sdk":"^2.1.0"}}'), ["Frameworks|aws-sdk (v2)|eol"]);
+assert.deepEqual(at("a.js", 'const AWS = require("aws-sdk");'), ["Frameworks|aws-sdk (v2)|eol"]);
+assert.deepEqual(at("a.ts", 'import AWS from "aws-sdk";'), ["Frameworks|aws-sdk (v2)|eol"]);
+assert.deepEqual(at("a.js", 'const s3 = require("aws-sdk/clients/s3");'), ["Frameworks|aws-sdk (v2)|eol"]);
+assert.deepEqual(at("a.js", 'const s3 = require("@aws-sdk/client-s3");'), []);                   // v3, near-miss
+assert.deepEqual(at("a.js", 'import { S3 } from "@aws-sdk/client-s3";'), []);                    // v3 import
+assert.deepEqual(at("a.js", '// const AWS = require("aws-sdk");'), []);                          // comment
+assert.ok(scannable("package.json"));
+console.log("more aws-sdk ok");

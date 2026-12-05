@@ -1,0 +1,14 @@
+{
+  "checked": "2026-12-05",
+  "libraries": [
+    {
+      "id": "aws-sdk",
+      "name": "AWS SDK for JavaScript v2",
+      "eol": "2025-09-08",
+      "replacement": "AWS SDK for JavaScript v3 (@aws-sdk/client-*)",
+      "source": "https://aws.amazon.com/blogs/developer/announcing-end-of-support-for-aws-sdk-for-javascript-v2/",
+      "quote": "aws sdk for javascript v2 will enter maintenance mode on september 8, 2024 and reach end-of-support on september 8, 2025",
+      "verified": true
+    }
+  ]
+}

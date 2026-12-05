@@ -79,7 +79,34 @@ function goHits(path, line, text, eolHit) {
   return out;
 }
 
-const MORE_RULES = [dotnetHits, goHits];
+// --- AWS SDK for JavaScript v2 --------------------------------------------------------------
+const PKG_JSON = /(^|\/)package\.json$/;
+const CODE_JS = /\.(js|mjs|cjs|jsx|ts|tsx|mts|cts)$/i;
+let lastPkgText, lastPkg;
+const pkgDeps = text => {
+  if (text !== lastPkgText) { lastPkgText = text; try { const j = JSON.parse(text); lastPkg = { ...(j.dependencies ?? {}), ...(j.devDependencies ?? {}) }; } catch { lastPkg = null; } }
+  return lastPkg;
+};
+const awsSdkLib = () => (DATA.libraries ?? []).find(l => l.id === "aws-sdk");
+const AWS_SDK_MSG = l => `AWS SDK for JavaScript v2 reached end of support on ${l.eol}: no more updates or security fixes. It keeps working for now. Move to ${l.replacement}.`;
+const awsSdkHit = l => ({ category: "Frameworks", provider: "AWS", id: "aws-sdk (v2)", date: l.eol, tier: "eol", effect: "unsupported", replacement: l.replacement, source: l.source, message: AWS_SDK_MSG(l) });
+function awsSdkHits(path, line, text) {
+  const l = awsSdkLib();
+  if (!l || fmtDays(l.eol) > 183) return [];
+  if (PKG_JSON.test(path)) {
+    const deps = pkgDeps(text);
+    if (!deps || deps["aws-sdk"] == null) return [];
+    const want = new RegExp(`"aws-sdk"\\s*:\\s*"${String(deps["aws-sdk"]).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`);
+    return want.test(line) ? [awsSdkHit(l)] : [];
+  }
+  if (CODE_JS.test(path)) {
+    const m = line.match(/require\(\s*['"]aws-sdk(?:\/[\w\/.-]+)?['"]\s*\)|\bfrom\s+['"]aws-sdk(?:\/[\w\/.-]+)?['"]|\bimport\s+['"]aws-sdk['"]/);
+    return m ? [awsSdkHit(l)] : [];
+  }
+  return [];
+}
+
+const MORE_RULES = [dotnetHits, goHits, awsSdkHits];
 
 export function moreHits(path, line, text, eolHit) {
   if (COMMENT.test(line)) return [];
