@@ -29,7 +29,7 @@ assert.ok(clean.includes('"gpt-6.2-sol"'));
 assert.ok(out.includes("| File | Line | Was | Now |"), "missing rewrite table");
 assert.ok(out.includes("gpt-5-pro"), "manual hit not listed");
 assert.ok(out.includes("needs a manual migration to the Responses API"));
-assert.ok(out.includes("This proves no retired model IDs remain. It does not prove the new model behaves the same; please run your own tests or evals before merging."));
+assert.ok(out.includes("It does not prove the new model behaves the same; please run your own tests or evals before merging."));
 assert.ok(out.includes("Hits before:") && out.includes("Hits after:"), "missing before/after counts");
 
 console.log("fix ok");

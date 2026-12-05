@@ -69,7 +69,8 @@ export function prBody({ before, after, changes, manual }) {
       md.push(`| ${h.path} | ${h.line} | \`${h.id}\` | needs a manual migration to the Responses API |`);
     md.push("");
   }
-  md.push("This proves no retired model IDs remain. It does not prove the new model behaves the same; please run your own tests or evals before merging.");
+  md.push((manual.length ? "This proves no retired model IDs remain apart from the ones listed under Needs a human." : "This proves no retired model IDs remain.")
+    + " It does not prove the new model behaves the same; please run your own tests or evals before merging.");
   return md.join("\n") + "\n";
 }
 
