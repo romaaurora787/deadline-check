@@ -1,0 +1,17 @@
+name: deadline-check
+description: Scans the repo for OpenAI model IDs that shut down soon; errors on models shutting down 2026-12-11.
+branding:
+  icon: alert-triangle
+  color: red
+inputs:
+  fail-on:
+    description: '"breaks" fails the build on models shut down on 2026-12-11; "none" only annotates and writes the step summary.'
+    required: false
+    default: breaks
+runs:
+  using: composite
+  steps:
+    - run: node "$GITHUB_ACTION_PATH/scan.mjs" "${{ github.workspace }}"
+      shell: bash
+      env:
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
