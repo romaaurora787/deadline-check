@@ -35,7 +35,7 @@ button:disabled{opacity:.5;cursor:wait}
 .hit{background:var(--panel);border:1px solid var(--line);border-radius:0;padding:12px 14px;margin-bottom:10px}
 .hit .top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:0;white-space:nowrap}
-.tag.breaks{background:var(--red-bg);color:var(--red)}.tag.upcoming,.tag.eol{background:var(--amb-bg);color:var(--amb)}.tag.alias,.tag.reroute{background:var(--blue-bg);color:var(--blue)}
+.tag.breaks{background:var(--red-bg);color:var(--red)}.tag.upcoming,.tag.eol{background:var(--amb-bg);color:var(--amb)}.tag.alias,.tag.reroute{background:var(--blue-bg);color:var(--blue)}.tag.listed{background:var(--blue-bg);color:var(--mute)}
 .cat{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:22px 0 8px;font-weight:700}
 .cov{margin-top:20px;border-top:1px solid var(--line)}
 .cov div{display:grid;grid-template-columns:150px 1fr;gap:4px 14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
@@ -75,7 +75,7 @@ footer a{color:inherit}
   <div id="out"></div>
   <details>
     <summary>What counts as a hit, and the full date table</summary>
-    <p>A model ID counts only inside a string or after <code>=</code> / <code>:</code> in config, and must match exactly: <code>"gpt-5"</code> is a hit, <code>"gpt-5.1"</code> is its own (later) entry, a variable called <code>o3</code> is ignored. Bare aliases such as <code>gpt-4o</code> aren't on OpenAI's list, so they're flagged "check", never "breaks". We scan up to 400 code and config files of up to 1 MB each on the default branch; vendored and build folders are skipped.</p>
+    <p>A model ID counts only inside a string or after <code>=</code> / <code>:</code> in config, and must match exactly: <code>"gpt-5"</code> is a hit, <code>"gpt-5.1"</code> is its own (later) entry, a variable called <code>o3</code> is ignored. Bare aliases such as <code>gpt-4o</code> aren't on OpenAI's list, so they're flagged "check", never "breaks". We scan up to 400 code and config files of up to 1 MB each on the default branch; vendored and build folders are skipped. Comments, dict keys, comparisons and display-name fields are skipped; IDs in catalogues (lists of 3+ known IDs), test files and metadata fields are shown under "Also listed", never counted.</p>
     <table id="table"><thead><tr><th>Shutdown</th><th>Model</th><th>Replacement</th></tr></thead><tbody></tbody></table>
   </details>
   <footer>Specfaro: early warning and a proven fix for the APIs you don't control. Built at Accelerate:ME, Manchester. <a href="https://dotte.duckdns.org/">See the full Specfaro site</a>.</footer>
@@ -136,7 +136,7 @@ async function pool(items, n, fn) {
 }
 
 async function scan(repo) {
-  const cached = JSON.parse(store.get("scan2:" + repo) || "null");
+  const cached = JSON.parse(store.get("scan3:" + repo) || "null");
   if (cached && Date.now() - cached.at < CACHE_MS) return cached;
   const meta = await gh(`/repos/${repo}`);
   const branch = meta.default_branch;
@@ -154,7 +154,7 @@ async function scan(repo) {
   });
   hits.sort((a, b) => (a.date || "9").localeCompare(b.date || "9") || a.path.localeCompare(b.path) || a.line - b.line);
   const result = { repo: meta.full_name, branch, scanned: files.length, skipped: eligible.length - files.length, truncated: !!tree.truncated, hits, at: Date.now() };
-  store.set("scan2:" + repo, JSON.stringify(result));
+  store.set("scan3:" + repo, JSON.stringify(result));
   return result;
 }
 
@@ -163,7 +163,8 @@ const withRepo = (url, repo) => url && url + (url.includes("?") ? "&" : "?") + "
 const withSrc = url => url && url + (url.includes("?") ? "&" : "?") + "src=scan";
 
 function render(res) {
-  const breaks = res.hits.filter(h => h.tier === "breaks"), upcoming = res.hits.filter(h => h.tier === "upcoming"), reroute = res.hits.filter(h => h.tier === "reroute"), eol = res.hits.filter(h => h.tier === "eol"), alias = res.hits.filter(h => h.tier === "alias");
+  const counted = res.hits.filter(h => h.tier !== "listed"), listed = res.hits.filter(h => h.tier === "listed");
+  const breaks = counted.filter(h => h.tier === "breaks"), upcoming = counted.filter(h => h.tier === "upcoming"), reroute = counted.filter(h => h.tier === "reroute"), eol = counted.filter(h => h.tier === "eol"), alias = counted.filter(h => h.tier === "alias");
   const files = n => new Set(n.map(h => h.path)).size;
   const n = (k, one, many = one + "s") => `${k} ${k === 1 ? one : many}`;
   let banner;
@@ -175,13 +176,13 @@ function render(res) {
   else banner = `<div class="banner ok">Nothing retired or past its date in ${res.scanned} files.<small>Checked ${ORDER.join(", ").toLowerCase()}. ${alias.length ? `${n(alias.length, "bare alias", "bare aliases")} to check below.` : "Models chosen at runtime (env vars, databases) can't be seen by a static scan."}</small></div>`;
   const hit = h => {
     const past = h.date && daysLeft(h.date) <= 0;
-    const tag = h.tier === "alias" ? "alias, check" : h.tier === "reroute" ? `${h.provider} reroutes ${fmt(h.date)}` : h.tier === "eol" ? (h.date ? `${h.provider} end of life ${fmt(h.date)}` : `${h.provider} removed in newer version`) : !h.date ? `${h.provider} removed` : `${h.provider} ${past ? "shut down" : h.tier === "breaks" ? "breaks" : "shuts down"} ${fmt(h.date)}`;
-    const fix = h.tier === "alias" ? "Not on OpenAI's list. If you depend on a dated snapshot behind it, pin a current model." : `${esc(describe(h))}${h.manual && h.replacement ? " Manual migration, not a plain rename." : ""} <a href="${esc(h.source)}" target="_blank" rel="noopener">Source</a>`;
+    const tag = h.tier === "listed" ? `listed (${h.listedWhy})` : h.tier === "alias" ? "alias, check" : h.tier === "reroute" ? `${h.provider} reroutes ${fmt(h.date)}` : h.tier === "eol" ? (h.date ? `${h.provider} end of life ${fmt(h.date)}` : `${h.provider} removed in newer version`) : !h.date ? `${h.provider} removed` : `${h.provider} ${past ? "shut down" : h.tier === "breaks" ? "breaks" : "shuts down"} ${fmt(h.date)}`;
+    const fix = h.tier === "listed" ? `Not counted: looks like a ${esc(h.listedWhy)} entry, not a call. If this line does send the model: ${esc(describe({ ...h, tier: h.listedAs }))} <a href="${esc(h.source)}" target="_blank" rel="noopener">Source</a>` : h.tier === "alias" ? "Not on OpenAI's list. If you depend on a dated snapshot behind it, pin a current model." : `${esc(describe(h))}${h.manual && h.replacement ? " Manual migration, not a plain rename." : ""} <a href="${esc(h.source)}" target="_blank" rel="noopener">Source</a>`;
     return `<div class="hit"><div class="top"><span class="tag ${h.tier}">${tag}</span><a href="https://github.com/${res.repo}/blob/${encodeURIComponent(res.branch)}/${h.path}#L${h.line}" target="_blank" rel="noopener">${esc(h.path)}:${h.line}</a><b>${esc(h.id)}</b></div><code>${esc(h.snippet)}</code><div class="fix">${fix}</div></div>`;
   };
   const notes = [res.truncated && "GitHub truncated the file list for this very large repo, so some files were not seen.",
                  res.skipped && `${res.skipped} more eligible files were skipped (limit ${MAX_FILES}).`].filter(Boolean);
-  const ctas = res.hits.length
+  const ctas = counted.length
     ? card(withRepo(CONFIG.fixUrl, res.repo), "Fix it for me, free", "We open one pull request that swaps the IDs and adds a test that fails before and passes after. You review and merge.")
       + card(CONFIG.payUrl, "Private repo? Deadline Fix, £49", "Done before Friday. Full refund if it isn't merged by 11 Dec.")
     : "";
@@ -190,9 +191,10 @@ function render(res) {
   const plans = `<div class="cat">Want this on every repo, automatically?</div><div class="cta">`
     + plan("watch", 19, "Watch every repo", "Every repo in your GitHub org, private ones too. Email or Slack before a deadline reaches your code, with the exact lines.")
     + plan("fix", 49, "Watch and fix", "Everything in Watch, plus we open the fix pull requests for you, ready to review and merge.") + `</div>`;
-  const rank = { breaks: 0, upcoming: 1, reroute: 2, eol: 3, alias: 4 };
-  const groups = ORDER.map(c => [c, res.hits.filter(h => (h.category ?? "AI models") === c).sort((a, b) => rank[a.tier] - rank[b.tier] || (a.date || "9").localeCompare(b.date || "9"))]).filter(([, g]) => g.length);
+  const rank = { breaks: 0, upcoming: 1, reroute: 2, eol: 3, alias: 4, listed: 5 };
+  const groups = ORDER.map(c => [c, counted.filter(h => (h.category ?? "AI models") === c).sort((a, b) => rank[a.tier] - rank[b.tier] || (a.date || "9").localeCompare(b.date || "9"))]).filter(([, g]) => g.length);
   $("out").innerHTML = banner + groups.map(([c, g]) => `<div class="cat">${esc(c)} · ${g.length}</div>` + g.map(hit).join("")).join("")
+    + (listed.length ? `<details><summary>Also listed (catalogues, not calls) · ${listed.length}</summary>${listed.map(hit).join("")}</details>` : "")
     + (notes.length ? `<p class="hint">${notes.join(" ")}</p>` : "")
     + plans
     + `<div class="cta">${ctas}${card(withSrc(CONFIG.alertsUrl), "Email me the next deadline", "OpenAI announced 16 shutdowns this year. We'll tell you before the next one hits your code.")}${card(withSrc(CONFIG.loiUrl),"Agency with many client apps?", "One plan watches every client repo. Tell us what it would be worth to you.")}</div>`
