@@ -15,7 +15,7 @@ from urllib.parse import urlsplit, parse_qs
 
 SINCE = datetime(2026, 12, 5, tzinfo=timezone.utc)
 OUT = "/opt/api-agent/web/deadline/stats.json"
-LINE = re.compile(r'\[([^\]]+)\] "GET (\S+) [^"]*" (\d{3}) \S+ "[^"]*" "([^"]*)"')
+LINE = re.compile(r'^(\S+) .*?\[([^\]]+)\] "GET (\S+) [^"]*" (\d{3}) \S+ "[^"]*" "([^"]*)"')
 BOT = re.compile(r"bot|crawl|spider|whatsapp|preview|curl|python|headless|facebookexternalhit|slack|discord|telegram", re.I)
 REPO = re.compile(r"^(?:https?://)?(?:www\.)?(?:github\.com/)?([\w-]+/[\w.-]+?)(?:\.git)?/?$", re.I)
 
@@ -27,30 +27,32 @@ def log_lines():
 
 
 def stats(lines):
-    repos, pings, loads = set(), [], []
+    pings, loads, code = [], [], {}  # code: ip -> times that ip fetched the scanner module
     for line in lines:
         m = LINE.search(line)
-        if not m or m.group(3) not in ("200", "304") or BOT.search(m.group(4)):
+        if not m or m.group(4) not in ("200", "304") or BOT.search(m.group(5)):
             continue
-        t = datetime.strptime(m.group(1), "%d/%b/%Y:%H:%M:%S %z")
-        u = urlsplit(m.group(2))
+        ip, t, u = m.group(1), datetime.strptime(m.group(2), "%d/%b/%Y:%H:%M:%S %z"), urlsplit(m.group(3))
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
         if t < SINCE or q.get("src") == "internal-qa":
             continue
-        repo = REPO.match(q.get("r") or q.get("repo") or "")
-        if u.path == "/deadline/beacon.txt":
+        if u.path == "/deadline/rules.js":
+            code.setdefault(ip, []).append(t)
+        elif u.path == "/deadline/beacon.txt":
             pings.append((t, q))
         elif u.path in ("/deadline/", "/deadline/index.html") and q.get("repo"):
-            loads.append(t)
-        else:
-            continue
-        if repo:
-            repos.add(repo.group(1).lower())
+            loads.append((ip, t, q))
     first = min((t for t, _ in pings), default=None)
+    # Before scan pings existed (5 Dec ~16:05 UTC), a page view counts only if the same visitor then
+    # loaded the scanner code within 2 minutes: link previewers and checkers fetch the HTML only.
+    # ponytail: a browser with rules.js already cached is missed; undercounting is the safe side.
+    ran = [(t, q) for ip, t, q in loads if (first is None or t < first)
+           and any(0 <= (c - t).total_seconds() <= 120 for c in code.get(ip, []))]
+    repos = {r.group(1).lower() for _, q in ran + pings if (r := REPO.match(q.get("r") or q.get("repo") or ""))}
     num = lambda q, k: int(q[k]) if q.get(k, "").isdigit() else 0
     return {
         "repos": len(repos),
-        "scans": len(pings) + sum(1 for t in loads if first is None or t < first),
+        "scans": len(pings) + len(ran),
         "files": sum(num(q, "f") for _, q in pings),
         "problems": sum(num(q, "h") for _, q in pings),
         "breaks": sum(num(q, "b") for _, q in pings),
@@ -65,6 +67,8 @@ if __name__ == "__main__":
         ua = '"https://x/" "Mozilla/5.0 Chrome/158"'
         demo = [
             f'1.2.3.4 - - [05/Dec/2026:14:00:00 +0000] "GET /deadline/?repo=Foo/Bar&src=x HTTP/2.0" 200 1 {ua}',
+            f'1.2.3.4 - - [05/Dec/2026:14:00:01 +0000] "GET /deadline/rules.js?v=1 HTTP/2.0" 200 1 {ua}',
+            f'9.9.9.9 - - [05/Dec/2026:14:00:00 +0000] "GET /deadline/?repo=no/js HTTP/2.0" 200 1 {ua}',
             f'1.2.3.4 - - [05/Dec/2026:15:00:00 +0000] "GET /deadline/beacon.txt?f=40&h=3&b=1&src=x&r=foo/bar HTTP/2.0" 200 0 {ua}',
             f'1.2.3.4 - - [05/Dec/2026:15:01:00 +0000] "GET /deadline/beacon.txt?f=9&h=2&b=0&src=x HTTP/2.0" 200 0 {ua}',
             f'1.2.3.4 - - [05/Dec/2026:15:02:00 +0000] "GET /deadline/beacon.txt?f=9&h=7&b=7&src=internal-qa&r=a/b HTTP/2.0" 200 0 {ua}',
