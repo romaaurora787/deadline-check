@@ -6,70 +6,468 @@
     "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions"
   ],
   "models": [
-    {"id": "gemini-4-argon", "shutdown": "2026-12-15", "replacement": "gemini-4-carbon", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "Effective December 15, 2026, API requests will automatically route to gemini-4-carbon"},
-    {"id": "gemini-3.1-flash-lite", "shutdown": "2027-05-07", "replacement": "gemini-3.5-flash-lite", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "May 7, 2027"},
-    {"id": "gemini-3.1-flash-tts-preview", "shutdown": "2026-12-18", "replacement": "gemini-3.8-flash-tts", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "December 18, 2026"},
-    {"id": "gemini-3-pro-preview", "shutdown": "2026-03-09", "replacement": "gemini-3.1-pro-preview", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "March 9, 2026"},
-    {"id": "gemini-3.1-flash-lite-preview", "shutdown": "2026-05-25", "replacement": "gemini-3.1-flash-lite", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "May 25, 2026"},
-    {"id": "gemini-3.7-flash", "shutdown": "2027-01-28", "replacement": "gemini-4-hydrogen", "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions", "quote": "January 28, 2027"},
-    {"id": "gemini-3.6-flash", "shutdown": "2027-01-28", "replacement": "gemini-4-hydrogen", "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions", "quote": "January 28, 2027"},
-    {"id": "gemini-2.5-pro", "shutdown": "2026-10-20", "replacement": "gemini-3.8-flash", "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions", "quote": "October 20, 2026"},
-    {"id": "gemini-2.5-computer-use-preview-10-2025", "shutdown": "2026-07-28", "replacement": "gemini-3.8-flash", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "July 28, 2026"},
-    {"id": "gemini-2.5-flash", "shutdown": "2026-10-20", "replacement": "gemini-3.8-flash", "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions", "quote": "October 20, 2026"},
-    {"id": "gemini-2.5-flash-lite", "shutdown": "2026-10-20", "replacement": "gemini-3.8-flash", "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions", "quote": "October 20, 2026"},
-    {"id": "gemini-2.5-flash-lite-preview-09-2025", "shutdown": "2026-03-31", "replacement": "gemini-3.1-flash-lite", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "March 31, 2026"},
-    {"id": "gemini-2.5-flash-preview-09-2025", "shutdown": "2026-02-17", "replacement": "gemini-3.5-flash-lite", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "February 17, 2026"},
-    {"id": "gemini-2.0-flash", "shutdown": "2026-06-01", "replacement": "gemini-3.6-flash", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "June 1, 2026"},
-    {"id": "gemini-2.0-flash-001", "shutdown": "2026-06-01", "replacement": "gemini-3.6-flash", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "June 1, 2026"},
-    {"id": "gemini-2.0-flash-lite", "shutdown": "2026-06-01", "replacement": "gemini-3.1-flash-lite", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "June 1, 2026"},
-    {"id": "gemini-2.0-flash-lite-001", "shutdown": "2026-06-01", "replacement": "gemini-3.1-flash-lite", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "June 1, 2026"},
-    {"id": "gemini-2.0-flash-lite-preview", "shutdown": "2025-12-09", "replacement": "gemini-3.1-flash-lite", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "December 9, 2025"},
-    {"id": "gemini-2.0-flash-lite-preview-02-05", "shutdown": "2025-12-09", "replacement": "gemini-3.1-flash-lite", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "December 9, 2025"},
-    {"id": "gemini-2.5-flash-native-audio-preview-12-2025", "shutdown": "2027-03-31", "replacement": "gemini-4-live", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "March 31, 2027"},
-    {"id": "gemini-live-2.5-flash-preview", "shutdown": "2025-12-09", "replacement": "gemini-4-live", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "December 9, 2025"},
-    {"id": "gemini-2.0-flash-live-001", "shutdown": "2025-12-09", "replacement": "gemini-4-live", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "December 9, 2025"},
-    {"id": "gemini-1.5-pro", "shutdown": "2025-09-29", "replacement": null, "source": "https://ai.google.dev/gemini-api/docs/changelog", "quote": "September 29, 2025"},
-    {"id": "gemini-1.5-pro-001", "shutdown": "2025-05-24", "replacement": "gemini-2.5-flash", "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions", "quote": "May 24, 2025"},
-    {"id": "gemini-1.5-pro-002", "shutdown": "2025-09-24", "replacement": "gemini-2.5-flash", "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions", "quote": "September 24, 2025"},
-    {"id": "gemini-1.5-flash", "shutdown": "2025-09-29", "replacement": null, "source": "https://ai.google.dev/gemini-api/docs/changelog", "quote": "September 29, 2025"},
-    {"id": "gemini-1.5-flash-001", "shutdown": "2025-05-24", "replacement": "gemini-2.5-flash-lite", "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions", "quote": "May 24, 2025"},
-    {"id": "gemini-1.5-flash-002", "shutdown": "2025-09-24", "replacement": "gemini-2.5-flash-lite", "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions", "quote": "September 24, 2025"},
-    {"id": "gemini-1.5-flash-8b", "shutdown": "2025-09-29", "replacement": null, "source": "https://ai.google.dev/gemini-api/docs/changelog", "quote": "September 29, 2025"},
-    {"id": "gemini-live-2.5-flash-native-audio", "shutdown": "2026-12-13", "replacement": "gemini-3.8-live", "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions", "quote": "December 13, 2026"},
-    {"id": "gemini-2.5-flash-preview-tts", "shutdown": "2026-12-18", "replacement": "gemini-3.8-flash-tts", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "December 18, 2026"},
-    {"id": "gemini-2.5-pro-preview-tts", "shutdown": "2026-12-18", "replacement": "gemini-3.8-flash-tts", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "December 18, 2026"},
-    {"id": "gemini-embedding-001", "shutdown": "2028-05-14", "replacement": "gemini-embedding-2", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "May 14, 2028"},
-    {"id": "gemini-embedding-2-preview", "shutdown": "2026-11-06", "replacement": "gemini-embedding-2", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "effective November 6, 2026, API requests to gemini-embedding-2-preview route to gemini-embedding-2"},
-    {"id": "text-embedding-004", "shutdown": "2026-01-14", "replacement": "gemini-embedding-2", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "January 14, 2026"},
-    {"id": "text-embedding-005", "shutdown": "2027-04-01", "replacement": null, "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions", "quote": "April 1, 2027"},
-    {"id": "text-multilingual-embedding-002", "shutdown": "2027-04-01", "replacement": null, "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions", "quote": "April 1, 2027"},
-    {"id": "multimodalembedding@001", "shutdown": "2027-04-01", "replacement": null, "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions", "quote": "April 1, 2027"},
-    {"id": "gemini-2.5-flash-image", "shutdown": "2027-03-15", "replacement": "gemini-3.1-flash-lite-image", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "March 15, 2027"},
-    {"id": "gemini-3.1-flash-image-preview", "shutdown": "2026-06-25", "replacement": "gemini-nano-banana-2.1", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "June 25, 2026"},
-    {"id": "gemini-3-pro-image-preview", "shutdown": "2026-06-25", "replacement": "gemini-3-pro-image", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "June 25, 2026"},
-    {"id": "gemini-2.5-flash-image-preview", "shutdown": "2026-01-15", "replacement": "gemini-nano-banana-2.1", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "January 15, 2026"},
-    {"id": "imagen-4.0-generate-001", "shutdown": "2026-06-30", "replacement": "gemini-2.5-flash-image", "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions", "quote": "June 30, 2026"},
-    {"id": "imagen-4.0-ultra-generate-001", "shutdown": "2026-06-30", "replacement": "gemini-2.5-flash-image", "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions", "quote": "June 30, 2026"},
-    {"id": "imagen-4.0-fast-generate-001", "shutdown": "2026-08-17", "replacement": "gemini-nano-banana-2.1", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "August 17, 2026"},
-    {"id": "imagen-4.0-generate-preview-06-06", "shutdown": "2026-02-17", "replacement": "gemini-nano-banana-2.1", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "February 17, 2026"},
-    {"id": "imagen-4.0-ultra-generate-preview-06-06", "shutdown": "2026-02-17", "replacement": "gemini-nano-banana-2.1", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "February 17, 2026"},
-    {"id": "imagen-3.0-generate-002", "shutdown": "2026-06-30", "replacement": "gemini-2.5-flash-image", "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions", "quote": "June 30, 2026"},
-    {"id": "imagen-3.0-generate-001", "shutdown": "2026-06-30", "replacement": "gemini-2.5-flash-image", "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions", "quote": "June 30, 2026"},
-    {"id": "imagegeneration@006", "shutdown": "2026-06-30", "replacement": "gemini-2.5-flash-image", "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions", "quote": "June 30, 2026"},
-    {"id": "imagegeneration@005", "shutdown": "2026-06-30", "replacement": "gemini-2.5-flash-image", "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions", "quote": "June 30, 2026"},
-    {"id": "imagegeneration@004", "shutdown": "2026-06-30", "replacement": "gemini-2.5-flash-image", "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions", "quote": "June 30, 2026"},
-    {"id": "imagegeneration@003", "shutdown": "2026-06-30", "replacement": "gemini-2.5-flash-image", "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions", "quote": "June 30, 2026"},
-    {"id": "imagegeneration@002", "shutdown": "2026-06-30", "replacement": "gemini-2.5-flash-image", "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions", "quote": "June 30, 2026"},
-    {"id": "veo-3.1-lite-generate-preview", "shutdown": "2026-10-22", "replacement": "gemini-omni-1.2-flash", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "October 22, 2026"},
-    {"id": "veo-3.1-generate-preview", "shutdown": "2026-10-22", "replacement": "gemini-omni-1.2-flash", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "October 22, 2026"},
-    {"id": "veo-3.1-fast-generate-preview", "shutdown": "2026-10-22", "replacement": "gemini-omni-1.2-flash", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "October 22, 2026"},
-    {"id": "veo-3.0-generate-001", "shutdown": "2026-06-30", "replacement": "gemini-omni-1.2-flash", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "June 30, 2026"},
-    {"id": "veo-3.0-fast-generate-001", "shutdown": "2026-06-30", "replacement": "gemini-omni-1.2-flash", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "June 30, 2026"},
-    {"id": "veo-2.0-generate-001", "shutdown": "2026-06-30", "replacement": "gemini-omni-1.2-flash", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "June 30, 2026"},
-    {"id": "gemini-omni-1.1-flash", "shutdown": "2026-12-03", "replacement": "gemini-omni-1.2-flash", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "Effective December 3, 2026, the endpoint is automatically routing API requests"},
-    {"id": "gemini-omni-flash-preview", "shutdown": "2026-10-22", "replacement": "gemini-omni-1.2-flash", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "October 22, 2026"},
-    {"id": "gemini-robotics-er-1.6-preview", "shutdown": "2026-08-31", "replacement": "gemini-robotics-er-2-preview", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "August 31, 2026"},
-    {"id": "gemini-robotics-er-1.5-preview", "shutdown": "2026-04-30", "replacement": "gemini-robotics-er-2-preview", "source": "https://ai.google.dev/gemini-api/docs/deprecations", "quote": "April 30, 2026"}
+    {
+      "id": "gemini-4-argon",
+      "shutdown": "2026-12-15",
+      "replacement": "gemini-4-carbon",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "Effective December 15, 2026, API requests will automatically route to gemini-4-carbon"
+    },
+    {
+      "id": "gemini-3.1-flash-lite",
+      "shutdown": "2027-05-07",
+      "replacement": "gemini-3.5-flash-lite",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "May 7, 2027"
+    },
+    {
+      "id": "gemini-3.1-flash-tts-preview",
+      "shutdown": "2026-12-18",
+      "replacement": "gemini-3.8-flash-tts",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "December 18, 2026"
+    },
+    {
+      "id": "gemini-3-pro-preview",
+      "shutdown": "2026-03-09",
+      "replacement": "gemini-3.1-pro-preview",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "March 9, 2026"
+    },
+    {
+      "id": "gemini-3.1-flash-lite-preview",
+      "shutdown": "2026-05-25",
+      "replacement": "gemini-3.1-flash-lite",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "May 25, 2026"
+    },
+    {
+      "id": "gemini-3.7-flash",
+      "shutdown": "2027-01-28",
+      "replacement": "gemini-4-hydrogen",
+      "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions",
+      "quote": "January 28, 2027"
+    },
+    {
+      "id": "gemini-3.6-flash",
+      "shutdown": "2027-01-28",
+      "replacement": "gemini-4-hydrogen",
+      "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions",
+      "quote": "January 28, 2027"
+    },
+    {
+      "id": "gemini-2.5-pro",
+      "shutdown": "2026-10-20",
+      "replacement": "gemini-3.8-flash",
+      "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions",
+      "quote": "October 20, 2026"
+    },
+    {
+      "id": "gemini-2.5-computer-use-preview-10-2025",
+      "shutdown": "2026-07-28",
+      "replacement": "gemini-3.8-flash",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "July 28, 2026"
+    },
+    {
+      "id": "gemini-2.5-flash",
+      "shutdown": "2026-10-20",
+      "replacement": "gemini-3.8-flash",
+      "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions",
+      "quote": "October 20, 2026"
+    },
+    {
+      "id": "gemini-2.5-flash-lite",
+      "shutdown": "2026-10-20",
+      "replacement": "gemini-3.8-flash",
+      "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions",
+      "quote": "October 20, 2026"
+    },
+    {
+      "id": "gemini-2.5-flash-lite-preview-09-2025",
+      "shutdown": "2026-03-31",
+      "replacement": "gemini-3.1-flash-lite",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "March 31, 2026"
+    },
+    {
+      "id": "gemini-2.5-flash-preview-09-2025",
+      "shutdown": "2026-02-17",
+      "replacement": "gemini-3.5-flash-lite",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "February 17, 2026"
+    },
+    {
+      "id": "gemini-2.0-flash",
+      "shutdown": "2026-06-01",
+      "replacement": "gemini-3.6-flash",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "June 1, 2026"
+    },
+    {
+      "id": "gemini-2.0-flash-001",
+      "shutdown": "2026-06-01",
+      "replacement": "gemini-3.6-flash",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "June 1, 2026"
+    },
+    {
+      "id": "gemini-2.0-flash-lite",
+      "shutdown": "2026-06-01",
+      "replacement": "gemini-3.1-flash-lite",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "June 1, 2026"
+    },
+    {
+      "id": "gemini-2.0-flash-lite-001",
+      "shutdown": "2026-06-01",
+      "replacement": "gemini-3.1-flash-lite",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "June 1, 2026"
+    },
+    {
+      "id": "gemini-2.0-flash-lite-preview",
+      "shutdown": "2025-12-09",
+      "replacement": "gemini-3.1-flash-lite",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "December 9, 2025"
+    },
+    {
+      "id": "gemini-2.0-flash-lite-preview-02-05",
+      "shutdown": "2025-12-09",
+      "replacement": "gemini-3.1-flash-lite",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "December 9, 2025"
+    },
+    {
+      "id": "gemini-2.5-flash-native-audio-preview-12-2025",
+      "shutdown": "2027-03-31",
+      "replacement": "gemini-4-live",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "March 31, 2027"
+    },
+    {
+      "id": "gemini-live-2.5-flash-preview",
+      "shutdown": "2025-12-09",
+      "replacement": "gemini-4-live",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "December 9, 2025"
+    },
+    {
+      "id": "gemini-2.0-flash-live-001",
+      "shutdown": "2025-12-09",
+      "replacement": "gemini-4-live",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "December 9, 2025"
+    },
+    {
+      "id": "gemini-1.5-pro",
+      "shutdown": "2025-09-29",
+      "replacement": null,
+      "source": "https://ai.google.dev/gemini-api/docs/changelog",
+      "quote": "September 29, 2025"
+    },
+    {
+      "id": "gemini-1.5-pro-001",
+      "shutdown": "2025-05-24",
+      "replacement": "gemini-2.5-flash",
+      "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions",
+      "quote": "May 24, 2025"
+    },
+    {
+      "id": "gemini-1.5-pro-002",
+      "shutdown": "2025-09-24",
+      "replacement": "gemini-2.5-flash",
+      "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions",
+      "quote": "September 24, 2025"
+    },
+    {
+      "id": "gemini-1.5-flash",
+      "shutdown": "2025-09-29",
+      "replacement": null,
+      "source": "https://ai.google.dev/gemini-api/docs/changelog",
+      "quote": "September 29, 2025"
+    },
+    {
+      "id": "gemini-1.5-flash-001",
+      "shutdown": "2025-05-24",
+      "replacement": "gemini-2.5-flash-lite",
+      "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions",
+      "quote": "May 24, 2025"
+    },
+    {
+      "id": "gemini-1.5-flash-002",
+      "shutdown": "2025-09-24",
+      "replacement": "gemini-2.5-flash-lite",
+      "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions",
+      "quote": "September 24, 2025"
+    },
+    {
+      "id": "gemini-1.5-flash-8b",
+      "shutdown": "2025-09-29",
+      "replacement": null,
+      "source": "https://ai.google.dev/gemini-api/docs/changelog",
+      "quote": "September 29, 2025"
+    },
+    {
+      "id": "gemini-live-2.5-flash-native-audio",
+      "shutdown": "2026-12-13",
+      "replacement": "gemini-3.8-live",
+      "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions",
+      "quote": "December 13, 2026"
+    },
+    {
+      "id": "gemini-2.5-flash-preview-tts",
+      "shutdown": "2026-12-18",
+      "replacement": "gemini-3.8-flash-tts",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "December 18, 2026"
+    },
+    {
+      "id": "gemini-2.5-pro-preview-tts",
+      "shutdown": "2026-12-18",
+      "replacement": "gemini-3.8-flash-tts",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "December 18, 2026"
+    },
+    {
+      "id": "gemini-embedding-001",
+      "shutdown": "2028-05-14",
+      "replacement": "gemini-embedding-2",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "May 14, 2028"
+    },
+    {
+      "id": "gemini-embedding-2-preview",
+      "shutdown": "2026-11-06",
+      "replacement": "gemini-embedding-2",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "effective November 6, 2026, API requests to gemini-embedding-2-preview route to gemini-embedding-2"
+    },
+    {
+      "id": "text-embedding-004",
+      "shutdown": "2026-01-14",
+      "replacement": "gemini-embedding-2",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "January 14, 2026"
+    },
+    {
+      "id": "text-embedding-005",
+      "shutdown": "2027-04-01",
+      "replacement": null,
+      "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions",
+      "quote": "April 1, 2027"
+    },
+    {
+      "id": "text-multilingual-embedding-002",
+      "shutdown": "2027-04-01",
+      "replacement": null,
+      "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions",
+      "quote": "April 1, 2027"
+    },
+    {
+      "id": "multimodalembedding@001",
+      "shutdown": "2027-04-01",
+      "replacement": null,
+      "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions",
+      "quote": "April 1, 2027"
+    },
+    {
+      "id": "gemini-2.5-flash-image",
+      "shutdown": "2027-03-15",
+      "replacement": "gemini-3.1-flash-lite-image",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "March 15, 2027"
+    },
+    {
+      "id": "gemini-3.1-flash-image-preview",
+      "shutdown": "2026-06-25",
+      "replacement": "gemini-nano-banana-2.1",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "June 25, 2026"
+    },
+    {
+      "id": "gemini-3-pro-image-preview",
+      "shutdown": "2026-06-25",
+      "replacement": "gemini-3-pro-image",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "June 25, 2026"
+    },
+    {
+      "id": "gemini-2.5-flash-image-preview",
+      "shutdown": "2026-01-15",
+      "replacement": "gemini-nano-banana-2.1",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "January 15, 2026"
+    },
+    {
+      "id": "imagen-4.0-generate-001",
+      "shutdown": "2026-06-30",
+      "replacement": "gemini-2.5-flash-image",
+      "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions",
+      "quote": "June 30, 2026"
+    },
+    {
+      "id": "imagen-4.0-ultra-generate-001",
+      "shutdown": "2026-06-30",
+      "replacement": "gemini-2.5-flash-image",
+      "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions",
+      "quote": "June 30, 2026"
+    },
+    {
+      "id": "imagen-4.0-fast-generate-001",
+      "shutdown": "2026-08-17",
+      "replacement": "gemini-nano-banana-2.1",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "August 17, 2026"
+    },
+    {
+      "id": "imagen-4.0-generate-preview-06-06",
+      "shutdown": "2026-02-17",
+      "replacement": "gemini-nano-banana-2.1",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "February 17, 2026"
+    },
+    {
+      "id": "imagen-4.0-ultra-generate-preview-06-06",
+      "shutdown": "2026-02-17",
+      "replacement": "gemini-nano-banana-2.1",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "February 17, 2026"
+    },
+    {
+      "id": "imagen-3.0-generate-002",
+      "shutdown": "2026-06-30",
+      "replacement": "gemini-2.5-flash-image",
+      "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions",
+      "quote": "June 30, 2026"
+    },
+    {
+      "id": "imagen-3.0-generate-001",
+      "shutdown": "2026-06-30",
+      "replacement": "gemini-2.5-flash-image",
+      "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions",
+      "quote": "June 30, 2026"
+    },
+    {
+      "id": "imagegeneration@006",
+      "shutdown": "2026-06-30",
+      "replacement": "gemini-2.5-flash-image",
+      "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions",
+      "quote": "June 30, 2026"
+    },
+    {
+      "id": "imagegeneration@005",
+      "shutdown": "2026-06-30",
+      "replacement": "gemini-2.5-flash-image",
+      "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions",
+      "quote": "June 30, 2026"
+    },
+    {
+      "id": "imagegeneration@004",
+      "shutdown": "2026-06-30",
+      "replacement": "gemini-2.5-flash-image",
+      "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions",
+      "quote": "June 30, 2026"
+    },
+    {
+      "id": "imagegeneration@003",
+      "shutdown": "2026-06-30",
+      "replacement": "gemini-2.5-flash-image",
+      "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions",
+      "quote": "June 30, 2026"
+    },
+    {
+      "id": "imagegeneration@002",
+      "shutdown": "2026-06-30",
+      "replacement": "gemini-2.5-flash-image",
+      "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions",
+      "quote": "June 30, 2026"
+    },
+    {
+      "id": "veo-3.1-lite-generate-preview",
+      "shutdown": "2026-10-22",
+      "replacement": "gemini-omni-1.2-flash",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "October 22, 2026"
+    },
+    {
+      "id": "veo-3.1-generate-preview",
+      "shutdown": "2026-10-22",
+      "replacement": "gemini-omni-1.2-flash",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "October 22, 2026"
+    },
+    {
+      "id": "veo-3.1-fast-generate-preview",
+      "shutdown": "2026-10-22",
+      "replacement": "gemini-omni-1.2-flash",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "October 22, 2026"
+    },
+    {
+      "id": "veo-3.0-generate-001",
+      "shutdown": "2026-06-30",
+      "replacement": "gemini-omni-1.2-flash",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "June 30, 2026"
+    },
+    {
+      "id": "veo-3.0-fast-generate-001",
+      "shutdown": "2026-06-30",
+      "replacement": "gemini-omni-1.2-flash",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "June 30, 2026"
+    },
+    {
+      "id": "veo-2.0-generate-001",
+      "shutdown": "2026-06-30",
+      "replacement": "gemini-omni-1.2-flash",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "June 30, 2026"
+    },
+    {
+      "id": "gemini-omni-1.1-flash",
+      "shutdown": "2026-12-03",
+      "replacement": "gemini-omni-1.2-flash",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "Effective December 3, 2026, the endpoint is automatically routing API requests"
+    },
+    {
+      "id": "gemini-omni-flash-preview",
+      "shutdown": "2026-10-22",
+      "replacement": "gemini-omni-1.2-flash",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "October 22, 2026"
+    },
+    {
+      "id": "gemini-robotics-er-1.6-preview",
+      "shutdown": "2026-08-31",
+      "replacement": "gemini-robotics-er-2-preview",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "August 31, 2026"
+    },
+    {
+      "id": "gemini-robotics-er-1.5-preview",
+      "shutdown": "2026-04-30",
+      "replacement": "gemini-robotics-er-2-preview",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "April 30, 2026"
+    },
+    {
+      "id": "deep-research-pro-preview-12-2025",
+      "shutdown": "2026-10-23",
+      "replacement": "deep-research-preview-04-2026",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "October 23, 2026"
+    },
+    {
+      "id": "antigravity-preview-05-2026",
+      "shutdown": "2026-10-05",
+      "replacement": "antigravity-preview-09-2026",
+      "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "quote": "October 5, 2026"
+    }
   ],
   "notes": "Both official pages were reachable and read on 2026-12-05. Scope includes every model ID on those two pages (Gemini, Live, TTS, embedding, Nano Banana/Imagen, Veo, Omni, robotics) with a fixed shutdown or retirement date on or after 2025-12-05. Most quotes are the exact date cell from the source table. The Gemini API page says its shutdown dates are the 'earliest possible dates' and may move later. WHEN THE TWO PLATFORMS DISAGREE, the entry uses the earliest in-window date. Other platform's date and replacement: gemini-2.5-pro and gemini-2.5-flash, Gemini API December 1, 2026 (requests then route to gemini-3.8-flash / gemini-3.5-flash-lite instead of failing). gemini-2.5-flash on Vertex also lists gemini-3.5-flash-lite. gemini-2.5-flash-lite, Gemini API says it is not deprecated, no shutdown date; Vertex also lists gemini-3.5-flash-lite or Gemma 4. text-embedding-004, Vertex April 1, 2027. imagen-4.0-generate-001 and imagen-4.0-ultra-generate-001, Gemini API August 17, 2026 (replacement gemini-nano-banana-2.1). imagen-3.0-generate-002, Gemini API November 10, 2025 (more than 12 months ago, so the Vertex date June 30, 2026 is used). gemini-2.0-flash and gemini-2.0-flash-lite, Vertex June 1, 2026 with replacement gemini-3.5-flash-lite. veo-3.0-generate-001 and veo-2.0-generate-001, Vertex June 30, 2026 with replacement veo-3.1-generate-001; veo-3.0-fast-generate-001, Vertex replacement veo-3.1-fast-generate-001. gemini-4-argon, Vertex says 'October 13, 2027 or later'. gemini-3.7-flash and gemini-3.6-flash, the Gemini API gives no shutdown date (3.7-flash is listed 'N/A' and routes to gemini-3.8-flash). AUTO-ROUTING: for gemini-4-argon, gemini-omni-1.1-flash, gemini-embedding-2-preview and Gemini API gemini-2.5-pro/flash, the Gemini API reroutes requests to the replacement after the date rather than returning errors. ALTERNATE REPLACEMENTS: TTS models (gemini-3.1-flash-tts-preview, gemini-2.5-flash-preview-tts, gemini-2.5-pro-preview-tts) list 'gemini-3.8-flash-tts or gemini-3.8-flash-lite-tts'; Veo 3.0/2.0 GA models also list 'the GA models on the Gemini Enterprise Agent Platform'. Only the first listed replacement is recorded. NOT A FIXED DATE (left out of models): Vertex lists these retirement dates as 'or later' / 'No sooner than'. gemini-4-argon October 13, 2027 or later. gemini-3.8-live September 25, 2027 or later. gemini-3.8-flash September 2, 2027 or later. gemini-3.5-flash-lite July 21, 2027 or later. gemini-3.5-flash May 19, 2027 or later. gemini-3.1-flash-lite May 7, 2027 or later (the Gemini API gives a fixed May 7, 2027, which is used). gemini-3.1-flash-lite-image June 28, 2027 or later. gemini-3-pro-image and gemini-3.1-flash-image May 28, 2027 or later. gemini-omni-1.2-flash November 5, 2027 or later. veo-3.1-generate-001 and veo-3.1-fast-generate-001 May 4, 2027 or later. gemini-embedding-001 'No sooner than May 20, 2028' (the Gemini API gives May 14, 2028, which is used). DEPRECATED WITH NO SHUTDOWN: gemini-3.5-flash on the Gemini API is listed 'N/A' and auto-routes to gemini-3.6-flash. gemini-3-flash-preview, gemini-3.8-live and gemini-3.8-live-extended-thinking list replacements but 'No shutdown date announced'. gemini-3.1-flash-live-preview, gemini-3.5-live-translate-preview, gemini-3.1-flash-image and lyria-3-pro-preview have the same status. AGENTS (managed agent IDs, not models, so left out of models): deep-research-pro-preview-12-2025 shuts down October 23, 2026 (replacement deep-research-preview-04-2026). antigravity-preview-05-2026 shuts down October 5, 2026 (replacement antigravity-preview-09-2026). OUT OF WINDOW (before 2025-12-05) and excluded: gemini-2.5-pro-preview-03-25/05-06/06-05 (December 2, 2025), gemini-2.5-flash-preview-05-20, embedding-001, embedding-gecko-001, gemini-embedding-exp(-03-07), gemini-2.0-flash-preview-image-generation, veo-3.0-(fast-)generate-preview, and Vertex gemini-1.x/PaLM/gecko models. NOT CHECKED: Vertex preview models are not in the Vertex model-versions tables (that page says each preview model's own page lists its version IDs). Those individual pages were not read, so Vertex-only preview retirement dates may be missing."
 }

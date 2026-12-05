@@ -2,10 +2,10 @@
 // page by verify-providers.mjs on 5 Dec 2026) -> providers.js, imported by rules.js in browser and node.
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 
-const NAME = { anthropic: "Anthropic", google: "Google", mistral: "Mistral", xai: "xAI", cohere: "Cohere" };
+const NAME = { anthropic: "Anthropic", google: "Google", mistral: "Mistral", xai: "xAI", cohere: "Cohere", openai: "OpenAI" };
 // What happens to a call after the date, per the provider's own docs:
 // fails = API error; reroutes = silently served by the replacement; either = fails or reroutes.
-const EFFECT = { anthropic: "fails", cohere: "fails", google: "fails", xai: "reroutes", mistral: "either" };
+const EFFECT = { anthropic: "fails", cohere: "fails", google: "fails", xai: "reroutes", mistral: "either", openai: "fails" };
 const OVERRIDE = {
   "gemini-4-argon": "reroutes", "gemini-embedding-2-preview": "reroutes", "gemini-omni-1.1-flash": "reroutes",
   "gemini-2.5-pro": "either", "gemini-2.5-flash": "either", // Vertex retired; Gemini API reroutes

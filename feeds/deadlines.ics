@@ -3336,6 +3336,15 @@ URL:https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model
  -retirement-schedule
 END:VEVENT
 BEGIN:VEVENT
+UID:AI models|deep-research-pro-preview-12-2025|2026-10-23@specfaro
+DTSTART;VALUE=DATE:20261023
+DTEND;VALUE=DATE:20261024
+SUMMARY:Google deep-research-pro-preview-12-2025 — calls fail
+DESCRIPTION:AI models\; replacement: deep-research-preview-04-2026. Sourc
+ e: https://ai.google.dev/gemini-api/docs/deprecations
+URL:https://ai.google.dev/gemini-api/docs/deprecations
+END:VEVENT
+BEGIN:VEVENT
 UID:AI models|gemini-omni-flash-preview|2026-10-22@specfaro
 DTSTART;VALUE=DATE:20261022
 DTEND;VALUE=DATE:20261023
@@ -3441,6 +3450,15 @@ SUMMARY:React Native React Native 0.85 — end of life: no more security fi
  xes
 DESCRIPTION:Packages. Source: https://endoflife.date/react-native
 URL:https://endoflife.date/react-native
+END:VEVENT
+BEGIN:VEVENT
+UID:AI models|antigravity-preview-05-2026|2026-10-05@specfaro
+DTSTART;VALUE=DATE:20261005
+DTEND;VALUE=DATE:20261006
+SUMMARY:Google antigravity-preview-05-2026 — calls fail
+DESCRIPTION:AI models\; replacement: antigravity-preview-09-2026. Source:
+  https://ai.google.dev/gemini-api/docs/deprecations
+URL:https://ai.google.dev/gemini-api/docs/deprecations
 END:VEVENT
 BEGIN:VEVENT
 UID:Packages|Ember 7.2|2026-10-05@specfaro

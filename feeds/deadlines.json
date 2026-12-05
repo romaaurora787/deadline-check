@@ -3342,6 +3342,16 @@
   {
     "cat": "AI models",
     "who": "Google",
+    "what": "deep-research-pro-preview-12-2025",
+    "date": "2026-10-23",
+    "days": -43,
+    "happens": "calls fail",
+    "replacement": "deep-research-preview-04-2026",
+    "source": "https://ai.google.dev/gemini-api/docs/deprecations"
+  },
+  {
+    "cat": "AI models",
+    "who": "Google",
     "what": "gemini-omni-flash-preview",
     "date": "2026-10-22",
     "days": -44,
@@ -3448,6 +3458,16 @@
     "happens": "end of life: no more security fixes",
     "replacement": "",
     "source": "https://endoflife.date/react-native"
+  },
+  {
+    "cat": "AI models",
+    "who": "Google",
+    "what": "antigravity-preview-05-2026",
+    "date": "2026-10-05",
+    "days": -61,
+    "happens": "calls fail",
+    "replacement": "antigravity-preview-09-2026",
+    "source": "https://ai.google.dev/gemini-api/docs/deprecations"
   },
   {
     "cat": "Packages",
