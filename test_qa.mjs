@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { parseRepo, describe } from "./rules.js";
 import { checkLine } from "./checks.js";
-import { DATA } from "./checks-data.js";
+import { DATA } from "./checks-data.js?v=1205qa"; // same module instance checks.js uses
 
 // --- parseRepo --------------------------------------------------------------
 const ok = (s, r) => assert.deepEqual(parseRepo(s), { repo: r }, s);
@@ -82,7 +82,7 @@ let vTotal = 0;
 for (const f of readdirSync(".").filter(f => /\.(html|js|mjs)$/.test(f))) {
   const src = readFileSync(f, "utf8");
   for (const m of src.matchAll(/\?v=([\w]+)/g)) { vTotal++; assert.equal(m[1], "1205qa", `${f}: ${m[0]}`); }
-  if (f !== "index.html") assert.ok(!src.includes("scan2:"), `${f} mentions scan2:`);
+  if (f !== "index.html" && f !== "test_qa.mjs") assert.ok(!src.includes("scan2:"), `${f} mentions scan2:`);
 }
 assert.ok(vTotal >= 10, `only ${vTotal} ?v= found`);
 console.log("versions ok");

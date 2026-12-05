@@ -148,7 +148,7 @@ class RateLimit extends Error {}
 async function gh(path) {
   const tok = store.get("gh_token");
   const r = await fetch("https://api.github.com" + path, { signal: AbortSignal.timeout?.(20000), headers: { Accept: "application/vnd.github+json", ...(tok ? { Authorization: `Bearer ${tok}` } : {}) } });
-  if (r.status === 429 || r.status === 403 && (r.headers.get("retry-after") || r.headers.get("x-ratelimit-remaining") === "0")) throw new RateLimit(r.headers.get("x-ratelimit-reset") || r.headers.get("retry-after") || "");
+  if (r.status === 429 || r.status === 403 && (r.headers.get("retry-after") || r.headers.get("x-ratelimit-remaining") === "0")) throw new RateLimit(r.headers.get("x-ratelimit-reset") || (+r.headers.get("retry-after") ? String(Math.ceil(Date.now() / 1000) + +r.headers.get("retry-after")) : ""));
   if (r.status === 401) { store.set("gh_token", ""); throw new Error("That token was rejected. It has been removed; try again."); }
   if (r.status === 404) throw new Error("not-found");
   if (r.status === 409) return { tree: [] }; // empty repo
@@ -217,9 +217,9 @@ function render(res) {
   const n = (k, one, many = one + "s") => `${k} ${k === 1 ? one : many}`;
   let banner;
   const dead = breaks.filter(h => !h.date || daysLeft(h.date) <= 0), friday = breaks.filter(h => h.date && daysLeft(h.date) > 0);
-  const calls = (x, what) => `${n(x.length, "line")} in ${n(files(x), "file")} ${what}`;
+  const calls = (x, one, many) => `${n(x.length, "line")} in ${n(files(x), "file")} ${x.length === 1 ? one : many}`;
   const later = [upcoming.length && `${n(upcoming.length, "line")} hit a later shutdown (earliest ${fmt(upcoming[0].date)})`, reroute.length && `${n(reroute.length, "model call")} silently served by a different model`, eol.length && `${n(eol.length, "line")} on a runtime or package past or near end of life`].filter(Boolean).join(". ");
-  if (breaks.length) banner = `<div class="banner bad">${[dead.length && calls(dead, "already fail"), friday.length && calls(friday, `stop working by Fri 11 Dec (${dys(left)})`)].filter(Boolean).join(". ")}.<small>${later ? later + ". " : ""}Each result names the replacement and links the official source.</small></div>`;
+  if (breaks.length) banner = `<div class="banner bad">${[dead.length && calls(dead, "already fails", "already fail"), friday.length && calls(friday, `stops working by Fri 11 Dec (${dys(left)})`, `stop working by Fri 11 Dec (${dys(left)})`)].filter(Boolean).join(". ")}.<small>${later ? later + ". " : ""}Each result names the replacement and links the official source.</small></div>`;
   else if (later) banner = `<div class="banner warn">Nothing fails on Friday, but ${n(upcoming.length + reroute.length + eol.length, "line")} need${upcoming.length + reroute.length + eol.length === 1 ? "s" : ""} attention.<small>${later}.</small></div>`;
   else if (!res.scanned) banner = `<div class="banner warn">No code or config files here to check.</div>`;
   else if (res.skipped || res.failed || res.truncated) banner = `<div class="banner warn">Partial scan: nothing found in the ${res.scanned} files read, out of ${res.scanned + res.failed + res.skipped}.<small>${alias.length ? `${n(alias.length, "bare alias", "bare aliases")} to check below. ` : ""}Big repos are only sampled here (likely model and config files first). The GitHub Action checks every file: <code>uses: koopatroopa787/deadline-check@v1</code></small></div>`;
@@ -260,8 +260,8 @@ async function run(input, push = true) {
   if (p.error === "account") { $("status").innerHTML = `That's an account, not a repo. Paste one of its repos, like github.com/${esc(p.owner)}/repo-name.`; return; }
   if (!p.repo) { $("status").textContent = "Paste a GitHub repo, like github.com/owner/repo."; return; }
   const repo = p.repo, id = ++runId, alive = () => id === runId;
-  const cur = new URLSearchParams(location.search).get("repo");
-  if (push) history[cur === repo ? "replaceState" : "pushState"](null, "", "?repo=" + encodeURIComponent(repo) + (SRC ? "&src=" + encodeURIComponent(SRC) : ""));
+  const cur = parseRepo(new URLSearchParams(location.search).get("repo")).repo;
+  if (push) history[cur === repo ? "replaceState" : "pushState"](null, "", "?repo=" + repo + (SRC ? "&src=" + encodeURIComponent(SRC) : ""));
   $("go").disabled = true; $("tf").querySelector("button").disabled = true;
   $("out").innerHTML = ""; $("token").style.display = "none";
   $("status").textContent = `Reading ${repo}…`;
