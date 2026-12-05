@@ -1,0 +1,1 @@
+MODEL = "gpt-6.2-sol"

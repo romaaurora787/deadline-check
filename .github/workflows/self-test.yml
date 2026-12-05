@@ -1,0 +1,17 @@
+name: self-test
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node test_rules.mjs
+      - run: node test_fix.mjs
+      - name: Run deadline-check on fixtures
+        uses: ./
+        with:
+          fail-on: none
+      - name: Assert hit count
+        run: |
+          INPUT_FAIL_ON=none node scan.mjs fixtures --json > hits.json
+          node -e 'const h=require("./hits.json");if(h.length!==2){console.error("expected 2 hits, got "+h.length);process.exit(1)}console.log("hit count ok")'
