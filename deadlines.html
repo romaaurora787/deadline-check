@@ -80,7 +80,7 @@ footer a{color:inherit}
 <div class="wrap">
   <div class="eyebrow"><a href="./">← Scan a repo</a></div>
   <h1>Every API deadline we track</h1>
-  <p class="lede" id="lede">Model shutdowns, runtime end-of-life, GitHub Actions retirements, cloud function runtimes and removed APIs. Each row has its date, what happens after it, the replacement and a link to the vendor's own page. The <a href="./">repo scan</a> checks all of these at once.</p>
+  <p class="lede" id="lede">Model shutdowns, runtime and package end-of-life, GitHub Actions retirements, cloud function runtimes and removed APIs. Each row has its date, what happens after it, the replacement and a link to the vendor's own page. The <a href="./">repo scan</a> checks all of these at once.</p>
 
   <div class="stats" id="stats"></div>
 
@@ -91,7 +91,7 @@ footer a{color:inherit}
   <h2>All deadlines</h2>
   <div class="chips" id="cats" role="group" aria-label="Category"></div>
   <div class="controls">
-    <input id="q" type="search" placeholder="Search: gpt-5, bedrock, node 18, stripe…" aria-label="Search deadlines" autocomplete="off" spellcheck="false">
+    <input id="q" type="search" placeholder="Search: gpt-5, bedrock, node 16, angular 20, stripe… (press / to search)" aria-label="Search deadlines" autocomplete="off" spellcheck="false">
     <select id="prov" aria-label="Provider"><option value="">All providers</option></select>
     <select id="when" aria-label="When">
       <option value="">Any date</option><option value="passed">Already passed</option><option value="30">Next 30 days</option><option value="183">Next 6 months</option><option value="later">Later</option><option value="upgrade">On upgrade (no date)</option>
@@ -107,7 +107,7 @@ footer a{color:inherit}
   <footer>Specfaro: early warning and a proven fix for the APIs you don't control. Every date is copied from the linked vendor page and checked against it; we drop anything we can't find there. <a href="https://dotte.duckdns.org/">See the full Specfaro site</a>.</footer>
 </div>
 <script type="module">
-import { rows, CATS, TODAY, days, fmt, host } from "./rows.js?v=1205npm";
+import { rows, CATS, TODAY, days, fmt, host, search } from "./rows.js?v=1205s";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -157,6 +157,9 @@ $("bars").onmousemove = e => {
 $("bars").onmouseleave = () => (tip.style.display = "none");
 $("bars").onclick = e => { const b = e.target.closest("button"); if (!b) return; state.month = state.month === b.dataset.m ? "" : b.dataset.m; state.when = ""; $("when").value = ""; render(); };
 
+// "/" jumps to search from anywhere on the page; desktop visitors land in the box.
+addEventListener("keydown", e => { if (e.key === "/" && document.activeElement !== $("q")) { e.preventDefault(); $("q").focus(); } });
+if (matchMedia("(pointer:fine)").matches) $("q").focus();
 $("q").oninput = () => { state.q = $("q").value; state.shown = 100; render(); };
 $("prov").onchange = () => { state.prov = $("prov").value; render(); };
 $("when").onchange = () => { state.when = $("when").value; state.month = ""; render(); };
@@ -164,10 +167,8 @@ $("more").onclick = () => { state.shown += 200; render(); };
 
 const WHEN = { passed: r => r.when === "passed", 30: r => r.when === "soon", 183: r => r.when === "soon" || r.when === "near", later: r => r.when === "later", upgrade: r => r.when === "upgrade" };
 const filtered = () => {
-  const words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
-  return rows.filter(r => (!state.cat || r.cat === state.cat) && (!state.prov || r.who === state.prov)
-    && (!state.when || WHEN[state.when](r)) && (!state.month || (r.date && ym(r.date) === state.month))
-    && words.every(w => r.text.includes(w)));
+  return search(rows.filter(r => (!state.cat || r.cat === state.cat) && (!state.prov || r.who === state.prov)
+    && (!state.when || WHEN[state.when](r)) && (!state.month || (r.date && ym(r.date) === state.month))), state.q);
 };
 const tag = r => r.when === "upgrade" ? `<span class="tag upgrade">on upgrade</span>`
   : r.when === "passed" ? `<span class="tag passed">passed</span>` : `<span class="tag ${r.when}">in ${r.days} day${r.days === 1 ? "" : "s"}</span>`;

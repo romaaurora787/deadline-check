@@ -1,7 +1,7 @@
 // Non-model checks: runtime end-of-life, GitHub Actions, cloud function runtimes, pinned API
 // versions and removed API fields. Each returns hits shaped like model hits (rules.js), with a
 // ready-made `message`, a `category` and a `source`. None of them ever counts as "alias".
-import { DATA } from "./checks-data.js?v=1205npm";
+import { DATA } from "./checks-data.js?v=1205s";
 
 const TODAY = () => new Date().toISOString().slice(0, 10);
 const fmtDays = date => Math.ceil((Date.parse(date + "T00:00:00Z") - Date.now()) / 864e5);
@@ -9,7 +9,7 @@ const fmtDays = date => Math.ceil((Date.parse(date + "T00:00:00Z") - Date.now())
 // --- runtime end-of-life (endoflife.date) ---------------------------------------------------
 export const EOL_NAME = { nodejs: "Node.js", python: "Python", ruby: "Ruby", php: "PHP", go: "Go", dotnet: ".NET" };
 // npm packages with dated end-of-life cycles on endoflife.date (purl pkg:npm/...): package -> [product, name].
-const NPM = { "@adonisjs/core": ["adonisjs", "AdonisJS"], "@angular/core": ["angular", "Angular"], angular: ["angularjs", "AngularJS"],
+export const NPM = { "@adonisjs/core": ["adonisjs", "AdonisJS"], "@angular/core": ["angular", "Angular"], angular: ["angularjs", "AngularJS"],
   bootstrap: ["bootstrap", "Bootstrap"], "ember-source": ["emberjs", "Ember"], eslint: ["eslint", "ESLint"], express: ["express", "Express"],
   grunt: ["grunt", "Grunt"], "@ionic/core": ["ionic", "Ionic"], "jquery-ui": ["jquery-ui", "jQuery UI"], next: ["nextjs", "Next.js"],
   nuxt: ["nuxt", "Nuxt"], protractor: ["protractor", "Protractor"], quasar: ["quasar", "Quasar"], "react-native": ["react-native", "React Native"],

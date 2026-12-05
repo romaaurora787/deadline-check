@@ -2,8 +2,8 @@
 // https://developers.openai.com/api/docs/deprecations (checked 5 Dec 2026, 10:00 UK).
 // Shared by the scan page (browser) and the GitHub Action (node scan.mjs).
 
-import { EXTRA } from "./providers.js?v=1205npm";
-import { checkLine, CHECK_FILES } from "./checks.js?v=1205npm";
+import { EXTRA } from "./providers.js?v=1205s";
+import { checkLine, CHECK_FILES } from "./checks.js?v=1205s";
 
 export const SOURCE = "https://developers.openai.com/api/docs/deprecations";
 

@@ -1,6 +1,6 @@
 // The Specfaro site's "Deadlines" section and "Closing soon" rail, drawn from rows.js.
 // Loaded at runtime by the site (frontend/src/main.tsx), so the data lives in one place: /deadline/.
-import { rows, CATS, fmt, host } from "./rows.js?v=1205npm";
+import { rows, CATS, fmt, host, search } from "./rows.js?v=1205s";
 
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const when = r => r.when === "upgrade" ? "On upgrade" : r.when === "passed" ? "Passed" : `In ${r.days} day${r.days === 1 ? "" : "s"}`;
@@ -55,8 +55,7 @@ export function mountRadar(el) {
     <div class="radar-foot"><button type="button" class="button tertiary radar-more">Show more</button><a class="text-button" href="/deadline/deadlines.html">Open the full list: chart, filters, CSV and JSON</a></div>`;
   const list = el.querySelector(".radar-list"), count = el.querySelector(".radar-count"), more = el.querySelector(".radar-more");
   const draw = () => {
-    const words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
-    const hits = rows.filter(r => (!state.cat || r.cat === state.cat) && words.every(w => r.text.includes(w)));
+    const hits = search(rows.filter(r => !state.cat || r.cat === state.cat), state.q);
     count.textContent = `${hits.length} deadline${hits.length === 1 ? "" : "s"}${state.cat ? ` in ${state.cat}` : ""}${state.q ? ` matching “${state.q}”` : ""}, soonest first.`;
     list.innerHTML = hits.slice(0, state.shown).map(r => `<li class="radar-row" data-when="${r.when}">
       <span class="radar-when"><b>${r.date ? fmt(r.date) : "No date"}</b><small>${when(r)}</small></span>

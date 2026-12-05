@@ -73,7 +73,8 @@ footer a{color:inherit}
   <div id="out"></div>
   <div class="hint">One scan also checks everything else in the repo that has an official end date. Every date comes from the vendor's own page, linked below and on each result.</div>
   <div class="cov" id="cov" aria-label="What we check"></div>
-  <p class="hint"><a href="deadlines.html"><b>Browse every deadline we track</b></a>: search, filter by month or provider, and download the list as CSV or JSON.</p>
+  <form action="deadlines.html" role="search" style="margin-top:18px"><input name="q" type="search" placeholder="Is it tracked? node 16, gpt-5, angular 20, stripe…" aria-label="Search every deadline we track" autocomplete="off" spellcheck="false"><button>Search</button></form>
+  <p class="hint">Search every deadline we track, or <a href="deadlines.html"><b>browse them all</b></a>: filter by month or provider, download CSV or JSON.</p>
   <details>
     <summary>What counts as a hit, and the full date table</summary>
     <p>A model ID counts only inside a string or after <code>=</code> / <code>:</code> in config, and must match exactly: <code>"gpt-5"</code> is a hit, <code>"gpt-5.1"</code> is its own (later) entry, a variable called <code>o3</code> is ignored. Bare aliases such as <code>gpt-4o</code> aren't on OpenAI's list, so they're flagged "check", never "breaks". We scan up to 400 code and config files of up to 1 MB each on the default branch; vendored and build folders are skipped.</p>
@@ -89,8 +90,8 @@ addEventListener("unhandledrejection", e => say("Something went wrong: " + (e.re
 setTimeout(() => { if (!window.scanReady) say("The scanner didn't load. Reload the page (Ctrl+Shift+R, or Cmd+Shift+R on a Mac)."); }, 10000);
 </script>
 <script type="module">
-import { RULES, SOURCE, PROVIDERS, scannable, scanText, daysLeft, describe } from "./rules.js?v=1205npm";
-import { coverage, CHECK_FILES } from "./checks.js?v=1205npm";
+import { RULES, SOURCE, PROVIDERS, scannable, scanText, daysLeft, describe } from "./rules.js?v=1205s";
+import { coverage, CHECK_FILES } from "./checks.js?v=1205s";
 
 // ponytail: fill these from Akshita's landing page once it is deployed; empty = card hidden.
 const CONFIG = {
