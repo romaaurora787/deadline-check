@@ -16,11 +16,12 @@ a{color:var(--ink)}
 <p>We're checking whether enough teams want this before we build it. Nothing has been charged, and this page didn't save any of your details.</p>
 <p>If you'd like it at this price when it launches, join the early list:</p>
 <a class="btn" id="join" href="https://romaaurora787.github.io/specfaro/">Get early access</a>
-<p class="mute">Meanwhile the free scan and the <a href="https://github.com/koopatroopa787/deadline-check">GitHub Action</a> keep working. <a id="back" href="./">Back to the scan</a></p>
+<p class="mute"><a href="/#pricing">Compare Free, Plus and Pro</a>. Meanwhile the free scan and the <a href="https://github.com/koopatroopa787/deadline-check">GitHub Action</a> keep working. <a id="back" href="./">Back to the scan</a></p>
 </main><script>
 const q = new URLSearchParams(location.search), esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const PLANS = { watch: ["Watch every repo", "every repo in your org, private ones too, with an email or Slack alert before each deadline reaches your code"], fix: ["Watch and fix", "everything in Watch, plus fix pull requests opened for you"] };
-const id = PLANS[q.get("plan")] ? q.get("plan") : "watch", price = /^\d{1,3}$/.test(q.get("price") || "") ? q.get("price") : "", repo = q.get("repo") || "", src = q.get("src") || "direct";
+const PLUS = ["Plus", "every repo in your org, private ones too, with an email or Slack alert before each deadline reaches your code"], PRO = ["Pro", "everything in Plus, and fix pull requests opened for you"];
+const PLANS = { plus: PLUS, pro: PRO, watch: PLUS, fix: PRO }; // watch/fix: links from the first version of the cards
+const id = PLANS[q.get("plan")] ? q.get("plan") : "plus", price = /^\d{1,3}$/.test(q.get("price") || "") ? q.get("price") : "", repo = q.get("repo") || "", src = q.get("src") || "direct";
 document.getElementById("pick").innerHTML = `You picked <b>${esc(PLANS[id][0])}${price ? ` at $${esc(price)}/month` : ""}</b>: ${esc(PLANS[id][1])}.`;
 const p = new URLSearchParams({ plan: id, price, src: "early-" + src }); if (repo) p.set("repo", repo);
 document.getElementById("join").href = "https://romaaurora787.github.io/specfaro/?" + p;

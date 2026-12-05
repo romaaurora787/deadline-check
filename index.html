@@ -37,6 +37,7 @@ button:disabled{opacity:.5;cursor:wait}
 .tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:0;white-space:nowrap}
 .tag.breaks{background:var(--red-bg);color:var(--red)}.tag.upcoming,.tag.eol{background:var(--amb-bg);color:var(--amb)}.tag.alias,.tag.reroute{background:var(--blue-bg);color:var(--blue)}
 .cat{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:22px 0 8px;font-weight:700}
+.cat a{color:var(--ink);margin-left:8px}
 .cov{margin-top:20px;border-top:1px solid var(--line)}
 .cov div{display:grid;grid-template-columns:150px 1fr;gap:4px 14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
 .cov b{font-weight:600}.cov b a.catlink{color:var(--ink);font-size:14px;margin:0}.cov span{color:var(--mute);min-width:0}.cov a{display:inline-block;color:var(--mute);font-size:13px;margin-right:10px}
@@ -187,9 +188,9 @@ function render(res) {
     : "";
   // Price test (5 Dec): paid plans aren't built yet; early.html says so and counts interest per plan via the access log.
   const plan = (id, price, title, body) => card(`early.html?plan=${id}&price=${price}&repo=${encodeURIComponent(res.repo)}&src=${encodeURIComponent(SRC || "direct")}`, `${title} · $${price}/month`, body);
-  const plans = `<div class="cat">Want this on every repo, automatically?</div><div class="cta">`
-    + plan("watch", 19, "Watch every repo", "Every repo in your GitHub org, private ones too. Email or Slack before a deadline reaches your code, with the exact lines.")
-    + plan("fix", 49, "Watch and fix", "Everything in Watch, plus we open the fix pull requests for you, ready to review and merge.") + `</div>`;
+  const plans = `<div class="cat">Want this on every repo, automatically? <a href="/#pricing">Compare Free, Plus and Pro</a></div><div class="cta">`
+    + plan("plus", 19, "Plus: watch every repo", "Every repo in your GitHub org, private ones too. Email or Slack before a deadline reaches your code, with the exact lines.")
+    + plan("pro", 49, "Pro: watch and fix", "Everything in Plus, and we open the fix pull requests for you, ready to review and merge.") + `</div>`;
   const rank = { breaks: 0, upcoming: 1, reroute: 2, eol: 3, alias: 4 };
   const groups = ORDER.map(c => [c, res.hits.filter(h => (h.category ?? "AI models") === c).sort((a, b) => rank[a.tier] - rank[b.tier] || (a.date || "9").localeCompare(b.date || "9"))]).filter(([, g]) => g.length);
   $("out").innerHTML = banner + groups.map(([c, g]) => `<div class="cat">${esc(c)} · ${g.length}</div>` + g.map(hit).join("")).join("")
