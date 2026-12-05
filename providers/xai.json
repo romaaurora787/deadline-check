@@ -1,0 +1,31 @@
+{
+  "provider": "xai",
+  "checked": "2026-12-05",
+  "sources": [
+    "https://docs.x.ai/docs/models",
+    "https://docs.x.ai/docs/release-notes",
+    "https://docs.x.ai/llms.txt",
+    "https://docs.grok.com/developers/models.md",
+    "https://docs.grok.com/developers/release-notes.md",
+    "https://docs.grok.com/developers/migration/may-15-retirement.md",
+    "https://docs.grok.com/developers/migration/imagine-image-quality-nov-2.md",
+    "https://docs.grok.com/developers/model-capabilities/audio/speech-to-speech.md",
+    "https://docs.grok.com/developers/model-capabilities/audio/speech-to-text.md",
+    "https://docs.grok.com/developers/rest-api-reference/inference/legacy.md",
+    "https://docs.grok.com/developers/models/grok-imagine-video.md"
+  ],
+  "models": [
+    {"id": "grok-4-1-fast-reasoning", "shutdown": "2026-05-15", "replacement": "grok-4.3", "source": "https://docs.grok.com/developers/migration/may-15-retirement.md", "quote": "Effective May 15, 2026 at 12:00 PM PT"},
+    {"id": "grok-4-1-fast-non-reasoning", "shutdown": "2026-05-15", "replacement": "grok-4.3", "source": "https://docs.grok.com/developers/migration/may-15-retirement.md", "quote": "Effective May 15, 2026 at 12:00 PM PT"},
+    {"id": "grok-4-fast-reasoning", "shutdown": "2026-05-15", "replacement": "grok-4.3", "source": "https://docs.grok.com/developers/migration/may-15-retirement.md", "quote": "Effective May 15, 2026 at 12:00 PM PT"},
+    {"id": "grok-4-fast-non-reasoning", "shutdown": "2026-05-15", "replacement": "grok-4.3", "source": "https://docs.grok.com/developers/migration/may-15-retirement.md", "quote": "Effective May 15, 2026 at 12:00 PM PT"},
+    {"id": "grok-4-0709", "shutdown": "2026-05-15", "replacement": "grok-4.3", "source": "https://docs.grok.com/developers/migration/may-15-retirement.md", "quote": "Effective May 15, 2026 at 12:00 PM PT"},
+    {"id": "grok-code-fast-1", "shutdown": "2026-05-15", "replacement": "grok-build-0.1", "source": "https://docs.grok.com/developers/migration/may-15-retirement.md", "quote": "Effective May 15, 2026 at 12:00 PM PT"},
+    {"id": "grok-3", "shutdown": "2026-05-15", "replacement": "grok-4.3", "source": "https://docs.grok.com/developers/migration/may-15-retirement.md", "quote": "Effective May 15, 2026 at 12:00 PM PT"},
+    {"id": "grok-imagine-image-pro", "shutdown": "2026-05-15", "replacement": "grok-imagine-image-2.0", "source": "https://docs.grok.com/developers/migration/may-15-retirement.md", "quote": "Effective May 15, 2026 at 12:00 PM PT"},
+    {"id": "grok-voice-transcribe-1.0", "shutdown": "2026-10-02", "replacement": "grok-voice-transcribe-2.0", "source": "https://docs.x.ai/docs/release-notes", "quote": "is deprecated and reaches end of life on October 2, 2026"},
+    {"id": "grok-imagine-image-quality", "shutdown": "2026-11-02", "replacement": "grok-imagine-image-2.0", "source": "https://docs.grok.com/developers/migration/imagine-image-quality-nov-2.md", "quote": "Effective November 2, 2026"},
+    {"id": "grok-build-0.1", "shutdown": "2026-11-19", "replacement": null, "source": "https://docs.x.ai/docs/release-notes", "quote": "reached end of life on November 19, 2026 and is no longer served on the API"}
+  ],
+  "notes": "docs.x.ai/llms.txt says the official docs now live at docs.grok.com (company name shown as SpaceXSI), so docs.grok.com pages are treated as official. The docs.x.ai and docs.grok.com release notes pages have the same content. https://docs.x.ai/developers/deprecations returned 404. Model pages for grok-3-mini and grok-build-0.1 on docs.grok.com also returned 404. No standalone deprecations page was found; dates come from the release notes and the two migration guides. Retired slugs mostly still resolve and are silently redirected: the May 15, 2026 slugs go to grok-4.3 (reasoning ones at low effort, non-reasoning ones and grok-3 at none effort), grok-voice-transcribe-1.0 goes to grok-voice-transcribe-2.0, and grok-imagine-image-quality goes to grok-imagine-image-2.0 with quality=low. grok-build-0.1 is the exception: it is 'no longer served on the API'. Replacement caveats: (1) grok-code-fast-1's official replacement/redirect target was grok-build-0.1, which itself reached end of life on 2026-11-19. No page says where grok-code-fast-1 goes after that. (2) grok-imagine-image-pro was first redirected to grok-imagine-image-quality (May 15 guide). The Nov 2 guide says pro requests now follow it to grok-imagine-image-2.0, so that is listed. (3) No page names a replacement for grok-build-0.1. Deprecated with no shutdown date (not listed in models): grok-voice-2.0 (deprecated Oct 2026; upgrade to grok-voice-3.0 or grok-voice-latest). The Anthropic-compatible /v1/messages and completions endpoints are also marked 'fully deprecated' with no date, but these are endpoints, not model IDs. The release notes give no retirement date for older IDs such as grok-2-1212, grok-2-vision-1212, grok-beta or grok-vision-beta, so they are not listed."
+}

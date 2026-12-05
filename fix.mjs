@@ -30,7 +30,7 @@ export function fix(dir) {
       const newLine = oldLine.replace(boundary(h.id), m => m.replace(h.id, h.replacement));
       if (newLine === oldLine) continue;
       lines[h.line - 1] = newLine;
-      changes.push({ path: h.path, line: h.line, id: h.id, replacement: h.replacement });
+      changes.push({ path: h.path, line: h.line, id: h.id, replacement: h.replacement, source: h.source });
     }
     writeFileSync(file, lines.join("\n"));
   }
@@ -47,13 +47,13 @@ export function fix(dir) {
 
 const counts = hits => {
   const c = t => hits.filter(h => h.tier === t).length;
-  return `${hits.length} (${c("breaks")} breaks, ${c("upcoming")} upcoming, ${c("alias")} alias)`;
+  return `${hits.length} (${c("breaks")} breaks, ${c("upcoming")} upcoming, ${c("reroute")} reroute, ${c("alias")} alias)`;
 };
 
 export function prBody({ before, after, changes, manual }) {
   const md = [
     "## deadline-check auto-fix", "",
-    `Replaced retired OpenAI model IDs with their recommended replacements. Source: ${SOURCE}`, "",
+    `Replaced retired model IDs with the replacements their providers recommend. Sources: ${[...new Set(changes.map(c => c.source))].join(", ") || SOURCE}`, "",
     `- Hits before: **${counts(before)}**`,
     `- Hits after: **${counts(after)}**`, "",
   ];
@@ -65,7 +65,7 @@ export function prBody({ before, after, changes, manual }) {
   if (manual.length) {
     md.push("### Needs a human", "", "| File | Line | Model | Note |", "|---|---|---|---|");
     for (const h of manual)
-      md.push(`| ${h.path} | ${h.line} | \`${h.id}\` | needs a manual migration to the Responses API |`);
+      md.push(`| ${h.path} | ${h.line} | \`${h.id}\` | ${h.provider === "OpenAI" ? "needs a manual migration to the Responses API" : "no single replacement, see the provider's page"} |`);
     md.push("");
   }
   md.push((manual.length ? "This proves no retired model IDs remain apart from the ones listed under Needs a human." : "This proves no retired model IDs remain.")

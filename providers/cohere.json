@@ -1,0 +1,16 @@
+{
+  "provider": "cohere",
+  "checked": "2026-12-05",
+  "sources": [
+    "https://docs.cohere.com/docs/deprecations",
+    "https://docs.cohere.com/changelog"
+  ],
+  "models": [
+    {"id": "embed-english-v2.0", "shutdown": "2026-04-04", "replacement": null, "source": "https://docs.cohere.com/docs/deprecations", "quote": "Effective April 4th, 2026, the following models will be retired:"},
+    {"id": "embed-english-light-v2.0", "shutdown": "2026-04-04", "replacement": null, "source": "https://docs.cohere.com/docs/deprecations", "quote": "Effective April 4th, 2026, the following models will be retired:"},
+    {"id": "embed-multilingual-v2.0", "shutdown": "2026-04-04", "replacement": null, "source": "https://docs.cohere.com/docs/deprecations", "quote": "Effective April 4th, 2026, the following models will be retired:"},
+    {"id": "c4ai-aya-expanse-8b", "shutdown": "2026-04-04", "replacement": null, "source": "https://docs.cohere.com/docs/deprecations", "quote": "Effective April 4th, 2026, the following models will be retired:"},
+    {"id": "c4ai-aya-vision-8b", "shutdown": "2026-04-04", "replacement": null, "source": "https://docs.cohere.com/docs/deprecations", "quote": "Effective April 4th, 2026, the following models will be retired:"}
+  ],
+  "notes": "The 2026-04-04 retirement (confirmed in the changelog: 'Requests using these model IDs will fail') lists replacements as a group, not one per model: embedding alternatives embed-english-v3.0, embed-multilingual-v3.0, embed-v4.0; chat alternatives command-r7b-12-2024, command-a-03-2025, command-a-reasoning-08-2025. Replacement is therefore null for each entry. Excluded as outside the window (before 2025-12-05): the 2025-09-15 deprecation of command-r-03-2024 (alias command-r), command-r-plus-04-2024 (alias command-r-plus), command-light, command, summarize (the page says 'deprecations will roll out' and gives no separate shutdown date; recommended replacements command-r-08-2024, command-r-plus-08-2024, command-a-03-2025); Command-R-03-2024 fine-tuned models sunset 2025-03-08; rerank-english-v2.0 and rerank-multilingual-v2.0 shutdown 2025-04-30 (replacement rerank-v3.5). The official pages list no future shutdown dates as of 2026-12-05."
+}

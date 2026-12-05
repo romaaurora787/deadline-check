@@ -1,0 +1,22 @@
+{
+  "provider": "anthropic",
+  "checked": "2026-12-05",
+  "sources": [
+    "https://docs.claude.com/en/docs/about-claude/model-deprecations",
+    "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+  ],
+  "models": [
+    {"id": "claude-opus-4-5-20251101", "shutdown": "2027-01-22", "replacement": "claude-opus-5-5", "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations", "quote": "January 22, 2027"},
+    {"id": "claude-opus-4-5", "shutdown": "2027-01-22", "replacement": "claude-opus-5-5", "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations", "quote": "This retirement includes `claude-opus-4-5`, the same model’s ID without a date."},
+    {"id": "claude-sonnet-4-5-20250929", "shutdown": "2026-11-30", "replacement": "claude-sonnet-5-5", "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations", "quote": "This model was retired on Anthropic-operated platforms on November 30, 2026."},
+    {"id": "claude-sonnet-4-5", "shutdown": "2026-11-30", "replacement": "claude-sonnet-5-5", "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations", "quote": "This retirement includes `claude-sonnet-4-5`, the same model’s ID without a date."},
+    {"id": "claude-opus-4-1-20250805", "shutdown": "2026-08-05", "replacement": "claude-opus-4-8", "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations", "quote": "This model was retired August 5, 2026."},
+    {"id": "claude-sonnet-4-20250514", "shutdown": "2026-06-15", "replacement": "claude-sonnet-5-5", "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations", "quote": "These models were retired June 15, 2026."},
+    {"id": "claude-opus-4-20250514", "shutdown": "2026-06-15", "replacement": "claude-opus-4-8", "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations", "quote": "These models were retired June 15, 2026."},
+    {"id": "claude-3-haiku-20240307", "shutdown": "2026-04-20", "replacement": "claude-haiku-4-5-20251001", "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations", "quote": "This model was retired April 20, 2026."},
+    {"id": "claude-3-5-haiku-20241022", "shutdown": "2026-02-19", "replacement": "claude-haiku-4-5-20251001", "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations", "quote": "This model was retired February 19, 2026."},
+    {"id": "claude-3-7-sonnet-20250219", "shutdown": "2026-02-19", "replacement": "claude-sonnet-5-5", "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations", "quote": "This model was retired February 19, 2026."},
+    {"id": "claude-3-opus-20240229", "shutdown": "2026-01-05", "replacement": "claude-opus-4-8", "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations", "quote": "This model was retired January 5, 2026."}
+  ],
+  "notes": "docs.claude.com page is served from canonical platform.claude.com URL. Dates apply to Anthropic-operated platforms (Claude API, Claude Platform on AWS, Google Cloud Anthropic-managed, Microsoft Foundry); Amazon Bedrock and Google-managed Vertex set their own schedules (e.g. claude-sonnet-4-5-20250929 still available as deprecated on Bedrock bedrock-runtime). Undated aliases claude-opus-4-5 and claude-sonnet-4-5 are explicitly included in their snapshots' retirements. Only the Opus 4.5 and Sonnet 4.5 notices state that undated aliases are included; no alias statement for other models, so none added. claude-mythos-preview: deprecated June 9, 2026, retirement date 'To be announced' (not listed). Active models show only 'Not sooner than' tentative dates, which are not shutdown dates and are excluded; note claude-haiku-4-5-20251001 shows 'Not sooner than October 15, 2026' yet is still Active with no retirement announced. Excluded as older than 12 months: claude-3-5-sonnet-20240620 and claude-3-5-sonnet-20241022 (retired October 28, 2025), Claude 2/2.1/Sonnet 3 (July 21, 2025), Claude 1/Instant (November 6, 2024). Replacement IDs are as listed on the page today (the page appears to update recommended replacements to current models, e.g. claude-opus-4-8 for Claude Opus 3)."
+}

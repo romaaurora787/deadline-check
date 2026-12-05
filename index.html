@@ -29,7 +29,7 @@ button:disabled{opacity:.5;cursor:wait}
 .hit{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px}
 .hit .top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
-.tag.breaks{background:var(--red-bg);color:var(--red)}.tag.upcoming{background:var(--amb-bg);color:var(--amb)}.tag.alias{background:var(--blue-bg);color:var(--blue)}
+.tag.breaks{background:var(--red-bg);color:var(--red)}.tag.upcoming{background:var(--amb-bg);color:var(--amb)}.tag.alias,.tag.reroute{background:var(--blue-bg);color:var(--blue)}
 .hit a{color:var(--ink);font-family:ui-monospace,Consolas,monospace;font-size:14px;overflow-wrap:anywhere}
 .hit code{display:block;margin-top:6px;font-size:13px;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere}
 .hit .fix{font-size:14px;margin-top:6px}
@@ -53,7 +53,7 @@ footer a{color:inherit}
     <input id="repo" placeholder="github.com/owner/repo" autocomplete="off" spellcheck="false" aria-label="GitHub repository">
     <button id="go">Scan</button>
   </form>
-  <div class="hint">Also checks the Jan–Jun 2027 shutdowns (gpt-4o and gpt-4.1 snapshots, whisper-1, tts-1, gpt-5.1 and more). Dates from <a href="https://developers.openai.com/api/docs/deprecations" target="_blank" rel="noopener">OpenAI's deprecations page</a>.</div>
+  <div class="hint">Also checks 176 retired and retiring models from OpenAI, Anthropic, Google Gemini, Mistral, xAI and Cohere, including ones already shut down that still sit in code. Every date comes from the provider's own deprecations page, linked on each result.</div>
   <div id="token">
     <div class="hint">GitHub limits anonymous scans to 60 API calls an hour per network. Paste a token with no scopes to keep going (it stays in this browser), or <a id="askus" href="#">ask us to run it for you</a>.</div>
     <form id="tf" style="margin-top:8px"><input id="tok" type="password" placeholder="ghp_… (optional)" aria-label="GitHub token"><button>Save &amp; scan</button></form>
@@ -68,7 +68,7 @@ footer a{color:inherit}
   <footer>Specfaro: early warning and a proven fix for the APIs you don't control. Built at Accelerate:ME, Manchester.</footer>
 </div>
 <script type="module">
-import { RULES, SOURCE, scannable, scanText, daysLeft } from "./rules.js";
+import { RULES, SOURCE, PROVIDERS, scannable, scanText, daysLeft, describe } from "./rules.js";
 
 // ponytail: fill these from Akshita's landing page once it is deployed; empty = card hidden.
 const CONFIG = {
@@ -136,15 +136,18 @@ const withRepo = (url, repo) => url && url + (url.includes("?") ? "&" : "?") + "
 const withSrc = url => url && url + (url.includes("?") ? "&" : "?") + "src=scan";
 
 function render(res) {
-  const breaks = res.hits.filter(h => h.tier === "breaks"), upcoming = res.hits.filter(h => h.tier === "upcoming"), alias = res.hits.filter(h => h.tier === "alias");
+  const breaks = res.hits.filter(h => h.tier === "breaks"), upcoming = res.hits.filter(h => h.tier === "upcoming"), reroute = res.hits.filter(h => h.tier === "reroute"), alias = res.hits.filter(h => h.tier === "alias");
   const files = n => new Set(n.map(h => h.path)).size;
   let banner;
-  if (breaks.length) banner = `<div class="banner bad">${breaks.length} call${breaks.length > 1 ? "s" : ""} in ${files(breaks)} file${files(breaks) > 1 ? "s" : ""} ${breaks.length > 1 ? "stop" : "stops"} working on Fri 11 Dec (${left} days).<small>Each line below names the official replacement. Models marked "manual" need more than a rename.</small></div>`;
-  else if (upcoming.length) banner = `<div class="banner warn">Safe on Friday, but ${upcoming.length} call${upcoming.length > 1 ? "s" : ""} hit a 2027 shutdown.<small>Earliest: ${fmt(upcoming[0].date)}.</small></div>`;
-  else banner = `<div class="banner ok">No retiring OpenAI model IDs found in ${res.scanned} files.<small>${alias.length ? `${alias.length} bare alias${alias.length > 1 ? "es" : ""} to check below.` : "Models chosen at runtime (env vars, databases) can't be seen by a static scan."}</small></div>`;
+  const dead = breaks.filter(h => daysLeft(h.date) <= 0), friday = breaks.filter(h => daysLeft(h.date) > 0);
+  const calls = (n, what) => `${n.length} call${n.length > 1 ? "s" : ""} in ${files(n)} file${files(n) > 1 ? "s" : ""} ${what}`;
+  if (breaks.length) banner = `<div class="banner bad">${[dead.length && calls(dead, "already fail (the model is retired)"), friday.length && calls(friday, `stop working on Fri 11 Dec (${left} days)`)].filter(Boolean).join(". ")}.<small>Each line below names the provider's replacement and links its source. Models marked "manual" need more than a rename.</small></div>`;
+  else if (upcoming.length || reroute.length) banner = `<div class="banner warn">Nothing fails on Friday, but ${upcoming.length + reroute.length} call${upcoming.length + reroute.length > 1 ? "s need" : " needs"} attention.<small>${upcoming.length ? `${upcoming.length} hit a later shutdown (earliest ${fmt(upcoming[0].date)}). ` : ""}${reroute.length ? `${reroute.length} ${reroute.length > 1 ? "are" : "is"} silently served by a different model.` : ""}</small></div>`;
+  else banner = `<div class="banner ok">No retired or retiring model IDs found in ${res.scanned} files. Checked ${PROVIDERS.join(", ")}.<small>${alias.length ? `${alias.length} bare alias${alias.length > 1 ? "es" : ""} to check below.` : "Models chosen at runtime (env vars, databases) can't be seen by a static scan."}</small></div>`;
   const hit = h => {
-    const tag = h.tier === "breaks" ? `breaks ${fmt(h.date)}` : h.tier === "upcoming" ? `shuts down ${fmt(h.date)}` : "alias, check";
-    const fix = h.tier === "alias" ? "Not on OpenAI's list. If you depend on a dated snapshot behind it, pin a current model." : `Replace with <b>${esc(h.replacement)}</b>${h.manual ? " (manual migration, not a plain rename)" : ""}.`;
+    const past = h.date && daysLeft(h.date) <= 0;
+    const tag = h.tier === "alias" ? "alias, check" : h.tier === "reroute" ? `${h.provider} reroutes ${fmt(h.date)}` : `${h.provider} ${past ? "shut down" : h.tier === "breaks" ? "breaks" : "shuts down"} ${fmt(h.date)}`;
+    const fix = h.tier === "alias" ? "Not on OpenAI's list. If you depend on a dated snapshot behind it, pin a current model." : `${esc(describe(h))}${h.manual && h.replacement ? " Manual migration, not a plain rename." : ""} <a href="${esc(h.source)}" target="_blank" rel="noopener">Source</a>`;
     return `<div class="hit"><div class="top"><span class="tag ${h.tier}">${tag}</span><a href="https://github.com/${res.repo}/blob/${encodeURIComponent(res.branch)}/${h.path}#L${h.line}" target="_blank" rel="noopener">${esc(h.path)}:${h.line}</a><b>${esc(h.id)}</b></div><code>${esc(h.snippet)}</code><div class="fix">${fix}</div></div>`;
   };
   const notes = [res.truncated && "GitHub truncated the file list for this very large repo, so some files were not seen.",
@@ -156,7 +159,7 @@ function render(res) {
   $("out").innerHTML = banner + res.hits.map(hit).join("")
     + (notes.length ? `<p class="hint">${notes.join(" ")}</p>` : "")
     + `<div class="cta">${ctas}${card(withSrc(CONFIG.alertsUrl), "Email me the next deadline", "OpenAI announced 16 shutdowns this year. We'll tell you before the next one hits your code.")}${card(withSrc(CONFIG.loiUrl),"Agency with many client apps?", "One plan watches every client repo. Tell us what it would be worth to you.")}</div>`
-    + `<p class="hint">Scanned ${res.scanned} files on <code>${esc(res.branch)}</code> of <a href="https://github.com/${res.repo}" target="_blank" rel="noopener">${esc(res.repo)}</a>. Source: <a href="${SOURCE}" target="_blank" rel="noopener">OpenAI deprecations</a>.</p>`;
+    + `<p class="hint">Scanned ${res.scanned} files on <code>${esc(res.branch)}</code> of <a href="https://github.com/${res.repo}" target="_blank" rel="noopener">${esc(res.repo)}</a>. Checked ${PROVIDERS.length} providers: ${PROVIDERS.join(", ")}.</p>`;
   $("status").textContent = "";
 }
 

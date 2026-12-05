@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync, statSync, appendFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { pathToFileURL } from "node:url";
-import { scannable, scanText, daysLeft, SOURCE, SKIP_DIRS } from "./rules.js";
+import { scannable, scanText, daysLeft, describe, SKIP_DIRS } from "./rules.js";
 
 const MAX_BYTES = 1024 * 1024; // skip files over 1 MB
 
@@ -26,20 +26,16 @@ export function collectHits(dir) {
   return hits;
 }
 
-function message(h) {
-  if (h.tier === "alias")
-    return `${h.id} is not on OpenAI's list, check which snapshot it points to. Source: ${SOURCE}`;
-  return `${h.id} is shut down by OpenAI on ${h.date} (${daysLeft(h.date)} days). Replace with ${h.replacement}. Source: ${SOURCE}`;
-}
+const message = h => `${describe(h)} Source: ${h.source}`;
 
 function summary(hits) {
-  const md = ["## deadline-check", "", `OpenAI shuts down gpt-5 and o3 in ${daysLeft("2026-12-11")} days.`, ""];
+  const md = ["## deadline-check", "", `OpenAI shuts down gpt-5 and o3 in ${daysLeft("2026-12-11")} days. Also checks Anthropic, Google, Mistral, xAI and Cohere.`, ""];
   if (hits.length) {
-    md.push("| File | Line | Model | Tier | Shut down | Replace with |", "|---|---|---|---|---|---|");
+    md.push("| File | Line | Provider | Model | Tier | Date | Replace with |", "|---|---|---|---|---|---|---|");
     for (const h of hits)
-      md.push(`| ${h.path} | ${h.line} | \`${h.id}\` | ${h.tier} | ${h.date ?? "—"} | ${h.replacement} |`);
+      md.push(`| ${h.path} | ${h.line} | ${h.provider} | \`${h.id}\` | ${h.tier} | ${h.date ?? "—"} | ${h.replacement ?? "see source"} |`);
   } else {
-    md.push("No retiring OpenAI model IDs found.");
+    md.push("No retired or retiring model IDs found.");
   }
   return md.join("\n") + "\n";
 }
@@ -59,7 +55,7 @@ function main() {
     for (const h of hits)
       console.log(`::${h.tier === "breaks" ? "error" : "warning"} file=${h.path},line=${h.line}::${message(h)}`);
     const c = t => hits.filter(h => h.tier === t).length;
-    console.log(`${hits.length} hit(s): ${c("breaks")} breaks, ${c("upcoming")} upcoming, ${c("alias")} alias`);
+    console.log(`${hits.length} hit(s): ${c("breaks")} breaks, ${c("upcoming")} upcoming, ${c("reroute")} reroute, ${c("alias")} alias`);
   }
 
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary(hits));

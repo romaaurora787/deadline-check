@@ -28,3 +28,24 @@ assert.ok(scannable("src/app.ts") && scannable(".env.example") && scannable("cfg
 assert.ok(!scannable("node_modules/a/b.js") && !scannable("package-lock.json") && !scannable("README.md"));
 assert.equal(daysLeft("2026-12-11", new Date("2026-12-05T10:00:00Z")), 6);
 console.log("rules ok");
+
+// Other providers (providers.js, generated from checked providers/*.json)
+import { RULES, describe } from "./rules.js";
+const one = src => scanText("x.py", src)[0];
+assert.equal(one('model="claude-sonnet-4-5"').provider, "Anthropic");
+assert.equal(one('model="claude-sonnet-4-5"').tier, "breaks");                 // retired 30 Nov 2026
+assert.match(describe(one('model="claude-sonnet-4-5"'), new Date("2026-12-05")), /shut down .* calls fail now/);
+assert.equal(one('model="claude-opus-4-5"').tier, "upcoming");                 // 22 Jan 2027
+assert.equal(one('model: gemini-4-argon').tier, "reroute");                   // auto-routes, no error
+assert.match(describe(one('model: gemini-4-argon'), new Date("2026-12-05")), /will silently route .* gemini-4-carbon/);
+assert.equal(one('m = "grok-3"').tier, "reroute");
+assert.equal(one('m = "grok-build-0.1"').tier, "breaks");
+assert.equal(one('m = "codestral-2508"').effect, "either");
+assert.deepEqual(ids('m = "claude-sonnet-5-5"'), []);                          // replacement is not flagged
+// A replacement must never itself be a retired ID, or fix.mjs would swap one dead model for another.
+for (const r of RULES.values()) if (r.replacement) assert.ok(!RULES.has(r.replacement), `${r.id} -> ${r.replacement} is itself retired`);
+assert.equal(RULES.get("gemini-2.0-flash").replacement, "gemini-4-hydrogen");  // via gemini-3.6-flash
+assert.equal(RULES.get("gemini-2.0-flash").listed, "gemini-3.6-flash");
+assert.equal(RULES.get("grok-code-fast-1").replacement, null);                // its target died with no successor
+assert.equal(RULES.get("grok-code-fast-1").manual, true);
+console.log("providers ok");

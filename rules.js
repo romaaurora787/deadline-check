@@ -1,6 +1,8 @@
-// Specfaro deadline rules: OpenAI model shutdowns, copied verbatim from
+// Specfaro deadline rules. OpenAI model shutdowns below are copied verbatim from
 // https://developers.openai.com/api/docs/deprecations (checked 5 Dec 2026, 10:00 UK).
 // Shared by the scan page (browser) and the GitHub Action (node scan.mjs).
+
+import { EXTRA } from "./providers.js";
 
 export const SOURCE = "https://developers.openai.com/api/docs/deprecations";
 
@@ -30,10 +32,38 @@ const TABLE = [
 // Aliases OpenAI does not list; they may point at a retiring snapshot. Never "breaks".
 const ALIASES = ["gpt-4o", "gpt-4o-mini", "gpt-4.1", "gpt-4.1-mini"];
 
+// effect: what a call does after the date. fails = API error, reroutes = silently served by the
+// replacement, either = the provider says it may do both. tier: breaks = fails by Fri 11 Dec
+// (including already retired), upcoming = fails later, reroute = keeps working on another model.
+const tierOf = (date, effect) => effect === "reroutes" ? "reroute" : date <= "2026-12-11" ? "breaks" : "upcoming";
+
 export const RULES = new Map();
 for (const [date, ids, replacement, manual] of TABLE)
-  for (const id of ids) RULES.set(id, { id, date, replacement, manual: !!manual, tier: date === "2026-12-11" ? "breaks" : "upcoming" });
-for (const id of ALIASES) RULES.set(id, { id, date: null, replacement: "pin a current model", manual: false, tier: "alias" });
+  for (const id of ids) RULES.set(id, { id, date, replacement, manual: !!manual, provider: "OpenAI", source: SOURCE, effect: "fails", tier: tierOf(date, "fails") });
+for (const id of ALIASES) RULES.set(id, { id, date: null, replacement: "pin a current model", manual: false, provider: "OpenAI", source: SOURCE, tier: "alias" });
+for (const e of EXTRA) RULES.set(e.id, { ...e, manual: !e.replacement, tier: tierOf(e.date, e.effect) });
+
+// Provider pages name the replacement that was current when they wrote it, and some of those are
+// now retiring too (gemini-2.0-flash -> gemini-3.6-flash, itself gone 28 Jan). Follow each chain to
+// a model with no shutdown, so we never suggest moving from one dying model to another.
+for (const r of RULES.values()) {
+  if (r.tier === "alias") continue;
+  let rep = r.replacement;
+  for (const seen = new Set([r.id]); rep && RULES.has(rep) && !seen.has(rep); ) seen.add(rep), rep = RULES.get(rep).replacement;
+  if (rep !== r.replacement) Object.assign(r, { listed: r.replacement, replacement: RULES.has(rep) ? null : rep, manual: r.manual || !rep || RULES.has(rep) });
+}
+
+export const PROVIDERS = [...new Set([...RULES.values()].map(r => r.provider))];
+
+// One sentence per hit, shared by the scan page and the Action.
+export function describe(h, now = new Date()) {
+  if (h.tier === "alias") return `${h.id} is not on OpenAI's list; check which snapshot it points to.`;
+  const d = daysLeft(h.date, now), soon = d > 0, fix = h.replacement ? `Replace with ${h.replacement}.` : "No single replacement; see the source.";
+  if (h.effect === "reroutes")
+    return `${h.provider} ${soon ? "will silently route" : "silently routes"} ${h.id} to ${h.replacement ?? "another model"} ${soon ? `from ${h.date} (${d} days)` : `since ${h.date}`}: model, price and behaviour change with no error. Pin the new model on purpose.`;
+  const verb = h.effect === "either" ? (soon ? "fail or be rerouted" : "fail or are rerouted") : "fail";
+  return (soon ? `${h.provider} shuts down ${h.id} on ${h.date} (${d} days); calls will ${verb}.` : `${h.provider} shut down ${h.id} on ${h.date}; calls ${verb} now.`) + " " + fix;
+}
 
 // An ID counts when it is a whole quoted string ("gpt-5", 'o3', \"o3\" in .ipynb JSON), or an
 // unquoted value after `=` / `:` (env, YAML, TOML) ending at a space, comma, bracket or line end.
