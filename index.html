@@ -198,7 +198,7 @@ function render(res) {
   else if (later) banner = `<div class="banner warn">Nothing fails on Friday, but ${n(upcoming.length + reroute.length + eol.length, "line")} need${upcoming.length + reroute.length + eol.length === 1 ? "s" : ""} attention.<small>${later}.</small></div>`;
   else if (!res.scanned) banner = `<div class="banner warn">No code or config files here to check.</div>`;
   else if (res.skipped || res.failed || res.truncated) banner = `<div class="banner warn">Partial scan: nothing found in the ${res.scanned} files read, out of ${res.scanned + res.skipped}.<small>Big repos are only sampled here (likely model and config files first). The GitHub Action checks every file: <code>uses: koopatroopa787/deadline-check@v1</code></small></div>`;
-  else banner = `<div class="banner ok">Nothing retired or past its date in ${res.scanned} files.<small>Checked ${ORDER.join(", ")}. ${alias.length ? `${n(alias.length, "bare alias", "bare aliases")} to check below.` : "Models chosen at runtime (env vars, databases) can't be seen by a static scan."}</small></div>`;
+  else banner = `<div class="banner ok">Nothing retired or past its date in ${n(res.scanned, "file")}.<small>Checked ${ORDER.join(", ")}. ${alias.length ? `${n(alias.length, "bare alias", "bare aliases")} to check below.` : "Models chosen at runtime (env vars, databases) can't be seen by a static scan."}</small></div>`;
   const hit = h => {
     const past = h.date && daysLeft(h.date) <= 0;
     const tag = h.tier === "alias" ? "alias, check" : h.tier === "reroute" ? `${h.provider} reroutes ${fmt(h.date)}` : h.tier === "eol" ? (h.date ? `${h.provider} end of life ${fmt(h.date)}` : `${h.provider} removed in newer version`) : !h.date ? `${h.provider} removed` : `${h.provider} ${past ? "shut down" : h.tier === "breaks" ? "breaks" : "shuts down"} ${fmt(h.date)}`;
@@ -223,7 +223,7 @@ function render(res) {
     + (notes.length ? `<p class="hint">${notes.join(" ")}</p>` : "")
     + plans
     + `<div class="cta">${ctas}${card(withSrc(CONFIG.alertsUrl), "Email me the next deadline", "OpenAI announced 16 shutdowns this year. We'll tell you before the next one hits your code.")}${card(withSrc(CONFIG.loiUrl),"Agency with many client apps?", "One plan watches every client repo. Tell us what it would be worth to you.")}</div>`
-    + `<p class="hint">Scanned ${res.scanned} files on the default branch of <a href="https://github.com/${res.repo}" target="_blank" rel="noopener">${esc(res.repo)}</a>. Checked ${PROVIDERS.length} providers: ${PROVIDERS.join(", ")}.</p>`;
+    + `<p class="hint">Scanned ${n(res.scanned, "file")} on the default branch of <a href="https://github.com/${res.repo}" target="_blank" rel="noopener">${esc(res.repo)}</a>. Checked ${PROVIDERS.length} providers: ${PROVIDERS.join(", ")}.</p>`;
   $("status").textContent = "";
 }
 
