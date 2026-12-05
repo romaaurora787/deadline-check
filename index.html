@@ -52,7 +52,7 @@ button:disabled{opacity:.5;cursor:wait}
 details{margin-top:32px;font-size:14px;color:var(--mute)}
 table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
 #token,#private{display:none;margin-top:12px}
-#wf{overflow-x:auto;max-width:100%;background:var(--panel);border:1px solid var(--line);padding:10px 12px;font:13px/1.5 var(--mono);margin:6px 0;color:var(--ink)}
+#wf,#healwf{overflow-x:auto;max-width:100%;background:var(--panel);border:1px solid var(--line);padding:10px 12px;font:13px/1.5 var(--mono);margin:6px 0;color:var(--ink)}
 footer{margin-top:40px;font-size:13px;color:var(--mute)}
 footer a{color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -259,6 +259,7 @@ async function scan(repo, alive = () => true) {
 function card(url, title, body) { return url ? `<a href="${esc(url)}" target="_blank" rel="noopener"><b>${title}</b><span>${body}</span></a>` : ""; }
 const withRepo = (url, repo) => url && url + (url.includes("?") ? "&" : "?") + "repo=" + encodeURIComponent(repo) + "&src=scan";
 const withSrc = url => url && url + (url.includes("?") ? "&" : "?") + "src=scan";
+const HEAL_WF = ["name: deadline-self-heal", "on:", "  schedule:", '    - cron: "0 7 * * 1"', "  workflow_dispatch:", "permissions:", "  contents: write", "  pull-requests: write", "jobs:", "  self-heal:", "    runs-on: ubuntu-latest", "    steps:", "      - uses: actions/checkout@v7", "      - uses: koopatroopa787/deadline-check@v1", "        with:", "          fix: ai", "          model-key: ${{ secrets.DEEPSEEK_API_KEY }}"].join("\n");
 
 function render(res) {
   const counted = res.hits.filter(h => h.tier !== "listed"), listed = res.hits.filter(h => h.tier === "listed");
@@ -287,6 +288,10 @@ function render(res) {
     ? card(res.private ? withSrc(CONFIG.fixUrl) : withRepo(CONFIG.fixUrl, res.repo), "Fix it for me, free", "We open one pull request that fixes these lines and adds a test that fails before and passes after. You review and merge.")
       + card(CONFIG.payUrl, "Private repo? Deadline Fix, £49", "Done before Friday. Full refund if it isn't merged by 11 Dec.")
     : "";
+  // fix.mjs only swaps retired model IDs; everything else it can't touch is what the CI self-heal (fix: ai) is for.
+  const heal = counted.some(h => ["breaks", "eol"].includes(h.tier) && ((h.category ?? "AI models") !== "AI models" || h.manual))
+    ? `<div class="hint"><b>Self-heal in your CI</b>: some of these need more than a model-ID swap. This weekly workflow opens a draft pull request with AI-written fixes, each verified by a rescan: <button type="button" id="copyheal">Copy</button></div><pre id="healwf">${esc(HEAL_WF)}</pre>`
+    : "";
   // Price test (5 Dec): paid plans aren't built yet; early.html says so and counts interest per plan via the access log.
   const plan = (id, price, title, body) => card(`early.html?plan=${id}&price=${price}${res.private ? "" : `&repo=${encodeURIComponent(res.repo)}`}&src=${encodeURIComponent(SRC || "direct")}`, `${title} · $${price}/month`, body); // private scans never leak the repo name off-site
   const plans = `<div class="cat">Want this on every repo, automatically? <a href="/#pricing">Compare Free, Plus and Pro</a></div><div class="cta">`
@@ -299,7 +304,9 @@ function render(res) {
     + (notes.length ? `<p class="hint">${notes.join(" ")}</p>` : "")
     + plans
     + `<div class="cta">${ctas}${card(withSrc(CONFIG.alertsUrl), "Email me the next deadline", "OpenAI announced 16 shutdowns this year. We'll tell you before the next one hits your code.")}${card(withSrc(CONFIG.loiUrl),"Agency with many client apps?", "One plan watches every client repo. Tell us what it would be worth to you.")}</div>`
+    + heal
     + `<p class="hint">Scanned ${n(res.scanned, "file")} on the default branch of <a href="https://github.com/${res.repo}" target="_blank" rel="noopener">${esc(res.repo)}</a>. Checked ${PROVIDERS.length} providers: ${PROVIDERS.join(", ")}.</p>`;
+  if ($("copyheal")) $("copyheal").onclick = copyPre("copyheal", "healwf");
   $("sr").textContent = $("out").querySelector(".banner")?.textContent ?? "";
   $("status").textContent = "";
 }
@@ -352,11 +359,14 @@ $("tf").onsubmit = e => { e.preventDefault(); store.set("gh_token", $("tok").val
 $("askus").onclick = e => { e.preventDefault(); location.href = (store.get("gh_token") ? withSrc(CONFIG.alertsUrl) : withRepo(CONFIG.alertsUrl, $("repo").value)) || "#"; };
 $("privlink").onclick = e => { e.preventDefault(); const p = $("private"); p.style.display = p.style.display === "block" ? "none" : "block"; };
 $("privtoken").onclick = e => { e.preventDefault(); showToken(); $("tok").focus(); };
-$("copywf").onclick = async () => {
-  try { await navigator.clipboard.writeText($("wf").textContent); }
-  catch { const r = document.createRange(); r.selectNodeContents($("wf")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand("copy"); s.removeAllRanges(); }
-  $("copywf").textContent = "Copied"; setTimeout(() => { $("copywf").textContent = "Copy"; }, 1500);
-};
+function copyPre(btn, pre) {
+  return async () => {
+    try { await navigator.clipboard.writeText($(pre).textContent); }
+    catch { const r = document.createRange(); r.selectNodeContents($(pre)); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand("copy"); s.removeAllRanges(); }
+    $(btn).textContent = "Copied"; setTimeout(() => { if ($(btn)) $(btn).textContent = "Copy"; }, 1500);
+  };
+}
+$("copywf").onclick = copyPre("copywf", "wf");
 addEventListener("popstate", () => {
   const q = new URLSearchParams(location.search).get("repo");
   if (q) { $("repo").value = q; run(q, false); }
