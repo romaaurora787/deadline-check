@@ -1,0 +1,182 @@
+[
+ {
+  "repo": "Twigpine/openclaude",
+  "path": "src/utils/model/deprecation.ts",
+  "line": 72,
+  "id": "claude-3-5-haiku",
+  "before": "eol",
+  "after": null,
+  "why": null
+ },
+ {
+  "repo": "Ghy0501/MCITlib",
+  "path": "LLaVA/OLoRA/llava/eval/CoIN/eval_math.py",
+  "line": 365,
+  "id": "gpt-4o-mini-2024-07-18",
+  "before": "upcoming",
+  "after": "listed",
+  "why": "catalogue"
+ },
+ {
+  "repo": "WHQ25/super-one",
+  "path": "packages/shared/src/claude-model-name.ts",
+  "line": 9,
+  "id": "claude-3-5-haiku-20241022",
+  "before": "breaks",
+  "after": null,
+  "why": null
+ },
+ {
+  "repo": "Ghy0501/MCITlib",
+  "path": "LLaVA/SMoLoRA/llava/eval/CoIN/eval_math.py",
+  "line": 363,
+  "id": "gpt-4o",
+  "before": "alias",
+  "after": null,
+  "why": null
+ },
+ {
+  "repo": "google-gemini/gemini-cli",
+  "path": "schemas/settings.schema.json",
+  "line": 2162,
+  "id": "gemini-2.5-pro",
+  "before": "breaks",
+  "after": null,
+  "why": null
+ },
+ {
+  "repo": "Ghy0501/MCITlib",
+  "path": "InternVL/OLoRA/llava/eval/CoIN/eval_math.py",
+  "line": 365,
+  "id": "gpt-4o-mini-2024-07-18",
+  "before": "upcoming",
+  "after": "listed",
+  "why": "catalogue"
+ },
+ {
+  "repo": "LongLeo287/OmniClaw",
+  "path": "ecosystem/skills/aperant/apps/desktop/src/shared/types/settings.ts",
+  "line": 182,
+  "id": "gemini-2.5-pro",
+  "before": "breaks",
+  "after": null,
+  "why": null
+ },
+ {
+  "repo": "google-gemini/gemini-cli",
+  "path": "schemas/settings.schema.json",
+  "line": 2349,
+  "id": "gemini-2.5-flash",
+  "before": "breaks",
+  "after": null,
+  "why": null
+ },
+ {
+  "repo": "haseeb-heaven/open-agent",
+  "path": "packages/core/src/config/defaultModelConfigs.ts",
+  "line": 495,
+  "id": "gemini-2.5-flash",
+  "before": "breaks",
+  "after": null,
+  "why": null
+ },
+ {
+  "repo": "learningeconomy/LearnCard",
+  "path": "services/ai-passport-backend/src/ai/providers.ts",
+  "line": 69,
+  "id": "claude-3-7-sonnet-20250219",
+  "before": "breaks",
+  "after": "listed",
+  "why": "catalogue"
+ },
+ {
+  "repo": "learningeconomy/LearnCard",
+  "path": "services/ai-passport-backend/src/ai/providers.ts",
+  "line": 58,
+  "id": "gpt-4o-mini",
+  "before": "alias",
+  "after": null,
+  "why": null
+ },
+ {
+  "repo": "VeerMuchandi/rad-skills",
+  "path": "a2ui_developer/specification/v0_8/eval/src/models.ts",
+  "line": 35,
+  "id": "gpt-5-mini",
+  "before": "breaks",
+  "after": "listed",
+  "why": "metadata"
+ },
+ {
+  "repo": "LongLeo287/OmniClaw",
+  "path": "ecosystem/skills/atomic_chat/web_app/src/constants/models.ts",
+  "line": 191,
+  "id": "grok-4-fast-reasoning",
+  "before": "reroute",
+  "after": "listed",
+  "why": "catalogue"
+ },
+ {
+  "repo": "VeerMuchandi/rad-skills",
+  "path": "a2ui_ux_designer/specification/v0_10/eval/src/models.ts",
+  "line": 74,
+  "id": "gemini-2.5-flash",
+  "before": "breaks",
+  "after": "listed",
+  "why": "metadata"
+ },
+ {
+  "repo": "WHQ25/super-one",
+  "path": "apps/desktop/src/main/speech/voices.ts",
+  "line": 14,
+  "id": "gpt-4o-mini-tts",
+  "before": "upcoming",
+  "after": null,
+  "why": null
+ },
+ {
+  "repo": "OpenMOSS/ScienceEvolve",
+  "path": "example/agent-laboratory/skills/scienceevolve-agent-laboratory/upstream/inference.py",
+  "line": 82,
+  "id": "gemini-1.5-pro",
+  "before": null,
+  "after": "breaks",
+  "why": null
+ },
+ {
+  "repo": "OpenMOSS/ScienceEvolve",
+  "path": "example/agentrxiv/skills/scienceevolve-agentrxiv/upstream/inference.py",
+  "line": 82,
+  "id": "gemini-1.5-pro",
+  "before": null,
+  "after": "breaks",
+  "why": null
+ },
+ {
+  "repo": "LongLeo287/OmniClaw",
+  "path": "ecosystem/skills/atomic_chat/web_app/src/constants/models.ts",
+  "line": 161,
+  "id": "cohere.command-r-v1:0",
+  "before": "eol",
+  "after": "listed",
+  "why": "catalogue"
+ },
+ {
+  "repo": "LongLeo287/OmniClaw",
+  "path": "ecosystem/skills/auto_claude/apps/desktop/src/shared/constants/models.ts",
+  "line": 57,
+  "id": "gemini-2.5-flash-lite",
+  "before": "breaks",
+  "after": "listed",
+  "why": "catalogue"
+ },
+ {
+  "repo": "Ghy0501/MCITlib",
+  "path": "InternVL/MR-LoRA/llava/eval/CoIN/eval_math.py",
+  "line": 365,
+  "id": "gpt-4o-mini-2024-07-18",
+  "before": "upcoming",
+  "after": "listed",
+  "why": "catalogue"
+ }
+]

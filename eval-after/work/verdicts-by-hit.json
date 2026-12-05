@@ -1,0 +1,257 @@
+{
+ "braintrustdata/braintrust-sdk-javascript|e2e/scenarios/ai-sdk-instrumentation/__snapshots__/ai-sdk-v4-latest-auto-hook.span-tree.json|122|gpt-5.4-nano-2026-03-17": {
+  "verdict": "correct (not live)",
+  "note": "recorded span-tree snapshot in e2e/__snapshots__.",
+  "run": 3
+ },
+ "braintrustdata/braintrust-sdk-javascript|e2e/scenarios/langgraph-sdk-instrumentation/__cassettes__/langgraph-sdk-v2-latest.cassette.json|171|gpt-5.4-nano-2026-03-17": {
+  "verdict": "correct (not live)",
+  "note": "recorded API response in an e2e cassette.",
+  "run": 3
+ },
+ "666-gy/Yan-Agent|test/vendor-adapters.test.cjs|112|gemini-3-pro-preview": {
+  "verdict": "correct (not live)",
+  "note": "test case table [flag, model] in a .test.cjs file.",
+  "run": 3
+ },
+ "haseeb-heaven/open-agent|packages/core/src/telemetry/billingEvents.test.ts|175|gemini-3-pro-preview": {
+  "verdict": "correct (not live)",
+  "note": "event constructor in a unit test.",
+  "run": 3
+ },
+ "VeriTeknik/pluggedin-app|lib/agents/opencode-config.ts|219|gpt-4o": {
+  "verdict": "correct (not live)",
+  "note": "DEFAULT_MODELS picker catalogue of {id, name, provider} records.",
+  "run": 3
+ },
+ "Twigpine/openclaude|src/services/api/openaiShim/requestExecutor.integration.test.ts|2177|openai/gpt-5-mini": {
+  "verdict": "correct (not live)",
+  "note": "env var set inside an integration test whose request is captured by a mock.",
+  "run": 3
+ },
+ "Twigpine/openclaude|src/commands/model/model.test.tsx|1136|mistral-medium-latest": {
+  "verdict": "correct (not live)",
+  "note": "expected picker option label in a .test.tsx assertion.",
+  "run": 3
+ },
+ "braintrustdata/braintrust-sdk-javascript|e2e/scenarios/mistral-instrumentation/__snapshots__/mistral-v3.span-tree.json|768|codestral-2508": {
+  "verdict": "correct (not live)",
+  "note": "recorded span-tree snapshot in e2e/__snapshots__.",
+  "run": 3
+ },
+ "braintrustdata/braintrust-sdk-javascript|e2e/scenarios/livekit-instrumentation/__cassettes__/livekit-v1-recovered.cassette.json|1055|gpt-audio-mini": {
+  "verdict": "correct (not live)",
+  "note": "entry of a recorded /v1/models list response (catalogue).",
+  "run": 3
+ },
+ "google/adk-js|core/test/tools/built_in_tool_test.ts|229|gemini-2.5-flash": {
+  "verdict": "correct (not live)",
+  "note": "request built for a stubbed built-in tool in a unit test.",
+  "run": 3
+ },
+ "Twigpine/openclaude|src/integrations/discoveryService.test.ts|1266|gpt-4o": {
+  "verdict": "correct (not live)",
+  "note": "mocked /models response in a unit test.",
+  "run": 3
+ },
+ "braintrustdata/braintrust-sdk-javascript|e2e/scenarios/cloudflare-think-instrumentation/__cassettes__/cloudflare-think-v0-13-ai6-auto.cassette.json|602|gpt-5-nano-2025-08-07": {
+  "verdict": "correct (not live)",
+  "note": "recorded API response in an e2e cassette.",
+  "run": 3
+ },
+ "braintrustdata/braintrust-sdk-javascript|e2e/scenarios/ai-sdk-instrumentation/__cassettes__/ai-sdk-v7-latest.cassette.json|3207|gpt-5.4-nano-2026-03-17": {
+  "verdict": "correct (not live)",
+  "note": "recorded API response in an e2e cassette.",
+  "run": 3
+ },
+ "braintrustdata/braintrust-sdk-javascript|e2e/scenarios/openai-instrumentation/__snapshots__/openai-v7-wrapped.span-tree.json|678|gpt-4o-mini-2024-07-18": {
+  "verdict": "correct (not live)",
+  "note": "recorded span-tree snapshot in e2e/__snapshots__.",
+  "run": 3
+ },
+ "wandb/weave|tests/integrations/dspy/cassettes/dspy_test/test_dspy_language_models.yaml|4|gpt-4o-mini": {
+  "verdict": "correct (not live)",
+  "note": "recorded response in a tests/ VCR cassette.",
+  "run": 3
+ },
+ "braintrustdata/braintrust-sdk-javascript|e2e/scenarios/mistral-instrumentation/__cassettes__/mistral-v1.cassette.json|818|codestral-2508": {
+  "verdict": "correct (not live)",
+  "note": "recorded API response in an e2e cassette.",
+  "run": 3
+ },
+ "wandb/weave|tests/integrations/langchain/langchain_test.py|528|gpt-4o-mini": {
+  "verdict": "correct (not live)",
+  "note": "test-only call (fake API key fallback; weave replays these from cassettes).",
+  "run": 3
+ },
+ "braintrustdata/braintrust-sdk-javascript|e2e/scenarios/openrouter-instrumentation/__snapshots__/openrouter-v1-latest.span-tree.json|35|gpt-4o-mini-2024-07-18": {
+  "verdict": "correct (not live)",
+  "note": "recorded span-tree snapshot in e2e/__snapshots__.",
+  "run": 3
+ },
+ "braintrustdata/braintrust-sdk-javascript|e2e/scenarios/langgraph-auto-instrumentation/__snapshots__/langgraph-v1-latest.log-payloads.json|201|gpt-5-nano": {
+  "verdict": "correct (not live)",
+  "note": "recorded log payload snapshot in e2e/__snapshots__.",
+  "run": 3
+ },
+ "braintrustdata/braintrust-sdk-javascript|e2e/scenarios/livekit-instrumentation/__cassettes__/livekit-v1-recovered.cassette.json|285|gpt-4o-2024-11-20": {
+  "verdict": "correct (not live)",
+  "note": "entry of a recorded /v1/models list response (catalogue).",
+  "run": 3
+ },
+ "wandb/weave|sdks/node/src/__tests__/genai/tool.test.ts|57|gpt-4o": {
+  "verdict": "correct (not live)",
+  "note": "genai tool unit test in __tests__/.",
+  "run": 3
+ },
+ "braintrustdata/braintrust-sdk-javascript|e2e/scenarios/ai-sdk-instrumentation/__snapshots__/ai-sdk-v5-latest-auto-hook.span-tree.json|5338|gpt-5.4-nano-2026-03-17": {
+  "verdict": "correct (not live)",
+  "note": "recorded span-tree snapshot in e2e/__snapshots__.",
+  "run": 3
+ },
+ "braintrustdata/braintrust-sdk-javascript|e2e/scenarios/ai-sdk-instrumentation/__snapshots__/ai-sdk-v5-latest-wrapped.span-tree.json|459|gpt-5.4-nano-2026-03-17": {
+  "verdict": "correct (not live)",
+  "note": "recorded span-tree snapshot in e2e/__snapshots__.",
+  "run": 3
+ },
+ "wandb/weave|tests/integrations/openai_agents/openai_agents_otel_test.py|1284|gpt-4o": {
+  "verdict": "correct (not live)",
+  "note": "OpenAI client with a fake httpx transport in a test.",
+  "run": 3
+ },
+ "braintrustdata/braintrust-sdk-javascript|e2e/scenarios/ai-sdk-instrumentation/__cassettes__/ai-sdk-v7-latest.cassette.json|2519|gpt-5.4-nano-2026-03-17": {
+  "verdict": "correct (not live)",
+  "note": "recorded API response in an e2e cassette.",
+  "run": 3
+ },
+ "WHQ25/super-one|apps/cli/src/provider/resolve-service.ts|243|gpt-5.1": {
+  "verdict": "correct (not live)",
+  "note": "stale offline fallback picker list (DEFAULT_CODEX_MODELS) of {id, name} records.",
+  "run": 3
+ },
+ "braintrustdata/braintrust-sdk-javascript|e2e/scenarios/livekit-instrumentation/__snapshots__/livekit-v1-recovered.span-tree.json|1525|gpt-4o-mini-tts": {
+  "verdict": "correct (not live)",
+  "note": "recorded span-tree snapshot in e2e/__snapshots__.",
+  "run": 3
+ },
+ "LongLeo287/OmniClaw|ecosystem/skills/pipecat_friday/scripts/friday_agent.py|22|whisper-1": {
+  "verdict": "correct (not live)",
+  "note": "# comment above the setting; the WHISPER_MODEL = \"whisper-1\" line below is still counted.",
+  "run": 3
+ },
+ "braintrustdata/braintrust-sdk-javascript|e2e/scenarios/google-genai-instrumentation/__snapshots__/google-genai-v1-latest-auto-hook.span-tree.json|115|gemini-2.5-flash-image": {
+  "verdict": "correct (not live)",
+  "note": "recorded span-tree snapshot in e2e/__snapshots__.",
+  "run": 3
+ },
+ "braintrustdata/braintrust-sdk-javascript|e2e/scenarios/openai-instrumentation/__cassettes__/openai-v7.cassette.json|220|gpt-4o-mini-2024-07-18": {
+  "verdict": "correct (not live)",
+  "note": "recorded API response in an e2e cassette.",
+  "run": 3
+ },
+ "VeerMuchandi/rad-skills|adk_developer/examples/live/live_bidi_streaming_multi_agent/agent.py|36|gemini-2.5-flash-native-audio-preview-12-2025": {
+  "verdict": "correct (not live)",
+  "note": "commented-out alternative (# model=...); the live model= line above is still counted.",
+  "run": 3
+ },
+ "Twigpine/openclaude|src/integrations/gateways/opencode.ts|75|deepseek-v4-flash": {
+  "verdict": "correct (not live)",
+  "note": "gateway picker catalogue of {id, label, endpointPath} records.",
+  "run": 3
+ },
+ "google-gemini/gemini-cli|packages/core/src/config/defaultModelConfigs.ts|536|gemini-3-pro-preview": {
+  "verdict": "correct (not live)",
+  "note": "key of a model-resolution config; its default: value on the next line is still counted.",
+  "run": 3
+ },
+ "learningeconomy/LearnCard|apps/learn-card-app/public/locales/en/translation.json|4654|o3": {
+  "verdict": "correct (not live)",
+  "note": "i18n string key \"o3\" (option 3 of a questionnaire), not a model.",
+  "run": 3
+ },
+ "wandb/weave|sdks/node/src/genai/api.ts|48|gpt-4o": {
+  "verdict": "correct (not live)",
+  "note": "JSDoc @example.",
+  "run": 3
+ },
+ "Twigpine/openclaude|.env.example|217|gpt-4o": {
+  "verdict": "correct (not live)",
+  "note": "commented-out .env example line.",
+  "run": 3
+ },
+ "Twigpine/openclaude|src/utils/model/modelOptions.ts|455|gpt-5.3-codex": {
+  "verdict": "correct (not live)",
+  "note": "model picker options {value, label, description}.",
+  "run": 3
+ },
+ "Twigpine/openclaude|.env.example|303|gpt-4o-mini": {
+  "verdict": "correct (not live)",
+  "note": "comment with an example JSON value.",
+  "run": 3
+ },
+ "Twigpine/openclaude|src/utils/model/copilotModels.ts|212|gpt-4.1": {
+  "verdict": "correct (not live)",
+  "note": "model metadata catalogue (id, name, family, limits) keyed by ID.",
+  "run": 3
+ },
+ "LongLeo287/OmniClaw|ecosystem/skills/atomic_chat/web_app/src/constants/models.ts|188|grok-4-fast-reasoning": {
+  "verdict": "correct (not live)",
+  "note": "supportsStreaming capability list; the sibling models: list stays counted.",
+  "run": 3
+ },
+ "LongLeo287/OmniClaw|ecosystem/skills/aperant/apps/desktop/src/shared/constants/models.ts|503|grok-4-0709": {
+  "verdict": "correct (not live)",
+  "note": "key of a model-equivalence map; its modelId: value on the next line is still counted.",
+  "run": 3
+ },
+ "VeerMuchandi/rad-skills|a2ui_ux_designer/specification/v0_9/eval/src/models.ts|32|gpt-5.1": {
+  "verdict": "correct (not live)",
+  "note": "name: display field next to model: openAI.model(\"gpt-5.1\"), which is still counted.",
+  "run": 3
+ },
+ "google/adk-js|samples/code_execution/agent.ts|38|gemini-2.5-flash": {
+  "verdict": "correct (not live)",
+  "note": "JSDoc comment explaining the pin; the call elsewhere is still counted.",
+  "run": 3
+ },
+ "LongLeo287/OmniClaw|ecosystem/skills/auto_claude/apps/desktop/src/shared/utils/model-display.ts|7|o3": {
+  "verdict": "correct (not live)",
+  "note": "JSDoc @example.",
+  "run": 3
+ },
+ "LongLeo287/OmniClaw|core/telemetry/cost_tracker.py|39|gemini-2.0-flash": {
+  "verdict": "correct (not live)",
+  "note": "key of a pricing table.",
+  "run": 3
+ },
+ "LongLeo287/OmniClaw|ecosystem/skills/aperant/apps/desktop/src/shared/types/settings.ts|182|gpt-5.3-codex": {
+  "verdict": "correct (not live)",
+  "note": "// comment listing example IDs.",
+  "run": 3
+ },
+ "Twigpine/openclaude|src/integrations/gateways/opencode.ts|66|gpt-5.1": {
+  "verdict": "correct (not live)",
+  "note": "gateway picker catalogue of {id, label, endpointPath} records.",
+  "run": 3
+ },
+ "VeerMuchandi/rad-skills|a2ui_ux_designer/specification/v0_8/eval/package.json|10|gemini-2.5-flash": {
+  "verdict": "wrong (live)",
+  "note": "LIVE, wrongly dropped: \"yarn eval -- --model=gemini-2.5-flash\" npm script. Fixed (CLI flag rule) before run 4.",
+  "run": 3
+ },
+ "VeerMuchandi/rad-skills|adk_developer/examples/integrations/gepa/adk_agent.py|231|gemini-2.5-flash": {
+  "verdict": "correct (not live)",
+  "note": "Python docstring describing the default.",
+  "run": 3
+ },
+ "LongLeo287/OmniClaw|ecosystem/skills/aperant/apps/desktop/src/main/ai/client/types.ts|68|gemini-2.5-flash-lite": {
+  "verdict": "correct (not live)",
+  "note": "JSDoc comment listing example IDs.",
+  "run": 3
+ },
+ "VeriTeknik/pluggedin-app|db/schema.ts|2973|claude-opus-4-5-20251101": {
+  "verdict": "correct (not live)",
+  "note": "trailing // comment listing example IDs.",
+  "run": 4
+ }
+}

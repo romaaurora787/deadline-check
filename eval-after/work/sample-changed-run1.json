@@ -1,0 +1,272 @@
+[
+ {
+  "repo": "google-gemini/gemini-cli",
+  "path": "packages/core/src/core/tokenLimits.ts",
+  "line": 73,
+  "id": "gemini-3.1-flash-lite-preview",
+  "before": "breaks",
+  "after": null,
+  "why": null
+ },
+ {
+  "repo": "GenAIwithMS/OpenGPT",
+  "path": "coding-agent/packages/core/test/plugin/verbosity.test.ts",
+  "line": 52,
+  "id": "gpt-6-astra",
+  "before": "eol",
+  "after": "listed",
+  "why": "test file"
+ },
+ {
+  "repo": "google-gemini/gemini-cli",
+  "path": "packages/cli/src/commands/models/list.test.ts",
+  "line": 338,
+  "id": "gemini-2.5-pro",
+  "before": "breaks",
+  "after": "listed",
+  "why": "catalogue"
+ },
+ {
+  "repo": "GenAIwithMS/OpenGPT",
+  "path": "coding-agent/packages/core/test/plugin/optimize.test.ts",
+  "line": 76,
+  "id": "gpt-5",
+  "before": "breaks",
+  "after": "listed",
+  "why": "catalogue"
+ },
+ {
+  "repo": "GenAIwithMS/OpenGPT",
+  "path": "coding-agent/packages/core/test/plugin/provider-opencode.test.ts",
+  "line": 626,
+  "id": "claude-sonnet-4-5",
+  "before": "breaks",
+  "after": null,
+  "why": null
+ },
+ {
+  "repo": "LongLeo287/OmniClaw",
+  "path": "ecosystem/skills/atomic_chat/web_app/src/constants/models.ts",
+  "line": 146,
+  "id": "gemini-1.5-flash",
+  "before": null,
+  "after": "listed",
+  "why": "catalogue"
+ },
+ {
+  "repo": "braintrustdata/braintrust-sdk-javascript",
+  "path": "e2e/scenarios/ai-sdk-instrumentation/__cassettes__/ai-sdk-v6-latest.cassette.json",
+  "line": 2874,
+  "id": "gpt-5.4-nano-2026-03-17",
+  "before": "upcoming",
+  "after": "listed",
+  "why": "test file"
+ },
+ {
+  "repo": "google/adk-js",
+  "path": "tests/integration/telemetry/multi_agent/experimental-telemetry.json",
+  "line": 30,
+  "id": "gemini-2.5-flash",
+  "before": "breaks",
+  "after": "listed",
+  "why": "test file"
+ },
+ {
+  "repo": "braintrustdata/braintrust-sdk-javascript",
+  "path": "e2e/scenarios/ai-sdk-instrumentation/__snapshots__/ai-sdk-v7-auto-hook.span-tree.json",
+  "line": 8853,
+  "id": "gpt-5.4-nano-2026-03-17",
+  "before": "upcoming",
+  "after": "listed",
+  "why": "test file"
+ },
+ {
+  "repo": "braintrustdata/braintrust-sdk-javascript",
+  "path": "e2e/scenarios/livekit-instrumentation/__cassettes__/livekit-v1-latest-diarized.cassette.json",
+  "line": 965,
+  "id": "gpt-5.4-nano-2026-03-17",
+  "before": "upcoming",
+  "after": "listed",
+  "why": "test file"
+ },
+ {
+  "repo": "braintrustdata/braintrust-sdk-javascript",
+  "path": "e2e/scenarios/cloudflare-ai-chat-instrumentation/__cassettes__/cloudflare-ai-chat-v0.cassette.json",
+  "line": 278,
+  "id": "gpt-5.4-nano-2026-03-17",
+  "before": "upcoming",
+  "after": "listed",
+  "why": "test file"
+ },
+ {
+  "repo": "google-gemini/gemini-cli",
+  "path": "packages/cli/src/ui/components/ModelStatsDisplay.test.tsx",
+  "line": 534,
+  "id": "gemini-2.5-pro",
+  "before": "breaks",
+  "after": null,
+  "why": null
+ },
+ {
+  "repo": "braintrustdata/braintrust-sdk-javascript",
+  "path": "e2e/scenarios/openai-instrumentation/__cassettes__/openai-v7.cassette.json",
+  "line": 1012,
+  "id": "gpt-4o-mini-2024-07-18",
+  "before": "upcoming",
+  "after": "listed",
+  "why": "test file"
+ },
+ {
+  "repo": "GenAIwithMS/OpenGPT",
+  "path": "coding-agent/packages/core/test/session-runner-recorded.test.ts",
+  "line": 281,
+  "id": "gpt-4o-mini",
+  "before": "alias",
+  "after": "listed",
+  "why": "test file"
+ },
+ {
+  "repo": "Twigpine/openclaude",
+  "path": "src/services/api/compressToolHistory.test.ts",
+  "line": 844,
+  "id": "gpt-4o",
+  "before": "alias",
+  "after": "listed",
+  "why": "test file"
+ },
+ {
+  "repo": "braintrustdata/braintrust-sdk-javascript",
+  "path": "e2e/scenarios/openai-instrumentation/__cassettes__/openai-v7-latest.cassette.json",
+  "line": 837,
+  "id": "gpt-4o-mini-2024-07-18",
+  "before": "upcoming",
+  "after": "listed",
+  "why": "test file"
+ },
+ {
+  "repo": "google/adk-js",
+  "path": "core/test/utils/model_name_test.ts",
+  "line": 233,
+  "id": "gemini-2.0-flash-001",
+  "before": "breaks",
+  "after": "listed",
+  "why": "test file"
+ },
+ {
+  "repo": "wandb/weave",
+  "path": "tests/integrations/openai/cassettes/openai_test/test_openai_responses_tool_calling_stream.yaml",
+  "line": 1478,
+  "id": "gpt-4o-2024-08-06",
+  "before": "upcoming",
+  "after": "listed",
+  "why": "test file"
+ },
+ {
+  "repo": "braintrustdata/braintrust-sdk-javascript",
+  "path": "e2e/scenarios/livekit-instrumentation/__cassettes__/livekit-v1-streaming-cascade.cassette.json",
+  "line": 912,
+  "id": "gpt-4o",
+  "before": "alias",
+  "after": "listed",
+  "why": "catalogue"
+ },
+ {
+  "repo": "LongLeo287/OmniClaw",
+  "path": "ecosystem/skills/atomic_chat/web_app/src/constants/models.ts",
+  "line": 119,
+  "id": "gpt-5-mini",
+  "before": "breaks",
+  "after": "listed",
+  "why": "catalogue"
+ },
+ {
+  "repo": "google/adk-js",
+  "path": "core/test/models/routed_llm_test.ts",
+  "line": 470,
+  "id": "gemini-2.5-flash",
+  "before": "breaks",
+  "after": "listed",
+  "why": "test file"
+ },
+ {
+  "repo": "MCG-NJU/VideoChat3",
+  "path": "vlmevalkit-videochat3/vlmeval/config.py",
+  "line": 282,
+  "id": "gpt-5.1-2025-11-13",
+  "before": "upcoming",
+  "after": null,
+  "why": null
+ },
+ {
+  "repo": "braintrustdata/braintrust-sdk-javascript",
+  "path": "e2e/scenarios/openai-instrumentation/__cassettes__/openai-v4-latest.cassette.json",
+  "line": 1423,
+  "id": "gpt-4o-mini-2024-07-18",
+  "before": "upcoming",
+  "after": "listed",
+  "why": "test file"
+ },
+ {
+  "repo": "braintrustdata/braintrust-sdk-javascript",
+  "path": "e2e/scenarios/openai-instrumentation/__snapshots__/openai-v7-latest-auto-hook.span-tree.json",
+  "line": 2792,
+  "id": "gpt-4o-mini-2024-07-18",
+  "before": "upcoming",
+  "after": "listed",
+  "why": "test file"
+ },
+ {
+  "repo": "braintrustdata/braintrust-sdk-javascript",
+  "path": "e2e/scenarios/livekit-instrumentation/__cassettes__/livekit-v1-latest-recovered.cassette.json",
+  "line": 1943,
+  "id": "gpt-5.4-nano-2026-03-17",
+  "before": "upcoming",
+  "after": "listed",
+  "why": "test file"
+ },
+ {
+  "repo": "braintrustdata/braintrust-sdk-javascript",
+  "path": "e2e/scenarios/livekit-instrumentation/__cassettes__/livekit-v1-diarized.cassette.json",
+  "line": 135,
+  "id": "gpt-realtime",
+  "before": "upcoming",
+  "after": "listed",
+  "why": "catalogue"
+ },
+ {
+  "repo": "braintrustdata/braintrust-sdk-javascript",
+  "path": "e2e/scenarios/ai-sdk-instrumentation/__snapshots__/ai-sdk-v6-wrapped.span-tree.json",
+  "line": 4338,
+  "id": "gpt-5.4-nano-2026-03-17",
+  "before": "upcoming",
+  "after": "listed",
+  "why": "test file"
+ },
+ {
+  "repo": "braintrustdata/braintrust-sdk-javascript",
+  "path": "e2e/scenarios/ai-sdk-instrumentation/__snapshots__/ai-sdk-v4-auto-hook.span-tree.json",
+  "line": 317,
+  "id": "gpt-5.4-nano-2026-03-17",
+  "before": "upcoming",
+  "after": "listed",
+  "why": "test file"
+ },
+ {
+  "repo": "Twigpine/openclaude",
+  "path": "src/utils/requestLogging.test.ts",
+  "line": 25,
+  "id": "gpt-4o",
+  "before": "alias",
+  "after": "listed",
+  "why": "test file"
+ },
+ {
+  "repo": "braintrustdata/braintrust-sdk-javascript",
+  "path": "e2e/scenarios/ai-sdk-instrumentation/__snapshots__/ai-sdk-v7-latest-auto-hook.span-tree.json",
+  "line": 13968,
+  "id": "gpt-5.4-nano-2026-03-17",
+  "before": "upcoming",
+  "after": "listed",
+  "why": "test file"
+ }
+]
