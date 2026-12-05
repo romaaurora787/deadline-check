@@ -29,7 +29,12 @@ button:disabled{opacity:.5;cursor:wait}
 .hit{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px}
 .hit .top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
-.tag.breaks{background:var(--red-bg);color:var(--red)}.tag.upcoming{background:var(--amb-bg);color:var(--amb)}.tag.alias,.tag.reroute{background:var(--blue-bg);color:var(--blue)}
+.tag.breaks{background:var(--red-bg);color:var(--red)}.tag.upcoming,.tag.eol{background:var(--amb-bg);color:var(--amb)}.tag.alias,.tag.reroute{background:var(--blue-bg);color:var(--blue)}
+.cat{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:22px 0 8px;font-weight:700}
+.cov{margin-top:20px;border-top:1px solid var(--line)}
+.cov div{display:grid;grid-template-columns:150px 1fr;gap:4px 14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.cov b{font-weight:600}.cov span{color:var(--mute)}.cov a{color:var(--mute);font-size:13px;margin-right:8px}
+@media (max-width:560px){.cov div{grid-template-columns:1fr}}
 .hit a{color:var(--ink);font-family:ui-monospace,Consolas,monospace;font-size:14px;overflow-wrap:anywhere}
 .hit code{display:block;margin-top:6px;font-size:13px;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere}
 .hit .fix{font-size:14px;margin-top:6px}
@@ -53,7 +58,8 @@ footer a{color:inherit}
     <input id="repo" placeholder="github.com/owner/repo" autocomplete="off" spellcheck="false" aria-label="GitHub repository">
     <button id="go">Scan</button>
   </form>
-  <div class="hint">Also checks 176 retired and retiring models from OpenAI, Anthropic, Google Gemini, Mistral, xAI and Cohere, including ones already shut down that still sit in code. Every date comes from the provider's own deprecations page, linked on each result.</div>
+  <div class="hint">One scan also checks everything else in the repo that has an official end date. Every date comes from the vendor's own page, linked below and on each result.</div>
+  <div class="cov" id="cov" aria-label="What we check"></div>
   <div id="token">
     <div class="hint">GitHub limits anonymous scans to 60 API calls an hour per network. Paste a token with no scopes to keep going (it stays in this browser), or <a id="askus" href="#">ask us to run it for you</a>.</div>
     <form id="tf" style="margin-top:8px"><input id="tok" type="password" placeholder="ghp_… (optional)" aria-label="GitHub token"><button>Save &amp; scan</button></form>
@@ -69,6 +75,7 @@ footer a{color:inherit}
 </div>
 <script type="module">
 import { RULES, SOURCE, PROVIDERS, scannable, scanText, daysLeft, describe } from "./rules.js";
+import { coverage, CHECK_FILES } from "./checks.js";
 
 // ponytail: fill these from Akshita's landing page once it is deployed; empty = card hidden.
 const CONFIG = {
@@ -89,7 +96,18 @@ const fmt = d => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "
 const left = daysLeft("2026-12-11");
 $("countdown").textContent = left > 0 ? `OpenAI model shutdown: Fri 11 Dec 2026 · ${left} day${left === 1 ? "" : "s"} left` : "OpenAI shut down gpt-5 and o3 on 11 Dec 2026";
 const byDate = [...RULES.values()].filter(r => r.date).sort((a, b) => a.date.localeCompare(b.date));
-$("table").tBodies[0].innerHTML = byDate.map(r => `<tr><td>${fmt(r.date)}</td><td><code>${r.id}</code></td><td>${esc(r.replacement)}</td></tr>`).join("");
+$("table").tBodies[0].innerHTML = byDate.map(r => `<tr><td>${fmt(r.date)}</td><td><code>${r.id}</code></td><td>${esc(r.replacement ?? "see source")}</td></tr>`).join("");
+
+// "What we check": one row per category, with every official source it reads from.
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
+// One link per site, to its first page, with how many official pages we read there.
+const links = urls => [...urls.reduce((m, u) => m.set(host(u), [...(m.get(host(u)) ?? []), u]), new Map())]
+  .map(([h, us]) => `<a href="${esc(us[0])}" target="_blank" rel="noopener">${esc(h)}${us.length > 1 ? ` (${us.length} pages)` : ""}</a>`).join("");
+const models = [...RULES.values()].filter(r => r.tier !== "alias");
+const COVERAGE = [{ category: "AI models", count: models.length, what: PROVIDERS.join(", "), sources: [...new Set(models.map(r => r.source))] }, ...coverage()];
+const unit = { "AI models": "models", "Runtimes": "versions", "GitHub Actions": "actions and runners", "Cloud runtimes": "runtimes", "API versions": "versions", "Removed APIs": "removed fields" };
+$("cov").innerHTML = COVERAGE.map(c => `<div><b>${c.category}</b><span>${c.count} ${unit[c.category] ?? "items"}: ${esc(c.what)}<br>${links(c.sources)}</span></div>`).join("");
+const ORDER = COVERAGE.map(c => c.category);
 
 function parseRepo(s) {
   const m = s.trim().replace(/\.git$/, "").match(/^(?:https?:\/\/)?(?:www\.)?(?:github\.com\/)?([\w.-]+)\/([\w.-]+)/);
@@ -111,12 +129,14 @@ async function pool(items, n, fn) {
 }
 
 async function scan(repo) {
-  const cached = JSON.parse(store.get("scan:" + repo) || "null");
+  const cached = JSON.parse(store.get("scan2:" + repo) || "null");
   if (cached && Date.now() - cached.at < CACHE_MS) return cached;
   const meta = await gh(`/repos/${repo}`);
   const branch = meta.default_branch;
   const tree = await gh(`/repos/${repo}/git/trees/${encodeURIComponent(branch)}?recursive=1`);
-  const eligible = tree.tree.filter(t => t.type === "blob" && t.size <= MAX_BYTES && scannable(t.path));
+  // Workflows, Dockerfiles and version files first: few and small, so the file limit never drops them.
+  const first = p => CHECK_FILES.slice(0, 1).concat(CHECK_FILES.slice(2)).some(r => r.test(p)) ? 0 : 1;
+  const eligible = tree.tree.filter(t => t.type === "blob" && t.size <= MAX_BYTES && scannable(t.path)).sort((a, b) => first(a.path) - first(b.path));
   const files = eligible.slice(0, MAX_FILES);
   const hits = [];
   let done = 0;
@@ -127,7 +147,7 @@ async function scan(repo) {
   });
   hits.sort((a, b) => (a.date || "9").localeCompare(b.date || "9") || a.path.localeCompare(b.path) || a.line - b.line);
   const result = { repo: meta.full_name, branch, scanned: files.length, skipped: eligible.length - files.length, truncated: !!tree.truncated, hits, at: Date.now() };
-  store.set("scan:" + repo, JSON.stringify(result));
+  store.set("scan2:" + repo, JSON.stringify(result));
   return result;
 }
 
@@ -136,17 +156,19 @@ const withRepo = (url, repo) => url && url + (url.includes("?") ? "&" : "?") + "
 const withSrc = url => url && url + (url.includes("?") ? "&" : "?") + "src=scan";
 
 function render(res) {
-  const breaks = res.hits.filter(h => h.tier === "breaks"), upcoming = res.hits.filter(h => h.tier === "upcoming"), reroute = res.hits.filter(h => h.tier === "reroute"), alias = res.hits.filter(h => h.tier === "alias");
+  const breaks = res.hits.filter(h => h.tier === "breaks"), upcoming = res.hits.filter(h => h.tier === "upcoming"), reroute = res.hits.filter(h => h.tier === "reroute"), eol = res.hits.filter(h => h.tier === "eol"), alias = res.hits.filter(h => h.tier === "alias");
   const files = n => new Set(n.map(h => h.path)).size;
+  const n = (k, one, many = one + "s") => `${k} ${k === 1 ? one : many}`;
   let banner;
-  const dead = breaks.filter(h => daysLeft(h.date) <= 0), friday = breaks.filter(h => daysLeft(h.date) > 0);
-  const calls = (n, what) => `${n.length} call${n.length > 1 ? "s" : ""} in ${files(n)} file${files(n) > 1 ? "s" : ""} ${what}`;
-  if (breaks.length) banner = `<div class="banner bad">${[dead.length && calls(dead, "already fail (the model is retired)"), friday.length && calls(friday, `stop working on Fri 11 Dec (${left} days)`)].filter(Boolean).join(". ")}.<small>Each line below names the provider's replacement and links its source. Models marked "manual" need more than a rename.</small></div>`;
-  else if (upcoming.length || reroute.length) banner = `<div class="banner warn">Nothing fails on Friday, but ${upcoming.length + reroute.length} call${upcoming.length + reroute.length > 1 ? "s need" : " needs"} attention.<small>${upcoming.length ? `${upcoming.length} hit a later shutdown (earliest ${fmt(upcoming[0].date)}). ` : ""}${reroute.length ? `${reroute.length} ${reroute.length > 1 ? "are" : "is"} silently served by a different model.` : ""}</small></div>`;
-  else banner = `<div class="banner ok">No retired or retiring model IDs found in ${res.scanned} files. Checked ${PROVIDERS.join(", ")}.<small>${alias.length ? `${alias.length} bare alias${alias.length > 1 ? "es" : ""} to check below.` : "Models chosen at runtime (env vars, databases) can't be seen by a static scan."}</small></div>`;
+  const dead = breaks.filter(h => !h.date || daysLeft(h.date) <= 0), friday = breaks.filter(h => h.date && daysLeft(h.date) > 0);
+  const calls = (x, what) => `${n(x.length, "line")} in ${n(files(x), "file")} ${what}`;
+  const later = [upcoming.length && `${n(upcoming.length, "line")} hit a later shutdown (earliest ${fmt(upcoming[0].date)})`, reroute.length && `${n(reroute.length, "model call")} silently served by a different model`, eol.length && `${n(eol.length, "line")} on a runtime past or near end of life`].filter(Boolean).join(". ");
+  if (breaks.length) banner = `<div class="banner bad">${[dead.length && calls(dead, "already fail"), friday.length && calls(friday, `stop working on Fri 11 Dec (${left} days)`)].filter(Boolean).join(". ")}.<small>${later ? later + ". " : ""}Each result names the replacement and links the official source.</small></div>`;
+  else if (later) banner = `<div class="banner warn">Nothing fails on Friday, but ${n(upcoming.length + reroute.length + eol.length, "line")} need${upcoming.length + reroute.length + eol.length === 1 ? "s" : ""} attention.<small>${later}.</small></div>`;
+  else banner = `<div class="banner ok">Nothing retired or past its date in ${res.scanned} files.<small>Checked ${ORDER.join(", ").toLowerCase()}. ${alias.length ? `${n(alias.length, "bare alias", "bare aliases")} to check below.` : "Models chosen at runtime (env vars, databases) can't be seen by a static scan."}</small></div>`;
   const hit = h => {
     const past = h.date && daysLeft(h.date) <= 0;
-    const tag = h.tier === "alias" ? "alias, check" : h.tier === "reroute" ? `${h.provider} reroutes ${fmt(h.date)}` : `${h.provider} ${past ? "shut down" : h.tier === "breaks" ? "breaks" : "shuts down"} ${fmt(h.date)}`;
+    const tag = h.tier === "alias" ? "alias, check" : h.tier === "reroute" ? `${h.provider} reroutes ${fmt(h.date)}` : h.tier === "eol" ? `${h.provider} end of life ${fmt(h.date)}` : !h.date ? `${h.provider} removed` : `${h.provider} ${past ? "shut down" : h.tier === "breaks" ? "breaks" : "shuts down"} ${fmt(h.date)}`;
     const fix = h.tier === "alias" ? "Not on OpenAI's list. If you depend on a dated snapshot behind it, pin a current model." : `${esc(describe(h))}${h.manual && h.replacement ? " Manual migration, not a plain rename." : ""} <a href="${esc(h.source)}" target="_blank" rel="noopener">Source</a>`;
     return `<div class="hit"><div class="top"><span class="tag ${h.tier}">${tag}</span><a href="https://github.com/${res.repo}/blob/${encodeURIComponent(res.branch)}/${h.path}#L${h.line}" target="_blank" rel="noopener">${esc(h.path)}:${h.line}</a><b>${esc(h.id)}</b></div><code>${esc(h.snippet)}</code><div class="fix">${fix}</div></div>`;
   };
@@ -156,7 +178,9 @@ function render(res) {
     ? card(withRepo(CONFIG.fixUrl, res.repo), "Fix it for me, free", "We open one pull request that swaps the IDs and adds a test that fails before and passes after. You review and merge.")
       + card(CONFIG.payUrl, "Private repo? Deadline Fix, £49", "Done before Friday. Full refund if it isn't merged by 11 Dec.")
     : "";
-  $("out").innerHTML = banner + res.hits.map(hit).join("")
+  const rank = { breaks: 0, upcoming: 1, reroute: 2, eol: 3, alias: 4 };
+  const groups = ORDER.map(c => [c, res.hits.filter(h => (h.category ?? "AI models") === c).sort((a, b) => rank[a.tier] - rank[b.tier] || (a.date || "9").localeCompare(b.date || "9"))]).filter(([, g]) => g.length);
+  $("out").innerHTML = banner + groups.map(([c, g]) => `<div class="cat">${esc(c)} · ${g.length}</div>` + g.map(hit).join("")).join("")
     + (notes.length ? `<p class="hint">${notes.join(" ")}</p>` : "")
     + `<div class="cta">${ctas}${card(withSrc(CONFIG.alertsUrl), "Email me the next deadline", "OpenAI announced 16 shutdowns this year. We'll tell you before the next one hits your code.")}${card(withSrc(CONFIG.loiUrl),"Agency with many client apps?", "One plan watches every client repo. Tell us what it would be worth to you.")}</div>`
     + `<p class="hint">Scanned ${res.scanned} files on <code>${esc(res.branch)}</code> of <a href="https://github.com/${res.repo}" target="_blank" rel="noopener">${esc(res.repo)}</a>. Checked ${PROVIDERS.length} providers: ${PROVIDERS.join(", ")}.</p>`;

@@ -3,6 +3,7 @@
 // Shared by the scan page (browser) and the GitHub Action (node scan.mjs).
 
 import { EXTRA } from "./providers.js";
+import { checkLine, CHECK_FILES } from "./checks.js";
 
 export const SOURCE = "https://developers.openai.com/api/docs/deprecations";
 
@@ -57,6 +58,7 @@ export const PROVIDERS = [...new Set([...RULES.values()].map(r => r.provider))];
 
 // One sentence per hit, shared by the scan page and the Action.
 export function describe(h, now = new Date()) {
+  if (h.message) return h.message; // checks.js hits carry their own sentence
   if (h.tier === "alias") return `${h.id} is not on OpenAI's list; check which snapshot it points to.`;
   const d = daysLeft(h.date, now), soon = d > 0, fix = h.replacement ? `Replace with ${h.replacement}.` : "No single replacement; see the source.";
   if (h.effect === "reroutes")
@@ -82,14 +84,17 @@ export const EXTENSIONS = /\.(py|ipynb|js|mjs|cjs|jsx|ts|tsx|mts|cts|go|rb|java|
 export const SKIP_DIRS = /(^|\/)(node_modules|vendor|dist|build|\.next|\.venv|venv|site-packages|__pycache__|\.git)\//;
 export const SKIP_FILES = /(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|poetry\.lock|composer\.lock|Cargo\.lock)$/;
 
-export const scannable = path => EXTENSIONS.test(path) && !SKIP_DIRS.test(path) && !SKIP_FILES.test(path);
+export const scannable = path => (EXTENSIONS.test(path) || CHECK_FILES.some(r => r.test(path))) && !SKIP_DIRS.test(path) && !SKIP_FILES.test(path);
 
 export function scanText(path, text) {
   const hits = [];
   const lines = text.split("\n");
+
   lines.forEach((line, i) => {
     if (line.length > 2000) return; // ponytail: minified/data lines skipped, they are not hand-written calls
-    for (const m of line.matchAll(PATTERN)) hits.push({ path, line: i + 1, snippet: line.trim().slice(0, 160), ...RULES.get(m[2] ?? m[3]) });
+    const at = { path, line: i + 1, snippet: line.trim().slice(0, 160) };
+    for (const m of line.matchAll(PATTERN)) hits.push({ ...at, category: "AI models", ...RULES.get(m[2] ?? m[3]) });
+    for (const h of checkLine(path, line)) hits.push({ ...at, ...h });
   });
   return hits;
 }

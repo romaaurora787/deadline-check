@@ -55,7 +55,7 @@ function main() {
     for (const h of hits)
       console.log(`::${h.tier === "breaks" ? "error" : "warning"} file=${h.path},line=${h.line}::${message(h)}`);
     const c = t => hits.filter(h => h.tier === t).length;
-    console.log(`${hits.length} hit(s): ${c("breaks")} breaks, ${c("upcoming")} upcoming, ${c("reroute")} reroute, ${c("alias")} alias`);
+    console.log(`${hits.length} hit(s): ${c("breaks")} breaks, ${c("upcoming")} upcoming, ${c("reroute")} reroute, ${c("eol")} end-of-life, ${c("alias")} alias`);
   }
 
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary(hits));

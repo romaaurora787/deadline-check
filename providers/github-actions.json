@@ -1,0 +1,230 @@
+{
+  "checked": "2026-12-05",
+  "sources": [
+    "https://github.blog/changelog/2024-02-13-deprecation-notice-v1-and-v2-of-the-artifact-actions/",
+    "https://github.blog/changelog/2024-04-16-deprecation-notice-v3-of-the-artifact-actions/",
+    "https://github.blog/changelog/2024-12-05-notice-of-upcoming-releases-and-breaking-changes-for-github-actions/",
+    "https://github.blog/changelog/2025-01-15-github-actions-ubuntu-20-runner-image-brownout-dates-and-other-breaking-changes/",
+    "https://github.blog/changelog/2024-08-19-notice-of-upcoming-deprecations-and-breaking-changes-in-github-actions-runners/",
+    "https://github.blog/changelog/2025-04-15-upcoming-breaking-changes-and-releases-for-github-actions/",
+    "https://github.blog/changelog/2025-09-19-github-actions-macos-13-runner-image-is-closing-down/",
+    "https://github.blog/changelog/2026-10-01-github-actions-macos-14-runner-image-retirement/",
+    "https://github.blog/changelog/2024-03-07-github-actions-all-actions-will-run-on-node20-instead-of-node16-by-default/",
+    "https://github.blog/changelog/2024-05-17-updated-dates-for-actions-runner-using-node20-instead-of-node16-by-default/",
+    "https://github.blog/changelog/2024-09-25-end-of-life-for-actions-node16/",
+    "https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+    "https://github.blog/changelog/2026-09-23-node-20-is-no-longer-available-in-github-actions/",
+    "https://github.blog/changelog/2022-04-27-code-scanning-deprecation-of-codeql-action-v1/",
+    "https://github.blog/changelog/2024-01-12-code-scanning-deprecation-of-codeql-action-v2/",
+    "https://github.blog/changelog/2025-01-10-code-scanning-codeql-action-v2-is-now-deprecated/",
+    "https://github.blog/changelog/2025-10-28-upcoming-deprecation-of-codeql-action-v3/",
+    "https://github.blog/changelog/label/actions/",
+    "https://github.com/actions/upload-artifact",
+    "https://github.com/actions/cache",
+    "https://github.com/github/codeql-action"
+  ],
+  "actions": [
+    {
+      "uses": "actions/upload-artifact",
+      "versions": ["v1", "v2"],
+      "date": "2024-06-30",
+      "effect": "fails",
+      "replacement": "v4",
+      "source": "https://github.blog/changelog/2024-02-13-deprecation-notice-v1-and-v2-of-the-artifact-actions/",
+      "quote": "deprecating v1 and v2 of actions/upload-artifact, actions/download-artifact, and related npm packages on June 30, 2024"
+    },
+    {
+      "uses": "actions/download-artifact",
+      "versions": ["v1", "v2"],
+      "date": "2024-06-30",
+      "effect": "fails",
+      "replacement": "v4",
+      "source": "https://github.blog/changelog/2024-02-13-deprecation-notice-v1-and-v2-of-the-artifact-actions/",
+      "quote": "deprecating v1 and v2 of actions/upload-artifact, actions/download-artifact, and related npm packages on June 30, 2024"
+    },
+    {
+      "uses": "actions/upload-artifact",
+      "versions": ["v3"],
+      "date": "2025-01-30",
+      "effect": "fails",
+      "replacement": "v4",
+      "source": "https://github.blog/changelog/2024-04-16-deprecation-notice-v3-of-the-artifact-actions/",
+      "quote": "Starting January 30th, 2025, GitHub Actions customers will no longer be able to use v3"
+    },
+    {
+      "uses": "actions/download-artifact",
+      "versions": ["v3"],
+      "date": "2025-01-30",
+      "effect": "fails",
+      "replacement": "v4",
+      "source": "https://github.blog/changelog/2024-04-16-deprecation-notice-v3-of-the-artifact-actions/",
+      "quote": "Starting January 30th, 2025, GitHub Actions customers will no longer be able to use v3"
+    },
+    {
+      "uses": "actions/cache",
+      "versions": ["v1", "v2"],
+      "date": "2025-03-01",
+      "effect": "fails",
+      "replacement": "v4",
+      "source": "https://github.blog/changelog/2025-01-15-github-actions-ubuntu-20-runner-image-brownout-dates-and-other-breaking-changes/",
+      "quote": "If users run workflows that call the retired versions after March 1st, 2025, the workflows will fail."
+    }
+  ],
+  "runners": [
+    {
+      "label": "ubuntu-20.04",
+      "date": "2025-04-15",
+      "effect": "fails",
+      "replacement": "ubuntu-24.04",
+      "source": "https://github.blog/changelog/2025-01-15-github-actions-ubuntu-20-runner-image-brownout-dates-and-other-breaking-changes/",
+      "quote": "This image will be fully retired by April 15, 2025."
+    },
+    {
+      "label": "windows-2019",
+      "date": "2025-06-30",
+      "effect": "fails",
+      "replacement": "windows-2025",
+      "source": "https://github.blog/changelog/2025-04-15-upcoming-breaking-changes-and-releases-for-github-actions/",
+      "quote": "This image will be fully retired by June 30, 2025."
+    },
+    {
+      "label": "macos-12",
+      "date": "2024-12-03",
+      "effect": "fails",
+      "replacement": "macos-latest",
+      "source": "https://github.blog/changelog/2024-08-19-notice-of-upcoming-deprecations-and-breaking-changes-in-github-actions-runners/",
+      "quote": "This image will be fully retired by the December 3rd, 2024."
+    },
+    {
+      "label": "macos-11.0",
+      "date": "2024-12-03",
+      "effect": "fails",
+      "replacement": null,
+      "source": "https://github.blog/changelog/2024-08-19-notice-of-upcoming-deprecations-and-breaking-changes-in-github-actions-runners/",
+      "quote": "On December 3rd, 2024, we are deprecating some of our older and less used labels"
+    },
+    {
+      "label": "macos-12-xl",
+      "date": "2024-12-03",
+      "effect": "fails",
+      "replacement": null,
+      "source": "https://github.blog/changelog/2024-08-19-notice-of-upcoming-deprecations-and-breaking-changes-in-github-actions-runners/",
+      "quote": "On December 3rd, 2024, we are deprecating some of our older and less used labels"
+    },
+    {
+      "label": "macos-13-xl",
+      "date": "2024-12-03",
+      "effect": "fails",
+      "replacement": null,
+      "source": "https://github.blog/changelog/2024-08-19-notice-of-upcoming-deprecations-and-breaking-changes-in-github-actions-runners/",
+      "quote": "On December 3rd, 2024, we are deprecating some of our older and less used labels"
+    },
+    {
+      "label": "macos-13-xl-arm64",
+      "date": "2024-12-03",
+      "effect": "fails",
+      "replacement": null,
+      "source": "https://github.blog/changelog/2024-08-19-notice-of-upcoming-deprecations-and-breaking-changes-in-github-actions-runners/",
+      "quote": "On December 3rd, 2024, we are deprecating some of our older and less used labels"
+    },
+    {
+      "label": "macos-latest-xl",
+      "date": "2024-12-03",
+      "effect": "fails",
+      "replacement": null,
+      "source": "https://github.blog/changelog/2024-08-19-notice-of-upcoming-deprecations-and-breaking-changes-in-github-actions-runners/",
+      "quote": "On December 3rd, 2024, we are deprecating some of our older and less used labels"
+    },
+    {
+      "label": "macos-latest-xl-arm64",
+      "date": "2024-12-03",
+      "effect": "fails",
+      "replacement": null,
+      "source": "https://github.blog/changelog/2024-08-19-notice-of-upcoming-deprecations-and-breaking-changes-in-github-actions-runners/",
+      "quote": "On December 3rd, 2024, we are deprecating some of our older and less used labels"
+    },
+    {
+      "label": "macos-13",
+      "date": "2025-12-04",
+      "effect": "fails",
+      "replacement": "macos-15",
+      "source": "https://github.blog/changelog/2025-09-19-github-actions-macos-13-runner-image-is-closing-down/",
+      "quote": "The macOS 13 runner image will be retired by December 4th, 2025."
+    },
+    {
+      "label": "macos-13-large",
+      "date": "2025-12-04",
+      "effect": "fails",
+      "replacement": "macos-15-large",
+      "source": "https://github.blog/changelog/2025-09-19-github-actions-macos-13-runner-image-is-closing-down/",
+      "quote": "The macOS 13 runner image will be retired by December 4th, 2025."
+    },
+    {
+      "label": "macos-13-xlarge",
+      "date": "2025-12-04",
+      "effect": "fails",
+      "replacement": "macos-15-xlarge",
+      "source": "https://github.blog/changelog/2025-09-19-github-actions-macos-13-runner-image-is-closing-down/",
+      "quote": "The macOS 13 runner image will be retired by December 4th, 2025."
+    },
+    {
+      "label": "macos-14",
+      "date": "2026-11-02",
+      "effect": "fails",
+      "replacement": "macos-15",
+      "source": "https://github.blog/changelog/2026-10-01-github-actions-macos-14-runner-image-retirement/",
+      "quote": "The macOS 14 runner image will be retired on November 2, 2026."
+    },
+    {
+      "label": "macos-14-large",
+      "date": "2026-11-02",
+      "effect": "fails",
+      "replacement": "macos-15",
+      "source": "https://github.blog/changelog/2026-10-01-github-actions-macos-14-runner-image-retirement/",
+      "quote": "The macOS 14 runner image will be retired on November 2, 2026."
+    },
+    {
+      "label": "macos-14-xlarge",
+      "date": "2026-11-02",
+      "effect": "fails",
+      "replacement": "macos-15-xlarge",
+      "source": "https://github.blog/changelog/2026-10-01-github-actions-macos-14-runner-image-retirement/",
+      "quote": "The macOS 14 runner image will be retired on November 2, 2026."
+    }
+  ],
+  "node": [
+    {
+      "runtime": "node16",
+      "date": "2024-06-30",
+      "effect": "warns",
+      "replacement": "node20",
+      "source": "https://github.blog/changelog/2024-05-17-updated-dates-for-actions-runner-using-node20-instead-of-node16-by-default/",
+      "quote": "On June 30th 2024, we will change the default from Node16 to Node20."
+    },
+    {
+      "runtime": "node16",
+      "date": "2024-11-12",
+      "effect": "fails",
+      "replacement": "node20",
+      "source": "https://github.blog/changelog/2024-09-25-end-of-life-for-actions-node16/",
+      "quote": "Node16 will reach end of life in the Actions runner on November 12, 2024."
+    },
+    {
+      "runtime": "node20",
+      "date": "2026-06-16",
+      "effect": "warns",
+      "replacement": "node24",
+      "source": "https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+      "quote": "Beginning on June 16th, 2026, runners will begin using Node24 by default."
+    },
+    {
+      "runtime": "node20",
+      "date": "2026-09-23",
+      "effect": "warns",
+      "replacement": "node24",
+      "source": "https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+      "quote": "until we upgrade the runner and remove Node20 on September 23rd, 2026."
+    }
+  ],
+  "notes": "BROWNOUTS (jobs temporarily failed before retirement): artifact actions v3 on Jan 9 (listed only in the 2024-12-05 post), Jan 16 and Jan 23, 2025; actions/cache v1-v2 on Feb 4, 11 and 18, 2025; ubuntu-20.04 on Mar 4, 11, 18, 25, Apr 1 and Apr 8, 2025; windows-2019 on Jun 3, 10, 17 and 24, 2025; macos-13* on Nov 4, 11, 18 and 25, 2025; macos-14* on Oct 5, 12, 16, 19, 23, 26, 29 and 30, 2026. ARTIFACTS: the actions/upload-artifact README still says v3 is 'scheduled for deprecation on November 30, 2024'. That is out of date: the changelog post now says January 30th, 2025, and that date is used here. Retirement does not affect GitHub Enterprise Server. CACHE: the changelog retires only actions/cache v1-v2 (and @actions/cache npm < 4.0.0) and recommends 'actions/cache v4 or v3', so v3 is NOT listed as deprecated. The actions/cache README also says that if you pin SHAs you should use v4.2.0 or v3.4.0, and that the legacy cache service was sunset on February 1st, 2025. So older v3.x/v4.x SHA pins may also fail, which a major-tag scanner cannot detect. CODEQL (github/codeql-action) is not listed in actions[] because no official page gives an exact day: v1 was deprecated 'January 2023' (month only). v2 was deprecated 'December 2024'. The 2025-01-10 post says v2 'is now discontinued' and 'workflows using it may eventually break', but gives no date when it fails. v3 'will be deprecated at the same time as GHES 3.19, which is currently scheduled for December 2026', with no exact day and no brownout announced. The codeql-action README today lists only v4 (latest) and v3 as supported, so v1/v2 are unsupported and v4 is the replacement. RUNNERS: the ubuntu-20.04 date was changed to April 15, 2025 (both posts carry an update note). The official alternatives are ubuntu-22.04 or ubuntu-24.04 for ubuntu-20.04, and windows-2022 or windows-2025 for windows-2019. For macos-12 the page recommends macos-14, macos-13 or macos-latest (macos-13 and macos-14 are now retired too). The six macos-*-xl / macos-11.0 labels retired 2024-12-03 had no replacement named on the page (replacement=null). The macOS 14 post lists only arm64 replacements (macos-latest/macos-26, macos-15, macos-latest-xlarge/macos-26-xlarge, macos-15-xlarge). For Intel users of macos-14-large, the macOS 13 post names macos-15-intel, macos-14-large and macos-15-large. The macOS 13 post says x86_64 macOS support ends when the macOS 15 image is retired in 'Fall 2027' (no exact date). Ubuntu 20/22 arm64 base images for larger runners began failing on September 3rd, 2024; that is an image choice, not a runs-on label, so it is not listed. Searching the changelog found no retirement announced for ubuntu-22.04, ubuntu-24.04, windows-2022, windows-2025 or macos-15 as of 2026-12-05. NODE: the 2024-03-07 post first set Node16-to-Node20 enforcement for 'the 3rd of June'; the 2024-05-17 post replaced that with June 30th 2024. The Node20 timeline changed several times (first 'fall of 2025', then June 2026, then June 16th, 2026; removal moved to September 23rd, 2026, per editor's notes). The 2026-09-23 post confirms 'Node 20 is no longer available', 'Runners now use Node 24 for JavaScript actions', and that the ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION opt-out is gone. It does not say node20 actions fail; they are forced onto Node 24, so effect=warns, though actions that do not work on Node 24 may break. By contrast, the Node16 end-of-life post says customers 'will no longer be able to use Node16 Actions', so effect=fails. Node 24 does not support macOS 13.4 and earlier or ARM32 self-hosted runners. The 2026-11-12 changelog entry 'Actions for ARM32 Linux & Windows retirement' (self-hosted, not a hosted label) was seen in the changelog listing but not read."
+}

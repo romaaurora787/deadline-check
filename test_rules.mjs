@@ -49,3 +49,20 @@ assert.equal(RULES.get("gemini-2.0-flash").listed, "gemini-3.6-flash");
 assert.equal(RULES.get("grok-code-fast-1").replacement, null);                // its target died with no successor
 assert.equal(RULES.get("grok-code-fast-1").manual, true);
 console.log("providers ok");
+
+// Non-model checks (checks.js)
+const at = (path, src) => scanText(path, src).map(h => `${h.category}|${h.id}|${h.tier}`);
+const W = ".github/workflows/ci.yml";
+assert.deepEqual(at(W, "    runs-on: ubuntu-20.04"), ["GitHub Actions|runs-on: ubuntu-20.04|breaks"]);
+assert.deepEqual(at(W, "      - uses: actions/upload-artifact@v3"), ["GitHub Actions|actions/upload-artifact@v3|breaks"]);
+assert.deepEqual(at(W, "      - uses: actions/upload-artifact@v4"), []);
+assert.deepEqual(at(W, "      - uses: actions/upload-artifact@v3.1.2"), ["GitHub Actions|actions/upload-artifact@v3|breaks"]);
+assert.deepEqual(at(W, "          node-version: 16"), ["Runtimes|Node.js 16|eol"]);
+assert.deepEqual(at(W, "          node-version: 26"), []);
+assert.deepEqual(at("Dockerfile", "FROM python:3.8-slim AS base"), ["Runtimes|Python 3.8|eol"]);
+assert.deepEqual(at("Dockerfile", "FROM node:26-alpine"), []);
+assert.deepEqual(at(".nvmrc", "v14.21.3"), ["Runtimes|Node.js 14|eol"]);
+assert.deepEqual(at("serverless.yml", "  runtime: nodejs18.x"), ["Cloud runtimes|nodejs18.x|eol"]);
+assert.deepEqual(at("app.py", "runs-on: ubuntu-20.04"), []);                  // workflow rules only in workflows
+assert.ok(scannable("Dockerfile") && scannable(".nvmrc") && scannable("infra/main.tf") && scannable(".github/workflows/x.yml"));
+console.log("checks ok");

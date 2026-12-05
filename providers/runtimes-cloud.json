@@ -1,0 +1,823 @@
+{
+  "checked": "2026-12-05",
+  "sources": [
+    "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html",
+    "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+    "https://cloud.google.com/functions/docs/runtime-support",
+    "https://learn.microsoft.com/en-us/azure/azure-functions/supported-languages",
+    "https://learn.microsoft.com/en-us/azure/azure-functions/functions-versions"
+  ],
+  "runtimes": [
+    {
+      "platform": "aws-lambda",
+      "id": "nodejs22.x",
+      "deprecated": "2027-05-30",
+      "block_create": "2027-07-29",
+      "block_update": "2027-08-31",
+      "replacement": "nodejs26.x",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html",
+      "quote": "nodejs22.x | Amazon Linux 2023 | May 30, 2027 | Jul 29, 2027 | Aug 31, 2027"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "python3.11",
+      "deprecated": "2027-06-30",
+      "block_create": "2027-07-29",
+      "block_update": "2027-08-31",
+      "replacement": "python3.15",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html",
+      "quote": "python3.11 | Amazon Linux 2 | Jun 30, 2027 | Jul 29, 2027 | Aug 31, 2027"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "java17",
+      "deprecated": "2027-06-30",
+      "block_create": "2027-07-29",
+      "block_update": "2027-08-31",
+      "replacement": "java17.al2023",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html",
+      "quote": "java17 | Amazon Linux 2 | Jun 30, 2027 | Jul 29, 2027 | Aug 31, 2027"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "java11",
+      "deprecated": "2027-06-30",
+      "block_create": "2027-07-29",
+      "block_update": "2027-08-31",
+      "replacement": "java11.al2023",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html",
+      "quote": "java11 | Amazon Linux 2 | Jun 30, 2027 | Jul 29, 2027 | Aug 31, 2027"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "java8.al2",
+      "deprecated": "2027-06-30",
+      "block_create": "2027-07-29",
+      "block_update": "2027-08-31",
+      "replacement": "java8.al2023",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html",
+      "quote": "java8.al2 | Amazon Linux 2 | Jun 30, 2027 | Jul 29, 2027 | Aug 31, 2027"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "ruby3.3",
+      "deprecated": "2027-03-31",
+      "block_create": "2027-07-29",
+      "block_update": "2027-08-31",
+      "replacement": "ruby4.0",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html",
+      "quote": "ruby3.3 | Amazon Linux 2023 | Mar 31, 2027 | Jul 29, 2027 | Aug 31, 2027"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "dotnet8",
+      "deprecated": "2026-11-10",
+      "block_create": "2027-07-29",
+      "block_update": "2027-08-31",
+      "replacement": "dotnet10",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "dotnet8 | Amazon Linux 2023 | Nov 10, 2026 | Jul 29, 2027 | Aug 31, 2027"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "dotnet9",
+      "deprecated": "2026-11-10",
+      "block_create": null,
+      "block_update": null,
+      "replacement": "dotnet10",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "dotnet9 | Amazon Linux 2023 | Nov 10, 2026 | N/A | N/A"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "python3.10",
+      "deprecated": "2026-10-31",
+      "block_create": "2027-07-29",
+      "block_update": "2027-08-31",
+      "replacement": "python3.15",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "python3.10 | Amazon Linux 2 | Oct 31, 2026 | Jul 29, 2027 | Aug 31, 2027"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "provided.al2",
+      "deprecated": "2026-07-31",
+      "block_create": "2027-07-29",
+      "block_update": "2027-08-31",
+      "replacement": "provided.al2023",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "provided.al2 | Amazon Linux 2 | Jul 31, 2026 | Jul 29, 2027 | Aug 31, 2027"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "nodejs20.x",
+      "deprecated": "2026-04-30",
+      "block_create": "2027-07-29",
+      "block_update": "2027-08-31",
+      "replacement": "nodejs26.x",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "nodejs20.x | Amazon Linux 2023 | Apr 30, 2026 | Jul 29, 2027 | Aug 31, 2027"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "ruby3.2",
+      "deprecated": "2026-03-31",
+      "block_create": "2027-07-29",
+      "block_update": "2027-08-31",
+      "replacement": "ruby4.0",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "ruby3.2 | Amazon Linux 2 | Mar 31, 2026 | Jul 29, 2027 | Aug 31, 2027"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "python3.9",
+      "deprecated": "2025-12-15",
+      "block_create": "2027-07-29",
+      "block_update": "2027-08-31",
+      "replacement": "python3.15",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "python3.9 | Amazon Linux 2 | Dec 15, 2025 | Jul 29, 2027 | Aug 31, 2027"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "nodejs18.x",
+      "deprecated": "2025-09-01",
+      "block_create": "2027-07-29",
+      "block_update": "2027-08-31",
+      "replacement": "nodejs26.x",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "nodejs18.x | Amazon Linux 2 | Sep 1, 2025 | Jul 29, 2027 | Aug 31, 2027"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "dotnet6",
+      "deprecated": "2024-12-20",
+      "block_create": "2027-07-29",
+      "block_update": "2027-08-31",
+      "replacement": "dotnet10",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "dotnet6 | Amazon Linux 2 | Dec 20, 2024 | Jul 29, 2027 | Aug 31, 2027"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "python3.8",
+      "deprecated": "2024-10-14",
+      "block_create": "2027-07-29",
+      "block_update": "2027-08-31",
+      "replacement": "python3.15",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "python3.8 | Amazon Linux 2 | Oct 14, 2024 | Jul 29, 2027 | Aug 31, 2027"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "nodejs16.x",
+      "deprecated": "2024-06-12",
+      "block_create": "2027-07-29",
+      "block_update": "2027-08-31",
+      "replacement": "nodejs26.x",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "nodejs16.x | Amazon Linux 2 | Jun 12, 2024 | Jul 29, 2027 | Aug 31, 2027"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "dotnet7",
+      "deprecated": "2024-05-14",
+      "block_create": null,
+      "block_update": null,
+      "replacement": "dotnet10",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "dotnet7 | Amazon Linux 2 | May 14, 2024 | N/A | N/A"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "java8",
+      "deprecated": "2024-01-08",
+      "block_create": "2024-02-08",
+      "block_update": "2027-08-31",
+      "replacement": "java8.al2023",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "java8 | Amazon Linux | Jan 8, 2024 | Feb 8, 2024 | Aug 31, 2027"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "go1.x",
+      "deprecated": "2024-01-08",
+      "block_create": "2024-02-08",
+      "block_update": "2027-08-31",
+      "replacement": "provided.al2023",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "go1.x | Amazon Linux | Jan 8, 2024 | Feb 8, 2024 | Aug 31, 2027"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "provided",
+      "deprecated": "2024-01-08",
+      "block_create": "2024-02-08",
+      "block_update": "2027-08-31",
+      "replacement": "provided.al2023",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "provided | Amazon Linux | Jan 8, 2024 | Feb 8, 2024 | Aug 31, 2027"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "ruby2.7",
+      "deprecated": "2023-12-07",
+      "block_create": "2024-01-09",
+      "block_update": "2027-08-31",
+      "replacement": "ruby4.0",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "ruby2.7 | Amazon Linux 2 | Dec 7, 2023 | Jan 9, 2024 | Aug 31, 2027"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "nodejs14.x",
+      "deprecated": "2023-12-04",
+      "block_create": "2024-01-09",
+      "block_update": "2027-08-31",
+      "replacement": "nodejs26.x",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "nodejs14.x | Amazon Linux 2 | Dec 4, 2023 | Jan 9, 2024 | Aug 31, 2027"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "python3.7",
+      "deprecated": "2023-12-04",
+      "block_create": "2024-01-09",
+      "block_update": "2027-08-31",
+      "replacement": "python3.15",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "python3.7 | Amazon Linux | Dec 4, 2023 | Jan 9, 2024 | Aug 31, 2027"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "dotnetcore3.1",
+      "deprecated": "2023-04-03",
+      "block_create": "2023-04-03",
+      "block_update": "2023-05-03",
+      "replacement": "dotnet10",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "dotnetcore3.1 | Amazon Linux 2 | Apr 3, 2023 | Apr 3, 2023 | May 3, 2023"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "nodejs12.x",
+      "deprecated": "2023-03-31",
+      "block_create": "2023-03-31",
+      "block_update": "2023-04-30",
+      "replacement": "nodejs26.x",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "nodejs12.x | Amazon Linux 2 | Mar 31, 2023 | Mar 31, 2023 | Apr 30, 2023"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "python3.6",
+      "deprecated": "2022-07-18",
+      "block_create": "2022-07-18",
+      "block_update": "2022-08-29",
+      "replacement": "python3.15",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "python3.6 | Amazon Linux | Jul 18, 2022 | Jul 18, 2022 | Aug 29, 2022"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "dotnet5.0",
+      "deprecated": "2022-05-10",
+      "block_create": null,
+      "block_update": null,
+      "replacement": "dotnet10",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "dotnet5.0 | Amazon Linux 2 | May 10, 2022 | N/A | N/A"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "dotnetcore2.1",
+      "deprecated": "2022-01-05",
+      "block_create": "2022-01-05",
+      "block_update": "2022-04-13",
+      "replacement": "dotnet10",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "dotnetcore2.1 | Amazon Linux | Jan 5, 2022 | Jan 5, 2022 | Apr 13, 2022"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "nodejs10.x",
+      "deprecated": "2021-07-30",
+      "block_create": "2021-07-30",
+      "block_update": "2022-02-14",
+      "replacement": "nodejs26.x",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "nodejs10.x | Amazon Linux 2 | Jul 30, 2021 | Jul 30, 2021 | Feb 14, 2022"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "ruby2.5",
+      "deprecated": "2021-07-30",
+      "block_create": "2021-07-30",
+      "block_update": "2022-03-31",
+      "replacement": "ruby4.0",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "ruby2.5 | Amazon Linux | Jul 30, 2021 | Jul 30, 2021 | Mar 31, 2022"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "python2.7",
+      "deprecated": "2021-07-15",
+      "block_create": "2021-07-15",
+      "block_update": "2022-05-30",
+      "replacement": "python3.15",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "python2.7 | Amazon Linux | Jul 15, 2021 | Jul 15, 2021 | May 30, 2022"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "nodejs8.10",
+      "deprecated": "2020-03-06",
+      "block_create": "2020-02-04",
+      "block_update": "2020-03-06",
+      "replacement": "nodejs26.x",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "nodejs8.10 | Amazon Linux | Mar 6, 2020 | Feb 4, 2020 | Mar 6, 2020"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "nodejs4.3",
+      "deprecated": "2020-03-05",
+      "block_create": "2020-02-03",
+      "block_update": "2020-03-05",
+      "replacement": "nodejs26.x",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "nodejs4.3 | Amazon Linux | Mar 5, 2020 | Feb 3, 2020 | Mar 5, 2020"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "nodejs4.3-edge",
+      "deprecated": "2020-03-05",
+      "block_create": "2019-03-31",
+      "block_update": "2019-04-30",
+      "replacement": "nodejs26.x",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "nodejs4.3-edge | Amazon Linux | Mar 5, 2020 | Mar 31, 2019 | Apr 30, 2019"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "nodejs6.10",
+      "deprecated": "2019-08-12",
+      "block_create": "2019-07-12",
+      "block_update": "2019-08-12",
+      "replacement": "nodejs26.x",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "nodejs6.10 | Amazon Linux | Aug 12, 2019 | Jul 12, 2019 | Aug 12, 2019"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "dotnetcore1.0",
+      "deprecated": "2019-06-27",
+      "block_create": "2019-06-30",
+      "block_update": "2019-07-30",
+      "replacement": "dotnet10",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "dotnetcore1.0 | Amazon Linux | Jun 27, 2019 | Jun 30, 2019 | Jul 30, 2019"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "dotnetcore2.0",
+      "deprecated": "2019-05-30",
+      "block_create": "2019-04-30",
+      "block_update": "2019-05-30",
+      "replacement": "dotnet10",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "dotnetcore2.0 | Amazon Linux | May 30, 2019 | Apr 30, 2019 | May 30, 2019"
+    },
+    {
+      "platform": "aws-lambda",
+      "id": "nodejs",
+      "deprecated": "2016-08-30",
+      "block_create": "2016-09-30",
+      "block_update": "2016-10-31",
+      "replacement": "nodejs26.x",
+      "source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
+      "quote": "nodejs | Amazon Linux | Aug 30, 2016 | Sep 30, 2016 | Oct 31, 2016"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "nodejs22",
+      "deprecated": "2027-04-30",
+      "block_create": "2027-10-31",
+      "block_update": "2027-10-31",
+      "replacement": "nodejs26",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "Node.js 22 | nodejs22 | ... | 2027-04-30 | 2027-10-31"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "nodejs20",
+      "deprecated": "2026-04-30",
+      "block_create": "2026-10-30",
+      "block_update": "2026-10-30",
+      "replacement": "nodejs26",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "Node.js 20 | nodejs20 | ... | 2026-04-30 | 2026-10-30"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "nodejs18",
+      "deprecated": "2025-04-30",
+      "block_create": "2025-10-30",
+      "block_update": "2025-10-30",
+      "replacement": "nodejs26",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "Node.js 18 | nodejs18 | ... | 2025-04-30 | 2025-10-30"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "nodejs16",
+      "deprecated": "2024-01-30",
+      "block_create": "2025-01-30",
+      "block_update": "2025-01-30",
+      "replacement": "nodejs26",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "Node.js 16 | nodejs16 | ... | 2024-01-30 | 2025-01-30"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "nodejs14",
+      "deprecated": "2024-01-30",
+      "block_create": "2025-01-30",
+      "block_update": "2025-01-30",
+      "replacement": "nodejs26",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "Node.js 14 | nodejs14 | ... | 2024-01-30 | 2025-01-30"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "nodejs12",
+      "deprecated": "2024-01-30",
+      "block_create": "2025-01-30",
+      "block_update": "2025-01-30",
+      "replacement": "nodejs26",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "Node.js 12 | nodejs12 | ... | 2024-01-30 | 2025-01-30"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "nodejs10",
+      "deprecated": "2024-01-30",
+      "block_create": "2025-01-30",
+      "block_update": "2025-01-30",
+      "replacement": "nodejs26",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "Node.js 10 | nodejs10 | ... | 2024-01-30 | 2025-01-30"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "nodejs8",
+      "deprecated": "2020-06-05",
+      "block_create": null,
+      "block_update": null,
+      "replacement": "nodejs26",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "Node.js 8 | nodejs8 | ... | 2020-06-05 | Feb 2021"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "nodejs6",
+      "deprecated": "2019-04-17",
+      "block_create": null,
+      "block_update": null,
+      "replacement": "nodejs26",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "Node.js 6 | nodejs6 | ... | 2019-04-17 | Aug 2020"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "python311",
+      "deprecated": "2027-10-24",
+      "block_create": "2028-04-24",
+      "block_update": "2028-04-24",
+      "replacement": "python315",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "Python 3.11 | python311 | ... | 2027-10-24 | 2028-04-24"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "python310",
+      "deprecated": "2026-10-04",
+      "block_create": "2027-04-04",
+      "block_update": "2027-04-04",
+      "replacement": "python315",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "Python 3.10 | python310 | ... | 2026-10-04 | 2027-04-04"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "python39",
+      "deprecated": "2025-10-05",
+      "block_create": "2026-04-05",
+      "block_update": "2026-04-05",
+      "replacement": "python315",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "Python 3.9 | python39 | ... | 2025-10-05 | 2026-04-05"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "python38",
+      "deprecated": "2024-10-14",
+      "block_create": "2025-10-14",
+      "block_update": "2025-10-14",
+      "replacement": "python315",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "Python 3.8 | python38 | ... | 2024-10-14 | 2025-10-14"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "python37",
+      "deprecated": "2024-01-30",
+      "block_create": "2025-01-30",
+      "block_update": "2025-01-30",
+      "replacement": "python315",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "Python 3.7 | python37 | ... | 2024-01-30 | 2025-01-30"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "go125",
+      "deprecated": "2026-10-01",
+      "block_create": "2027-04-01",
+      "block_update": "2027-04-01",
+      "replacement": "go127",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "Go 1.25 | go125 | ... | 2026-10-01 | 2027-04-01"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "go124",
+      "deprecated": "2026-09-02",
+      "block_create": "2027-03-02",
+      "block_update": "2027-03-02",
+      "replacement": "go127",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "Go 1.24 | go124 | ... | 2026-09-02 | 2027-03-02"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "go123",
+      "deprecated": "2026-02-21",
+      "block_create": "2026-08-21",
+      "block_update": "2026-08-21",
+      "replacement": "go127",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "Go 1.23 | go123 | ... | 2026-02-21 | 2026-08-21"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "go122",
+      "deprecated": "2026-01-28",
+      "block_create": "2026-07-28",
+      "block_update": "2026-07-28",
+      "replacement": "go127",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "Go 1.22 | go122 | ... | 2026-01-28 | 2026-07-28"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "go121",
+      "deprecated": "2025-09-03",
+      "block_create": "2026-03-03",
+      "block_update": "2026-03-03",
+      "replacement": "go127",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "Go 1.21 | go121 | ... | 2025-09-03 | 2026-03-03"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "go120",
+      "deprecated": "2024-05-01",
+      "block_create": "2025-05-01",
+      "block_update": "2025-05-01",
+      "replacement": "go127",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "Go 1.20 | go120 | ... | 2024-05-01 | 2025-05-01"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "go119",
+      "deprecated": "2024-04-30",
+      "block_create": "2025-01-30",
+      "block_update": "2025-01-30",
+      "replacement": "go127",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "Go 1.19 | go119 | ... | 2024-04-30 | 2025-01-30"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "go118",
+      "deprecated": "2024-01-30",
+      "block_create": "2025-01-30",
+      "block_update": "2025-01-30",
+      "replacement": "go127",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "Go 1.18 | go118 | ... | 2024-01-30 | 2025-01-30"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "go116",
+      "deprecated": "2024-01-30",
+      "block_create": "2025-01-30",
+      "block_update": "2025-01-30",
+      "replacement": "go127",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "Go 1.16 | go116 | ... | 2024-01-30 | 2025-01-30"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "go113",
+      "deprecated": "2024-01-30",
+      "block_create": "2025-01-30",
+      "block_update": "2025-01-30",
+      "replacement": "go127",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "Go 1.13 | go113 | ... | 2024-01-30 | 2025-01-30"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "go111",
+      "deprecated": "2020-08-05",
+      "block_create": null,
+      "block_update": null,
+      "replacement": "go127",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "Go 1.11 | go111 | ... | 2020-08-05 | Feb 2021"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "java11",
+      "deprecated": "2024-10-31",
+      "block_create": "2025-10-31",
+      "block_update": "2025-10-31",
+      "replacement": "java25",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "Java 11 | java11 | ... | 2024-10-31 | 2025-10-31"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "ruby33",
+      "deprecated": "2027-03-31",
+      "block_create": "2027-09-30",
+      "block_update": "2027-09-30",
+      "replacement": "ruby40",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "Ruby 3.3 | ruby33 | ... | 2027-03-31 | 2027-09-30"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "ruby32",
+      "deprecated": "2026-03-31",
+      "block_create": "2026-09-30",
+      "block_update": "2026-09-30",
+      "replacement": "ruby40",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "Ruby 3.2 | ruby32 | ... | 2026-03-31 | 2026-09-30"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "ruby30",
+      "deprecated": "2024-03-31",
+      "block_create": "2025-03-31",
+      "block_update": "2025-03-31",
+      "replacement": "ruby40",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "Ruby 3.0 | ruby30 | ... | 2024-03-31 | 2025-03-31"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "ruby27",
+      "deprecated": "2024-01-30",
+      "block_create": "2025-01-30",
+      "block_update": "2025-01-30",
+      "replacement": "ruby40",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "Ruby 2.7 | ruby27 | ... | 2024-01-30 | 2025-01-30"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "ruby26",
+      "deprecated": "2024-01-30",
+      "block_create": "2025-01-30",
+      "block_update": "2025-01-30",
+      "replacement": "ruby40",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "Ruby 2.6 | ruby26 | ... | 2024-01-30 | 2025-01-30"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "php82",
+      "deprecated": "2026-12-31",
+      "block_create": "2027-06-30",
+      "block_update": "2027-06-30",
+      "replacement": "php85",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "PHP 8.2 | php82 | ... | 2026-12-31 | 2027-06-30"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "php81",
+      "deprecated": "2025-12-31",
+      "block_create": "2026-06-30",
+      "block_update": "2026-06-30",
+      "replacement": "php85",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "PHP 8.1 | php81 | ... | 2025-12-31 | 2026-06-30"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "php74",
+      "deprecated": "2024-01-30",
+      "block_create": "2025-01-30",
+      "block_update": "2025-01-30",
+      "replacement": "php85",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": "PHP 7.4 | php74 | ... | 2024-01-30 | 2025-01-30"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "dotnet8",
+      "deprecated": "2026-11-10",
+      "block_create": "2027-05-10",
+      "block_update": "2027-05-10",
+      "replacement": "dotnet10",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": ".NET 8 | dotnet8 | ... | 2026-11-10 | 2027-05-10"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "dotnet6",
+      "deprecated": "2024-11-12",
+      "block_create": "2025-11-12",
+      "block_update": "2025-11-12",
+      "replacement": "dotnet10",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": ".NET 6 | dotnet6 | ... | 2024-11-12 | 2025-11-12"
+    },
+    {
+      "platform": "gcp-functions",
+      "id": "dotnet3",
+      "deprecated": "2024-01-30",
+      "block_create": "2025-01-30",
+      "block_update": "2025-01-30",
+      "replacement": "dotnet10",
+      "source": "https://cloud.google.com/functions/docs/runtime-support",
+      "quote": ".NET Core 3 | dotnet3 | ... | 2024-01-30 | 2025-01-30"
+    },
+    {
+      "platform": "azure-functions",
+      "id": "Node|22",
+      "deprecated": "2027-04-30",
+      "block_create": null,
+      "block_update": null,
+      "replacement": "Node|24",
+      "source": "https://learn.microsoft.com/en-us/azure/azure-functions/supported-languages",
+      "quote": "Node.js 22 | GA | April 30, 2027"
+    },
+    {
+      "platform": "azure-functions",
+      "id": "dotnet",
+      "deprecated": "2026-11-10",
+      "block_create": null,
+      "block_update": null,
+      "replacement": "dotnet-isolated",
+      "source": "https://learn.microsoft.com/en-us/azure/azure-functions/supported-languages",
+      "quote": "Support for the in-process model ended on November 10, 2026"
+    },
+    {
+      "platform": "azure-functions",
+      "id": "~1",
+      "deprecated": "2026-09-14",
+      "block_create": null,
+      "block_update": null,
+      "replacement": "~4",
+      "source": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-versions",
+      "quote": "Support ended for version 1.x of the Azure Functions runtime on September 14, 2026"
+    },
+    {
+      "platform": "azure-functions",
+      "id": "~3",
+      "deprecated": "2022-12-13",
+      "block_create": null,
+      "block_update": null,
+      "replacement": "~4",
+      "source": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-versions",
+      "quote": "These versions of the Functions runtime reached end of extended support on December 13, 2022."
+    },
+    {
+      "platform": "azure-functions",
+      "id": "~2",
+      "deprecated": "2022-12-13",
+      "block_create": null,
+      "block_update": null,
+      "replacement": "~4",
+      "source": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-versions",
+      "quote": "These versions of the Functions runtime reached end of extended support on December 13, 2022."
+    }
+  ],
+  "notes": "Window: entries are deprecated on or before 2027-12-05 (today + 12 months); runtimes whose deprecation is later are omitted. All pages were read live on 2026-12-05. AWS: the lambda-runtimes.html page (now titled \"Lambda Event Function runtimes\") only lists supported runtimes; past deprecations come from its linked official \"Runtime deprecation\" page (runtime-support-policy.html#runtimes-deprecated). The generic web fetcher got HTTP 403 from docs.aws.amazon.com; the same URLs returned HTTP 200 via curl with a browser user-agent. AWS dates are reformatted from \"Mon D, YYYY\" to ISO; quotes are the table row cells (identifier | OS | deprecation | block create | block update). dotnet9, dotnet7 and dotnet5.0 are container-image only, with block create/update \"N/A\" (null here). For several old runtimes (nodejs8.10, nodejs4.3, nodejs4.3-edge, nodejs6.10, dotnetcore1.0/2.0) AWS lists block-create dates earlier than the deprecation date; recorded as published. The page says Amazon Linux 2 reached end of life on June 30, 2026; AL2-based runtimes (java8.al2, java11, java17, python3.10, python3.11, provided.al2) get only critical/selected security patches until their deprecation dates. AWS replacements are my suggestions (newest identifier in the supported table, or the same Java version on AL2023: java8.al2023/java11.al2023/java17.al2023; provided.al2023 for go1.x/provided/provided.al2 per the page's Go guidance). They are not dates from AWS. GCP: \"deprecated\" = Deprecation column; block_create and block_update = Decommission column, because the page says \"After the decommission date, you can no longer create new workloads or update existing workloads\". nodejs8, nodejs6 and go111 have month-only decommission dates (\"Feb 2021\", \"Aug 2020\", \"Feb 2021\"), so they are null here. Left out because the dates are month-only and inside the window: java17 (Deprecation \"October 2027\", no decommission date), go126 (Deprecation \"Feb/March 2027\", Decommission \"Aug/Sept 2027\"), go127 (Deprecation \"Aug/Sept 2027\", Decommission \"Feb/March 2028\"). php83 is left out (deprecation 2027-12-31 is after the window). GCP replacements are my suggestions (newest Runtime ID per language). go127 itself is projected to deprecate in Aug/Sept 2027, and the page says Go dates may be postponed. Azure: the supported-languages page lists only end-of-support dates. There is no block-create or block-update concept, so those fields are null. Azure has no single runtime ID string. Language versions are written here in the linuxFxVersion style the page uses (e.g. \"Python|3.11\"); in Terraform, Bicep or app settings the same version can appear as node_version \"22\", WEBSITE_NODE_DEFAULT_VERSION \"~22\", and so on. The \"dotnet\" entry is the FUNCTIONS_WORKER_RUNTIME value for the C# in-process model. Its mapping to \"in-process\" (and \"dotnet-isolated\" as the replacement) is NOT stated on the pages read; it is inferred from general Azure Functions knowledge. \"~1\"/\"~2\"/\"~3\" are FUNCTIONS_EXTENSION_VERSION host versions from the runtime-versions page; the page also says v3 apps on Linux Consumption \"stop running after September 30, 2026\". Left out because the dates are month-only and inside the window: Java 8, Java 11 and Java 17 (\"September 2027\"); Python 3.11 (\"October 2027\"). Azure no longer lists Node.js 20/18, Python 3.10/3.9, or PowerShell 7.4 with dates, so they are not included. The page says PowerShell 7.4 is the last version on Linux Consumption, but gives no date for it. Separately, Linux Consumption hosting is retiring on 30 September 2028 (outside the window)."
+}

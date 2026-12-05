@@ -1,0 +1,6 @@
+functions:
+  api:
+    handler: h.main
+provider:
+  name: aws
+  runtime: nodejs18.x
