@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does your repo break on Friday? · Specfaro</title>
+<meta name="description" content="OpenAI shuts down gpt-5, gpt-5-mini, gpt-5-nano, o3 and o3-pro on 11 Dec 2026. Paste a public GitHub repo and see every line that calls them. Free, no sign-up.">
+<style>
+:root{--bg:#f6f5f1;--panel:#fff;--ink:#1b1a17;--mute:#6a675f;--line:#e2dfd6;--red:#c23a22;--red-bg:#fbe9e5;--amb:#9a6400;--amb-bg:#fbf1dc;--blue:#2f5fd0;--blue-bg:#e8eefc;--ok:#2d6a25;--ok-bg:#e7f2e3}
+@media (prefers-color-scheme:dark){:root{--bg:#151513;--panel:#1e1e1b;--ink:#ecebe6;--mute:#9b988f;--line:#33322d;--red:#ff8a70;--red-bg:#3a1d17;--amb:#f0b450;--amb-bg:#33280f;--blue:#8aa8ff;--blue-bg:#1c2440;--ok:#9fdc8f;--ok-bg:#1d2b1a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+.eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);font-weight:700}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.1;margin:8px 0 12px}
+.lede{color:var(--mute);margin:0 0 24px;max-width:640px}
+form{display:flex;gap:8px;flex-wrap:wrap}
+input{flex:1 1 320px;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+button{font:inherit;font-weight:600;padding:12px 18px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+.hint{font-size:13px;color:var(--mute);margin-top:8px}
+.hint a{color:inherit}
+#status{margin:24px 0 8px;font-size:14px;color:var(--mute);min-height:1.5em}
+.banner{border-radius:10px;padding:16px 18px;margin:8px 0 20px;font-weight:600}
+.banner.bad{background:var(--red-bg);color:var(--red)}
+.banner.warn{background:var(--amb-bg);color:var(--amb)}
+.banner.ok{background:var(--ok-bg);color:var(--ok)}
+.banner small{display:block;font-weight:400;color:var(--ink);margin-top:4px}
+.hit{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.hit .top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.tag.breaks{background:var(--red-bg);color:var(--red)}.tag.upcoming{background:var(--amb-bg);color:var(--amb)}.tag.alias{background:var(--blue-bg);color:var(--blue)}
+.hit a{color:var(--ink);font-family:ui-monospace,Consolas,monospace;font-size:14px;overflow-wrap:anywhere}
+.hit code{display:block;margin-top:6px;font-size:13px;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere}
+.hit .fix{font-size:14px;margin-top:6px}
+.cta{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:24px 0}
+.cta a{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;color:inherit;text-decoration:none}
+.cta a:hover{border-color:var(--ink)}
+.cta b{display:block}.cta span{font-size:14px;color:var(--mute)}
+details{margin-top:32px;font-size:14px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+#token{display:none;margin-top:12px}
+footer{margin-top:40px;font-size:13px;color:var(--mute)}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow" id="countdown">OpenAI model shutdown: Fri 11 Dec 2026</div>
+  <h1>Does your repo break on Friday?</h1>
+  <p class="lede">OpenAI shuts down <b>gpt-5</b>, <b>gpt-5-mini</b>, <b>gpt-5-nano</b>, <b>gpt-5-pro</b>, <b>o3</b> and <b>o3-pro</b> on 11 December. After that, calls to them fail. Paste a public GitHub repo and see every line that calls a retiring model, with the official replacement. Free, no sign-up, runs in your browser.</p>
+  <form id="f">
+    <input id="repo" placeholder="github.com/owner/repo" autocomplete="off" spellcheck="false" aria-label="GitHub repository">
+    <button id="go">Scan</button>
+  </form>
+  <div class="hint">Also checks the Jan–Jun 2027 shutdowns (gpt-4o and gpt-4.1 snapshots, whisper-1, tts-1, gpt-5.1 and more). Dates from <a href="https://developers.openai.com/api/docs/deprecations" target="_blank" rel="noopener">OpenAI's deprecations page</a>.</div>
+  <div id="token">
+    <div class="hint">GitHub limits anonymous scans to 60 API calls an hour per network. Paste a token with no scopes to keep going (it stays in this browser), or <a id="askus" href="#">ask us to run it for you</a>.</div>
+    <form id="tf" style="margin-top:8px"><input id="tok" type="password" placeholder="ghp_… (optional)" aria-label="GitHub token"><button>Save &amp; scan</button></form>
+  </div>
+  <div id="status" role="status"></div>
+  <div id="out"></div>
+  <details>
+    <summary>What counts as a hit, and the full date table</summary>
+    <p>A model ID counts only inside a string or after <code>=</code> / <code>:</code> in config, and must match exactly: <code>"gpt-5"</code> is a hit, <code>"gpt-5.1"</code> is its own (later) entry, a variable called <code>o3</code> is ignored. Bare aliases such as <code>gpt-4o</code> aren't on OpenAI's list, so they're flagged "check", never "breaks". We scan up to 400 code and config files of up to 1 MB each on the default branch; vendored and build folders are skipped.</p>
+    <table id="table"><thead><tr><th>Shutdown</th><th>Model</th><th>Replacement</th></tr></thead><tbody></tbody></table>
+  </details>
+  <footer>Specfaro: early warning and a proven fix for the APIs you don't control. Built at Accelerate:ME, Manchester.</footer>
+</div>
+<script type="module">
+import { RULES, SOURCE, scannable, scanText, daysLeft } from "./rules.js";
+
+// ponytail: fill these from Akshita's landing page once it is deployed; empty = card hidden.
+const CONFIG = {
+  fixUrl: "",      // consent form for a free fix PR, gets ?repo=
+  alertsUrl: "",   // waitlist "email me future deadlines"
+  loiUrl: "",      // agency LOI (?loi=1)
+  payUrl: "",      // Stripe link, £49 Deadline Fix
+  trackUrl: "",    // Apps Script endpoint, receives one beacon per scan
+};
+const MAX_FILES = 400, MAX_BYTES = 1_000_000, CACHE_MS = 10 * 60_000;
+const $ = id => document.getElementById(id);
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+                set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const fmt = d => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+const left = daysLeft("2026-12-11");
+$("countdown").textContent = left > 0 ? `OpenAI model shutdown: Fri 11 Dec 2026 · ${left} day${left === 1 ? "" : "s"} left` : "OpenAI shut down gpt-5 and o3 on 11 Dec 2026";
+const byDate = [...RULES.values()].filter(r => r.date).sort((a, b) => a.date.localeCompare(b.date));
+$("table").tBodies[0].innerHTML = byDate.map(r => `<tr><td>${fmt(r.date)}</td><td><code>${r.id}</code></td><td>${esc(r.replacement)}</td></tr>`).join("");
+
+function parseRepo(s) {
+  const m = s.trim().replace(/\.git$/, "").match(/^(?:https?:\/\/)?(?:www\.)?(?:github\.com\/)?([\w.-]+)\/([\w.-]+)/);
+  return m ? `${m[1]}/${m[2]}` : null;
+}
+class RateLimit extends Error {}
+async function gh(path) {
+  const tok = store.get("gh_token");
+  const r = await fetch("https://api.github.com" + path, { headers: { Accept: "application/vnd.github+json", ...(tok ? { Authorization: `Bearer ${tok}` } : {}) } });
+  if ((r.status === 403 || r.status === 429) && r.headers.get("x-ratelimit-remaining") === "0") throw new RateLimit();
+  if (r.status === 401) { store.set("gh_token", ""); throw new Error("That token was rejected. It has been removed; try again."); }
+  if (r.status === 404) throw new Error("not-found");
+  if (!r.ok) throw new Error(`GitHub said ${r.status}`);
+  return r.json();
+}
+async function pool(items, n, fn) {
+  let i = 0;
+  await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) await fn(items[i++]); }));
+}
+
+async function scan(repo) {
+  const cached = JSON.parse(store.get("scan:" + repo) || "null");
+  if (cached && Date.now() - cached.at < CACHE_MS) return cached;
+  const meta = await gh(`/repos/${repo}`);
+  const branch = meta.default_branch;
+  const tree = await gh(`/repos/${repo}/git/trees/${encodeURIComponent(branch)}?recursive=1`);
+  const eligible = tree.tree.filter(t => t.type === "blob" && t.size <= MAX_BYTES && scannable(t.path));
+  const files = eligible.slice(0, MAX_FILES);
+  const hits = [];
+  let done = 0;
+  await pool(files, 12, async f => {
+    const url = `https://raw.githubusercontent.com/${repo}/${encodeURIComponent(branch)}/${f.path.split("/").map(encodeURIComponent).join("/")}`;
+    try { const r = await fetch(url); if (r.ok) hits.push(...scanText(f.path, await r.text())); } catch {}
+    $("status").textContent = `Reading ${repo}: ${++done} / ${files.length} files…`;
+  });
+  hits.sort((a, b) => (a.date || "9").localeCompare(b.date || "9") || a.path.localeCompare(b.path) || a.line - b.line);
+  const result = { repo: meta.full_name, branch, scanned: files.length, skipped: eligible.length - files.length, truncated: !!tree.truncated, hits, at: Date.now() };
+  store.set("scan:" + repo, JSON.stringify(result));
+  return result;
+}
+
+function card(url, title, body) { return url ? `<a href="${esc(url)}" target="_blank" rel="noopener"><b>${title}</b><span>${body}</span></a>` : ""; }
+const withRepo = (url, repo) => url && url + (url.includes("?") ? "&" : "?") + "repo=" + encodeURIComponent(repo) + "&src=scan";
+
+function render(res) {
+  const breaks = res.hits.filter(h => h.tier === "breaks"), upcoming = res.hits.filter(h => h.tier === "upcoming"), alias = res.hits.filter(h => h.tier === "alias");
+  const files = n => new Set(n.map(h => h.path)).size;
+  let banner;
+  if (breaks.length) banner = `<div class="banner bad">${breaks.length} call${breaks.length > 1 ? "s" : ""} in ${files(breaks)} file${files(breaks) > 1 ? "s" : ""} stop working on Fri 11 Dec (${left} days).<small>Each line below names the official replacement. Models marked "manual" need more than a rename.</small></div>`;
+  else if (upcoming.length) banner = `<div class="banner warn">Safe on Friday, but ${upcoming.length} call${upcoming.length > 1 ? "s" : ""} hit a 2027 shutdown.<small>Earliest: ${fmt(upcoming[0].date)}.</small></div>`;
+  else banner = `<div class="banner ok">No retiring OpenAI model IDs found in ${res.scanned} files.<small>${alias.length ? `${alias.length} bare alias${alias.length > 1 ? "es" : ""} to check below.` : "Models chosen at runtime (env vars, databases) can't be seen by a static scan."}</small></div>`;
+  const hit = h => {
+    const tag = h.tier === "breaks" ? `breaks ${fmt(h.date)}` : h.tier === "upcoming" ? `shuts down ${fmt(h.date)}` : "alias, check";
+    const fix = h.tier === "alias" ? "Not on OpenAI's list. If you depend on a dated snapshot behind it, pin a current model." : `Replace with <b>${esc(h.replacement)}</b>${h.manual ? " (manual migration, not a plain rename)" : ""}.`;
+    return `<div class="hit"><div class="top"><span class="tag ${h.tier}">${tag}</span><a href="https://github.com/${res.repo}/blob/${encodeURIComponent(res.branch)}/${h.path}#L${h.line}" target="_blank" rel="noopener">${esc(h.path)}:${h.line}</a><b>${esc(h.id)}</b></div><code>${esc(h.snippet)}</code><div class="fix">${fix}</div></div>`;
+  };
+  const notes = [res.truncated && "GitHub truncated the file list for this very large repo, so some files were not seen.",
+                 res.skipped && `${res.skipped} more eligible files were skipped (limit ${MAX_FILES}).`].filter(Boolean);
+  const ctas = res.hits.length
+    ? card(withRepo(CONFIG.fixUrl, res.repo), "Fix it for me, free", "We open one pull request that swaps the IDs and adds a test that fails before and passes after. You review and merge.")
+      + card(CONFIG.payUrl, "Private repo? Deadline Fix, £49", "Done before Friday. Full refund if it isn't merged by 11 Dec.")
+    : "";
+  $("out").innerHTML = banner + res.hits.map(hit).join("")
+    + (notes.length ? `<p class="hint">${notes.join(" ")}</p>` : "")
+    + `<div class="cta">${ctas}${card(CONFIG.alertsUrl, "Email me the next deadline", "OpenAI announced 16 shutdowns this year. We'll tell you before the next one hits your code.")}${card(CONFIG.loiUrl, "Agency with many client apps?", "One plan watches every client repo. Tell us what it would be worth to you.")}</div>`
+    + `<p class="hint">Scanned ${res.scanned} files on <code>${esc(res.branch)}</code> of <a href="https://github.com/${res.repo}" target="_blank" rel="noopener">${esc(res.repo)}</a>. Source: <a href="${SOURCE}" target="_blank" rel="noopener">OpenAI deprecations</a>.</p>`;
+  $("status").textContent = "";
+}
+
+async function run(input) {
+  const repo = parseRepo(input);
+  if (!repo) { $("status").textContent = "Paste a GitHub repo, like github.com/owner/repo."; return; }
+  history.replaceState(null, "", "?repo=" + repo);
+  $("go").disabled = true; $("out").innerHTML = ""; $("token").style.display = "none";
+  $("status").textContent = `Reading ${repo}…`;
+  try {
+    const res = await scan(repo);
+    render(res);
+    if (CONFIG.trackUrl) navigator.sendBeacon(CONFIG.trackUrl, JSON.stringify({ type: "scan", repo: res.repo, breaks: res.hits.filter(h => h.tier === "breaks").length, hits: res.hits.length, src: new URLSearchParams(location.search).get("src") || document.referrer || "direct", at: new Date().toISOString() }));
+  } catch (e) {
+    if (e instanceof RateLimit) { $("status").textContent = "GitHub's anonymous limit is used up for your network."; $("token").style.display = "block"; }
+    else if (e.message === "not-found") $("status").innerHTML = `Can't see <b>${esc(repo)}</b>. It may be private or misspelled.` + (CONFIG.payUrl ? ` Private repo? <a href="${esc(CONFIG.payUrl)}">We can check and fix it for £49.</a>` : "");
+    else $("status").textContent = "Scan failed: " + e.message;
+  } finally { $("go").disabled = false; }
+}
+
+$("f").onsubmit = e => { e.preventDefault(); run($("repo").value); };
+$("tf").onsubmit = e => { e.preventDefault(); store.set("gh_token", $("tok").value.trim()); $("tok").value = ""; run($("repo").value); };
+$("askus").onclick = e => { e.preventDefault(); location.href = withRepo(CONFIG.alertsUrl, $("repo").value) || "#"; };
+const q = new URLSearchParams(location.search).get("repo");
+if (q) { $("repo").value = q; run(q); }
+</script>
+</body>
+</html>
