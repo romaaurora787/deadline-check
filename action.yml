@@ -8,10 +8,50 @@ inputs:
     description: '"breaks" fails the build on models shut down on 2026-12-11; "none" only annotates and writes the step summary.'
     required: false
     default: breaks
+  fix:
+    description: '"none" only scans. "safe" opens a draft pull request that swaps retired model IDs for the vendor''s named replacement (no AI). "ai" also sends each remaining finding to an AI model and keeps only edits that pass verification. Needs permissions contents: write and pull-requests: write.'
+    required: false
+    default: none
+  model-key:
+    description: 'API key for the OpenAI-compatible chat endpoint, from secrets. Required for fix: ai; without it the run falls back to fix: safe.'
+    required: false
+    default: ''
+  model:
+    description: Model name sent to the chat endpoint.
+    required: false
+    default: deepseek-v4-pro
+  model-url:
+    description: OpenAI-compatible chat completions URL.
+    required: false
+    default: https://api.deepseek.com/chat/completions
+  max-repairs:
+    description: Most findings sent to the model in one run.
+    required: false
+    default: '12'
 runs:
   using: composite
   steps:
-    - run: node "$GITHUB_ACTION_PATH/scan.mjs" "${{ github.workspace }}"
+    # Order: scan (records the result), self-heal, then enforce fail-on, so a failing scan still gets its fix PR.
+    - id: scan
+      run: node "$GITHUB_ACTION_PATH/scan.mjs" "${{ github.workspace }}" || echo "failed=1" >> "$GITHUB_OUTPUT"
       shell: bash
       env:
         INPUT_FAIL_ON: ${{ inputs.fail-on }}
+    - if: inputs.fix != 'none'
+      run: bash "$GITHUB_ACTION_PATH/heal.sh"
+      shell: bash
+      env:
+        INPUT_FIX: ${{ inputs.fix }}
+        INPUT_MODEL_KEY: ${{ inputs.model-key }}
+        INPUT_MODEL: ${{ inputs.model }}
+        INPUT_MODEL_URL: ${{ inputs.model-url }}
+        INPUT_MAX_REPAIRS: ${{ inputs.max-repairs }}
+        WORKSPACE: ${{ github.workspace }}
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+    - if: steps.scan.outputs.failed == '1'
+      run: |
+        echo "::error::deadline-check: retired or removed items found (fail-on: breaks). See the annotations and step summary."
+        exit 1
+      shell: bash
