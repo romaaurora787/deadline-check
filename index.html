@@ -291,7 +291,7 @@ function render(res) {
   const plan = (id, price, title, body) => card(`early.html?plan=${id}&price=${price}${res.private ? "" : `&repo=${encodeURIComponent(res.repo)}`}&src=${encodeURIComponent(SRC || "direct")}`, `${title} · $${price}/month`, body); // private scans never leak the repo name off-site
   const plans = `<div class="cat">Want this on every repo, automatically? <a href="/#pricing">Compare Free, Plus and Pro</a></div><div class="cta">`
     + plan("plus", 19, "Plus: watch every repo", "Every repo in your GitHub org, private ones too. Email or Slack before a deadline reaches your code, with the exact lines.")
-    + plan("pro", 49, "Pro: watch and fix", "Everything in Plus, and we open the fix pull requests for you, ready to review and merge.") + `</div>`;
+    + plan("pro", 49, "Pro: watch and fix", "Everything in Plus, and self-healing fix pull requests: AI repairs for retired models, removed APIs, old runtimes, images and Actions, verified before you see them. Up to 25 AI fixes a month.") + `</div>`;
   const rank = { breaks: 0, upcoming: 1, reroute: 2, eol: 3, alias: 4, listed: 5 };
   const groups = ORDER.map(c => [c, counted.filter(h => (h.category ?? "AI models") === c).sort((a, b) => rank[a.tier] - rank[b.tier] || (a.date || "9").localeCompare(b.date || "9"))]).filter(([, g]) => g.length);
   $("out").innerHTML = banner + groups.map(([c, g]) => `<div class="cat">${esc(c)} · ${g.length}</div>` + g.map(hit).join("")).join("")
