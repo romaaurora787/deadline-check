@@ -65,15 +65,15 @@ footer a{color:inherit}
     <input id="repo" placeholder="github.com/owner/repo" autocomplete="off" autocapitalize="none" autocorrect="off" inputmode="url" spellcheck="false" aria-label="GitHub repository">
     <button id="go">Scan</button>
   </form>
-  <div class="hint">One scan also checks everything else in the repo that has an official end date. Every date comes from the vendor's own page, linked below and on each result.</div>
-  <div class="cov" id="cov" aria-label="What we check"></div>
-  <p class="hint"><a href="deadlines.html"><b>Browse every deadline we track</b></a>: search, filter by month or provider, and download the list as CSV or JSON.</p>
   <div id="token">
     <div class="hint">GitHub limits anonymous scans to 60 API calls an hour per network. Paste a token with no scopes to keep going (it stays in this browser), or <a id="askus" href="#">ask us to run it for you</a>.</div>
     <form id="tf" style="margin-top:8px"><input id="tok" type="password" placeholder="ghp_… (optional)" aria-label="GitHub token"><button>Save &amp; scan</button></form>
   </div>
   <div id="status" role="status"></div>
   <div id="out"></div>
+  <div class="hint">One scan also checks everything else in the repo that has an official end date. Every date comes from the vendor's own page, linked below and on each result.</div>
+  <div class="cov" id="cov" aria-label="What we check"></div>
+  <p class="hint"><a href="deadlines.html"><b>Browse every deadline we track</b></a>: search, filter by month or provider, and download the list as CSV or JSON.</p>
   <details>
     <summary>What counts as a hit, and the full date table</summary>
     <p>A model ID counts only inside a string or after <code>=</code> / <code>:</code> in config, and must match exactly: <code>"gpt-5"</code> is a hit, <code>"gpt-5.1"</code> is its own (later) entry, a variable called <code>o3</code> is ignored. Bare aliases such as <code>gpt-4o</code> aren't on OpenAI's list, so they're flagged "check", never "breaks". We scan up to 400 code and config files of up to 1 MB each on the default branch; vendored and build folders are skipped.</p>
@@ -209,7 +209,7 @@ function render(res) {
                  res.skipped && `${res.skipped} more eligible files were skipped (limit ${MAX_FILES}). The GitHub Action reads them all.`,
                  res.failed && `${res.failed} files could not be read (network or GitHub error).`].filter(Boolean);
   const ctas = res.hits.length
-    ? card(withRepo(CONFIG.fixUrl, res.repo), "Fix it for me, free", "We open one pull request that swaps the IDs and adds a test that fails before and passes after. You review and merge.")
+    ? card(withRepo(CONFIG.fixUrl, res.repo), "Fix it for me, free", "We open one pull request that fixes these lines and adds a test that fails before and passes after. You review and merge.")
       + card(CONFIG.payUrl, "Private repo? Deadline Fix, £49", "Done before Friday. Full refund if it isn't merged by 11 Dec.")
     : "";
   // Price test (5 Dec): paid plans aren't built yet; early.html says so and counts interest per plan via the access log.
