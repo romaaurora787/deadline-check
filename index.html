@@ -89,7 +89,7 @@ addEventListener("unhandledrejection", e => say("Something went wrong: " + (e.re
 setTimeout(() => { if (!window.scanReady) say("The scanner didn't load. Reload the page (Ctrl+Shift+R, or Cmd+Shift+R on a Mac)."); }, 10000);
 </script>
 <script type="module">
-import { RULES, SOURCE, PROVIDERS, scannable, scanText, daysLeft, describe } from "./rules.js?v=1205qa";
+import { RULES, SOURCE, PROVIDERS, scannable, scanText, daysLeft, describe, parseRepo } from "./rules.js?v=1205qa";
 import { coverage, CHECK_FILES } from "./checks.js?v=1205qa";
 
 // ponytail: fill these from Akshita's landing page once it is deployed; empty = card hidden.
@@ -124,11 +124,6 @@ const unit = { "AI models": "models", "Runtimes": "versions", "Packages": "versi
 $("cov").innerHTML = COVERAGE.map(c => `<div><b><a class="catlink" href="deadlines.html?cat=${encodeURIComponent(c.category)}">${c.category}</a></b><span>${c.count} ${unit[c.category] ?? "items"}: ${esc(c.what)}<br>${links(c.sources)}</span></div>`).join("");
 const ORDER = COVERAGE.map(c => c.category);
 
-function parseRepo(s) {
-  const m = s.trim().replace(/[?#].*$/, "").replace(/\/+$/, "").replace(/\.git$/i, "")
-    .match(/^(?:https?:\/\/)?(?:www\.)?(?:git@github\.com:|github\.com\/|raw\.githubusercontent\.com\/)?([\w-]+)\/([\w.-]+)/i);
-  return m ? `${m[1]}/${m[2]}` : null;
-}
 class RateLimit extends Error {}
 async function gh(path) {
   const tok = store.get("gh_token");
@@ -228,8 +223,11 @@ function render(res) {
 }
 
 async function run(input) {
-  const repo = parseRepo(input);
-  if (!repo) { $("status").textContent = "Paste a GitHub repo, like github.com/owner/repo."; return; }
+  const p = parseRepo(input);
+  if (p.error === "other-host") { $("status").textContent = "Only public GitHub repos can be scanned for now. Paste a github.com/owner/repo link."; return; }
+  if (p.error === "account") { $("status").innerHTML = `That's an account, not a repo. Paste one of its repos, like github.com/${esc(p.owner)}/repo-name.`; return; }
+  if (!p.repo) { $("status").textContent = "Paste a GitHub repo, like github.com/owner/repo."; return; }
+  const repo = p.repo;
   history.replaceState(null, "", "?repo=" + repo + (SRC ? "&src=" + encodeURIComponent(SRC) : ""));
   $("go").disabled = true; $("out").innerHTML = ""; $("token").style.display = "none";
   $("status").textContent = `Reading ${repo}…`;

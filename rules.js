@@ -113,3 +113,33 @@ export function daysLeft(date, now = new Date()) {
   return date ? Math.ceil((Date.parse(date + "T00:00:00Z") - now.getTime()) / 864e5) : null;
 }
 export const dys = d => `${d} day${d === 1 ? "" : "s"}`;
+
+// Accepts a GitHub repo in about any pasteable form and reduces it to { repo: "owner/repo" },
+// or { error } where error is "invalid" (not a repo link), "other-host" (a known non-GitHub
+// host) or "account" (a GitHub profile/org page, with owner).
+const NOT_REPO = new Set(["settings", "topics", "sponsors", "marketplace", "explore", "notifications", "apps", "features", "collections", "trending", "search", "login", "about", "pricing", "codespaces", "new", "organizations", "enterprise", "security", "site", "events"]);
+const OTHER_HOST = /^(?:gitlab\.com|bitbucket\.org|gist\.github\.com|codeberg\.org|dev\.azure\.com|(?:git\.)?sr\.ht)$/i;
+export function parseRepo(s) {
+  let t = String(s ?? "").trim().replace(/^[<('"`]+/, "").replace(/[>)'"`]+$/, "");
+  t = t.split(/[?#]/)[0].replace(/\/+$/, "").replace(/\.git$/i, "");
+  if (!t) return { error: "invalid" };
+  t = t.replace(/^ssh:\/\/git@/i, "").replace(/^git\+https:\/\//i, "https://")
+       .replace(/^git:\/\//i, "").replace(/^git@([^/:]+):/i, "$1/")
+       .replace(/^https?:\/\//i, "").replace(/^www\./i, "");
+  const seg = t.split("/").filter(Boolean);
+  const host = seg[0] ?? "";
+  const hosted = host.includes(".");
+  let parts = seg;
+  if (hosted) {
+    if (OTHER_HOST.test(host)) return { error: "other-host" };
+    if (!/^(github\.com|raw\.githubusercontent\.com|api\.github\.com)$/i.test(host)) return { error: "invalid" };
+    parts = seg.slice(1);
+    if (/^api\.github\.com$/i.test(host) && parts[0] === "repos") parts = parts.slice(1);
+  }
+  if (!parts.length || NOT_REPO.has(parts[0].toLowerCase())) return { error: "invalid" };
+  if ((parts[0] === "orgs" || parts[0] === "users") && /^[\w-]+$/.test(parts[1] ?? "")) return { error: "account", owner: parts[1] };
+  if (hosted && parts.length === 1) return /^[\w-]+$/.test(parts[0]) ? { error: "account", owner: parts[0] } : { error: "invalid" };
+  const [owner, repo] = parts;
+  if (!/^[\w-]+$/.test(owner ?? "") || !/^[\w.-]+$/.test(repo ?? "") || repo === "." || repo === "..") return { error: "invalid" };
+  return { repo: `${owner}/${repo}` };
+}
