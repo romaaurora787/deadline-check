@@ -50,7 +50,7 @@ button:disabled{opacity:.5;cursor:wait}
 .cta a:hover{border-color:var(--ink)}
 .cta b{display:block}.cta span{font-size:14px;color:var(--mute)}
 details{margin-top:32px;font-size:14px;color:var(--mute)}
-table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
 #token{display:none;margin-top:12px}
 footer{margin-top:40px;font-size:13px;color:var(--mute)}
 footer a{color:inherit}
@@ -62,7 +62,7 @@ footer a{color:inherit}
   <h1>Does your repo break on Friday?</h1>
   <p class="lede">OpenAI shuts down <b>gpt-5</b>, <b>gpt-5-mini</b>, <b>gpt-5-nano</b>, <b>gpt-5-pro</b>, <b>o3</b> and <b>o3-pro</b> on 11 December. After that, calls to them fail. Paste a public GitHub repo and see every line that calls a retiring model, with the official replacement. Free, no sign-up, runs in your browser.</p>
   <form id="f">
-    <input id="repo" placeholder="github.com/owner/repo" autocomplete="off" spellcheck="false" aria-label="GitHub repository">
+    <input id="repo" placeholder="github.com/owner/repo" autocomplete="off" autocapitalize="none" autocorrect="off" inputmode="url" spellcheck="false" aria-label="GitHub repository">
     <button id="go">Scan</button>
   </form>
   <div class="hint">One scan also checks everything else in the repo that has an official end date. Every date comes from the vendor's own page, linked below and on each result.</div>
@@ -118,16 +118,18 @@ $("cov").innerHTML = COVERAGE.map(c => `<div><b><a class="catlink" href="deadlin
 const ORDER = COVERAGE.map(c => c.category);
 
 function parseRepo(s) {
-  const m = s.trim().replace(/\.git$/, "").match(/^(?:https?:\/\/)?(?:www\.)?(?:github\.com\/)?([\w.-]+)\/([\w.-]+)/);
+  const m = s.trim().replace(/[?#].*$/, "").replace(/\/+$/, "").replace(/\.git$/i, "")
+    .match(/^(?:https?:\/\/)?(?:www\.)?(?:git@github\.com:|github\.com\/|raw\.githubusercontent\.com\/)?([\w-]+)\/([\w.-]+)/i);
   return m ? `${m[1]}/${m[2]}` : null;
 }
 class RateLimit extends Error {}
 async function gh(path) {
   const tok = store.get("gh_token");
   const r = await fetch("https://api.github.com" + path, { headers: { Accept: "application/vnd.github+json", ...(tok ? { Authorization: `Bearer ${tok}` } : {}) } });
-  if ((r.status === 403 || r.status === 429) && r.headers.get("x-ratelimit-remaining") === "0") throw new RateLimit();
+  if ((r.status === 403 || r.status === 429) && r.headers.get("x-ratelimit-remaining") === "0") throw new RateLimit(r.headers.get("x-ratelimit-reset") || "");
   if (r.status === 401) { store.set("gh_token", ""); throw new Error("That token was rejected. It has been removed; try again."); }
   if (r.status === 404) throw new Error("not-found");
+  if (r.status === 409) return { tree: [] }; // empty repo
   if (!r.ok) throw new Error(`GitHub said ${r.status}`);
   return r.json();
 }
@@ -139,22 +141,24 @@ async function pool(items, n, fn) {
 async function scan(repo) {
   const cached = JSON.parse(store.get("scan2:" + repo) || "null");
   if (cached && Date.now() - cached.at < CACHE_MS) return cached;
-  const meta = await gh(`/repos/${repo}`);
-  const branch = meta.default_branch;
-  const tree = await gh(`/repos/${repo}/git/trees/${encodeURIComponent(branch)}?recursive=1`);
+  const branch = "HEAD"; // one API call per scan: everyone at an event shares 60 an hour
+  const tree = await gh(`/repos/${repo}/git/trees/HEAD?recursive=1`);
   // Workflows, Dockerfiles and version files first: few and small, so the file limit never drops them.
-  const first = p => CHECK_FILES.slice(0, 1).concat(CHECK_FILES.slice(2)).some(r => r.test(p)) ? 0 : 1;
+  // Then paths that look like model/config code; tests, docs and examples last. ponytail: path heuristic, not content.
+  const LIKELY = /(^|[\/_.-])(llms?|models?|ai|openai|anthropic|gemini|claude|agents?|providers?|config|settings|prompts?|chat|\.env)([\/_.-]|$)/i;
+  const LAST = /(^|\/)(tests?|__tests__|spec|specs|fixtures?|examples?|docs?|e2e|\.changeset)(\/|$)|\.(test|spec)\./i;
+  const first = p => CHECK_FILES.slice(0, 1).concat(CHECK_FILES.slice(2)).some(r => r.test(p)) ? 0 : LAST.test(p) ? 3 : LIKELY.test(p) ? 1 : 2;
   const eligible = tree.tree.filter(t => t.type === "blob" && t.size <= MAX_BYTES && scannable(t.path)).sort((a, b) => first(a.path) - first(b.path));
   const files = eligible.slice(0, MAX_FILES);
   const hits = [];
-  let done = 0;
+  let done = 0, failed = 0;
   await pool(files, 12, async f => {
     const url = `https://raw.githubusercontent.com/${repo}/${encodeURIComponent(branch)}/${f.path.split("/").map(encodeURIComponent).join("/")}`;
-    try { const r = await fetch(url); if (r.ok) hits.push(...scanText(f.path, await r.text())); } catch {}
+    try { let r = await fetch(url); if (!r.ok) r = await fetch(url); if (r.ok) hits.push(...scanText(f.path, await r.text())); else failed++; } catch { failed++; }
     $("status").textContent = `Reading ${repo}: ${++done} / ${files.length} files…`;
   });
   hits.sort((a, b) => (a.date || "9").localeCompare(b.date || "9") || a.path.localeCompare(b.path) || a.line - b.line);
-  const result = { repo: meta.full_name, branch, scanned: files.length, skipped: eligible.length - files.length, truncated: !!tree.truncated, hits, at: Date.now() };
+  const result = { repo, branch, failed, scanned: files.length, skipped: eligible.length - files.length, truncated: !!tree.truncated, hits, at: Date.now() };
   store.set("scan2:" + repo, JSON.stringify(result));
   return result;
 }
@@ -173,15 +177,18 @@ function render(res) {
   const later = [upcoming.length && `${n(upcoming.length, "line")} hit a later shutdown (earliest ${fmt(upcoming[0].date)})`, reroute.length && `${n(reroute.length, "model call")} silently served by a different model`, eol.length && `${n(eol.length, "line")} on a runtime past or near end of life`].filter(Boolean).join(". ");
   if (breaks.length) banner = `<div class="banner bad">${[dead.length && calls(dead, "already fail"), friday.length && calls(friday, `stop working on Fri 11 Dec (${left} days)`)].filter(Boolean).join(". ")}.<small>${later ? later + ". " : ""}Each result names the replacement and links the official source.</small></div>`;
   else if (later) banner = `<div class="banner warn">Nothing fails on Friday, but ${n(upcoming.length + reroute.length + eol.length, "line")} need${upcoming.length + reroute.length + eol.length === 1 ? "s" : ""} attention.<small>${later}.</small></div>`;
-  else banner = `<div class="banner ok">Nothing retired or past its date in ${res.scanned} files.<small>Checked ${ORDER.join(", ").toLowerCase()}. ${alias.length ? `${n(alias.length, "bare alias", "bare aliases")} to check below.` : "Models chosen at runtime (env vars, databases) can't be seen by a static scan."}</small></div>`;
+  else if (!res.scanned) banner = `<div class="banner warn">No code or config files here to check.</div>`;
+  else if (res.skipped || res.failed || res.truncated) banner = `<div class="banner warn">Partial scan: nothing found in the ${res.scanned} files read, out of ${res.scanned + res.skipped}.<small>Big repos are only sampled here (likely model and config files first). The GitHub Action checks every file: <code>uses: koopatroopa787/deadline-check@v1</code></small></div>`;
+  else banner = `<div class="banner ok">Nothing retired or past its date in ${res.scanned} files.<small>Checked ${ORDER.join(", ")}. ${alias.length ? `${n(alias.length, "bare alias", "bare aliases")} to check below.` : "Models chosen at runtime (env vars, databases) can't be seen by a static scan."}</small></div>`;
   const hit = h => {
     const past = h.date && daysLeft(h.date) <= 0;
     const tag = h.tier === "alias" ? "alias, check" : h.tier === "reroute" ? `${h.provider} reroutes ${fmt(h.date)}` : h.tier === "eol" ? (h.date ? `${h.provider} end of life ${fmt(h.date)}` : `${h.provider} removed in newer version`) : !h.date ? `${h.provider} removed` : `${h.provider} ${past ? "shut down" : h.tier === "breaks" ? "breaks" : "shuts down"} ${fmt(h.date)}`;
     const fix = h.tier === "alias" ? "Not on OpenAI's list. If you depend on a dated snapshot behind it, pin a current model." : `${esc(describe(h))}${h.manual && h.replacement ? " Manual migration, not a plain rename." : ""} <a href="${esc(h.source)}" target="_blank" rel="noopener">Source</a>`;
-    return `<div class="hit"><div class="top"><span class="tag ${h.tier}">${tag}</span><a href="https://github.com/${res.repo}/blob/${encodeURIComponent(res.branch)}/${h.path}#L${h.line}" target="_blank" rel="noopener">${esc(h.path)}:${h.line}</a><b>${esc(h.id)}</b></div><code>${esc(h.snippet)}</code><div class="fix">${fix}</div></div>`;
+    return `<div class="hit"><div class="top"><span class="tag ${h.tier}">${tag}</span><a href="https://github.com/${res.repo}/blob/${encodeURIComponent(res.branch)}/${h.path.split("/").map(encodeURIComponent).join("/")}#L${h.line}" target="_blank" rel="noopener">${esc(h.path)}:${h.line}</a><b>${esc(h.id)}</b></div><code>${esc(h.snippet)}</code><div class="fix">${fix}</div></div>`;
   };
   const notes = [res.truncated && "GitHub truncated the file list for this very large repo, so some files were not seen.",
-                 res.skipped && `${res.skipped} more eligible files were skipped (limit ${MAX_FILES}).`].filter(Boolean);
+                 res.skipped && `${res.skipped} more eligible files were skipped (limit ${MAX_FILES}). The GitHub Action reads them all.`,
+                 res.failed && `${res.failed} files could not be read (network or GitHub error).`].filter(Boolean);
   const ctas = res.hits.length
     ? card(withRepo(CONFIG.fixUrl, res.repo), "Fix it for me, free", "We open one pull request that swaps the IDs and adds a test that fails before and passes after. You review and merge.")
       + card(CONFIG.payUrl, "Private repo? Deadline Fix, £49", "Done before Friday. Full refund if it isn't merged by 11 Dec.")
@@ -197,7 +204,7 @@ function render(res) {
     + (notes.length ? `<p class="hint">${notes.join(" ")}</p>` : "")
     + plans
     + `<div class="cta">${ctas}${card(withSrc(CONFIG.alertsUrl), "Email me the next deadline", "OpenAI announced 16 shutdowns this year. We'll tell you before the next one hits your code.")}${card(withSrc(CONFIG.loiUrl),"Agency with many client apps?", "One plan watches every client repo. Tell us what it would be worth to you.")}</div>`
-    + `<p class="hint">Scanned ${res.scanned} files on <code>${esc(res.branch)}</code> of <a href="https://github.com/${res.repo}" target="_blank" rel="noopener">${esc(res.repo)}</a>. Checked ${PROVIDERS.length} providers: ${PROVIDERS.join(", ")}.</p>`;
+    + `<p class="hint">Scanned ${res.scanned} files on the default branch of <a href="https://github.com/${res.repo}" target="_blank" rel="noopener">${esc(res.repo)}</a>. Checked ${PROVIDERS.length} providers: ${PROVIDERS.join(", ")}.</p>`;
   $("status").textContent = "";
 }
 
@@ -212,7 +219,7 @@ async function run(input) {
     render(res);
     if (CONFIG.trackUrl) fetch(CONFIG.trackUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ type: "scan", source: SRC || "direct", extra: res.repo, note: `breaks=${res.hits.filter(h => h.tier === "breaks").length} hits=${res.hits.length}` }) }).catch(() => {});
   } catch (e) {
-    if (e instanceof RateLimit) { $("status").textContent = "GitHub's anonymous limit is used up for your network."; $("token").style.display = "block"; }
+    if (e instanceof RateLimit) { $("status").textContent = "GitHub's anonymous limit is used up for your network." + (+e.message ? ` It resets at ${new Date(e.message * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.` : ""); $("token").style.display = "block"; }
     else if (e.message === "not-found") $("status").innerHTML = `Can't see <b>${esc(repo)}</b>. It may be private or misspelled.` + (CONFIG.payUrl ? ` Private repo? <a href="${esc(CONFIG.payUrl)}">We can check and fix it for £49.</a>` : "");
     else $("status").textContent = "Scan failed: " + e.message;
   } finally { $("go").disabled = false; }
