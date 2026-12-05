@@ -245,7 +245,7 @@ try {
 
   // live smoke test: real GitHub, anonymous
   liveGithub = true; mode = "ok"; requests.length = 0;
-  await nav(`${ORIGIN}/deadline/${S}AshutoshViramgama/panda-ui-docs`, `localStorage.clear()`);
+  await nav(`${ORIGIN}/deadline/${S}koopatroopa787/deadline-demo`, `localStorage.clear()`);
   let liveOk = true, liveOut = "", liveStatus = "";
   try { await until(scanDone, 120000, "live scan"); liveOut = await evalJs(`document.getElementById("out").innerText`); }
   catch (e) { liveOk = false; }

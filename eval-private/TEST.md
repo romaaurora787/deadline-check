@@ -41,7 +41,7 @@ node eval-private/e2e.mjs --live-only  # live smoke only
 | f: private scan leaks nothing | PASS | 0 non-github.com links containing `private-app`; 1 track.test POST, body has `"extra":"private"`, no repo name; across all scenarios every authed request went to `api.github.com` only (fake token never sent elsewhere) |
 | g: public repo anonymous | PASS | exactly 1 `api.github.com` request (tree); file contents read from `raw.githubusercontent.com`; hits rendered |
 | h: 390px layout | PASS | `#private` open with the workflow snippet; `document.documentElement.scrollWidth` = 390 |
-| live: public repo smoke | PASS | real GitHub, no token, `AshutoshViramgama/panda-ui-docs`: 1 api request, 51 raw file reads, 51 files scanned, all-clear banner rendered |
+| live: public repo smoke | PASS | real GitHub, no token, `koopatroopa787/deadline-demo`: 1 api request, 51 raw file reads, 51 files scanned, all-clear banner rendered |
 
 ## Request log summary
 
