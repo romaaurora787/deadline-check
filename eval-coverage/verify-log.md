@@ -24,3 +24,7 @@ $ node ../verify-mark.mjs eval-coverage/tmp-k8s.json apis removed_in removed   #
 eval-coverage/tmp-k8s.json: 0/28 verified
  quote/date missing: 28  (release dates are not page text on GitHub release tag pages)
 -> all `removed` dates set to null; see eval-coverage/notes.md
+
+## Family 7: providers/framework-eol.json (frameworks/id/eol)
+$ node ../verify-mark.mjs providers/framework-eol.json frameworks id eol
+providers/framework-eol.json: 18/18 verified

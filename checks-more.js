@@ -170,7 +170,52 @@ function k8sHits(path, line, text) {
     message: `${e.id} ${kind} is not served since Kubernetes ${e.removed_in}${e.removed ? ` (released ${e.removed})` : ""}; applying it fails on any cluster at ${e.removed_in} or later. Use ${e.replacement}.` }];
 }
 
-const MORE_RULES = [dotnetHits, goHits, awsSdkHits, baseImageHits, k8sHits];
+// --- Web frameworks (Django, Rails, Spring Boot, Angular) ---------------------------------------
+const FW_NAME = { django: "Django", rails: "Rails", "spring-boot": "Spring Boot", angular: "Angular" };
+const fwEntry = (product, cycle) => (DATA.frameworks ?? []).find(f => f.product === product && String(f.id) === String(cycle));
+function fwHit(e) {
+  if (!e) return null;
+  const d = fmtDays(e.eol);
+  if (d > 183) return null;
+  const name = FW_NAME[e.product] ?? e.product;
+  return { category: "Frameworks", provider: name, id: `${name} ${e.id}`, date: e.eol, tier: "eol", effect: "unsupported", replacement: e.replacement, source: e.source,
+    message: `${name} ${e.id} open-source support ${d > 0 ? `ends on ${e.eol} (${d} days)` : `ended on ${e.eol}`} (paid support may exist). Move to ${e.replacement}.` };
+}
+const REQ_TXT = /(^|\/)requirements[^/]*\.txt$|(^|\/)requirements\/[^/]+\.txt$|(^|\/)setup\.cfg$/;
+const PY_META = /(^|\/)Pipfile$|(^|\/)pyproject\.toml$/;
+function frameworkHits(path, line, text) {
+  const out = [];
+  if (REQ_TXT.test(path) || PY_META.test(path)) {
+    let v = line.match(/^\s*[Dd]jango\s*(?:\[[^\]]*\])?\s*==\s*(\d+\.\d+)/)?.[1]
+         ?? line.match(/^\s*[Dd]jango\s*(?:\[[^\]]*\])?\s*~=\s*(\d+\.\d+)\.\d+/)?.[1]; // ~= needs 3 parts
+    if (!v && PY_META.test(path)) v = line.match(/["']?[Dd]jango["']?\s*(?:=\s*)?["'](?:==|\^|~=)?\s*(\d+\.\d+)(?:\.\d+)?["']/)?.[1];
+    eol(fwHit(fwEntry("django", v)), out);
+  } else if (/(^|\/)Gemfile\.lock$/.test(path)) {
+    eol(fwHit(fwEntry("rails", line.match(/^ {4}rails \((\d+\.\d+)\./)?.[1])), out);
+  } else if (/(^|\/)Gemfile$/.test(path)) {
+    eol(fwHit(fwEntry("rails", line.match(/^\s*gem\s+['"]rails['"]\s*,\s*['"](?:~>\s*|=\s*)?(\d+\.\d+)\.\d+/)?.[1])), out);
+  } else if (/(^|\/)pom\.xml$/.test(path)) {
+    if (/<artifactId>spring-boot-(?:starter-parent|dependencies)<\/artifactId>/.test(line)) {
+      const seg = text.slice(text.indexOf(line)).split(/<\/parent>|<\/dependency>/)[0];
+      eol(fwHit(fwEntry("spring-boot", seg.match(/<version>(\d+\.\d+)/)?.[1])), out);
+    }
+  } else if (/(^|\/)build\.gradle(?:\.kts)?$/.test(path)) {
+    const v = line.match(/id\s*\(?\s*["']org\.springframework\.boot["']\s*\)?\s*version\s*["'](\d+\.\d+)/)?.[1]
+           ?? line.match(/spring-boot-gradle-plugin:(\d+\.\d+)/)?.[1];
+    eol(fwHit(fwEntry("spring-boot", v)), out);
+  } else if (PKG_JSON.test(path)) {
+    const deps = pkgDeps(text);
+    const spec = deps?.["@angular/core"];
+    if (spec != null && !/[><*|]/.test(spec) && !/latest|workspace:/.test(spec)) {
+      const v = spec.match(/^[\^~]?(\d+)\./)?.[1];
+      if (v && new RegExp(`"@angular/core"\\s*:\\s*"${spec.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`).test(line))
+        eol(fwHit(fwEntry("angular", v)), out);
+    }
+  }
+  return out;
+}
+
+const MORE_RULES = [dotnetHits, goHits, awsSdkHits, baseImageHits, k8sHits, frameworkHits];
 
 export function moreHits(path, line, text, eolHit) {
   if (COMMENT.test(line)) return [];

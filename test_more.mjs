@@ -89,3 +89,24 @@ assert.deepEqual(at("k8s/x.yaml", '{{- if .Capabilities.APIVersions.Has "extensi
 assert.deepEqual(at("k8s/x.yaml", 'apiVersion: "{{ .Values.api }}"\nkind: Ingress\n'), []);      // templated
 assert.ok(scannable("manifests/app.yaml") && scannable("k8s/deploy.yaml"));
 console.log("more k8s ok");
+
+// --- Web frameworks (Django, Rails, Spring Boot, Angular) ------------------------------------------
+assert.deepEqual(at("requirements.txt", "Django==4.2.7"), ["Frameworks|Django 4.2|eol"]);
+assert.deepEqual(at("requirements/prod.txt", "django[argon2]~=5.1.2"), ["Frameworks|Django 5.1|eol"]);
+assert.deepEqual(at("requirements.txt", "django>=4.2"), []);                                     // lower bound
+assert.deepEqual(at("requirements.txt", "django~=4.2"), []);                                     // two-part ~= allows newer minors
+assert.deepEqual(at("requirements.txt", "# Django==4.2.7"), []);                                 // comment
+assert.deepEqual(at("pyproject.toml", 'django = "^5.1.0"'), ["Frameworks|Django 5.1|eol"]);
+assert.deepEqual(at("Pipfile", 'django = "==4.2"'), ["Frameworks|Django 4.2|eol"]);
+assert.deepEqual(at("Gemfile.lock", "    rails (7.1.3)"), ["Frameworks|Rails 7.1|eol"]);
+assert.deepEqual(at("Gemfile", "gem 'rails', '~> 7.0.4'"), ["Frameworks|Rails 7.0|eol"]);
+assert.deepEqual(at("Gemfile", "gem 'rails', '~> 7.1'"), []);                                    // two-part ~>
+assert.deepEqual(at("pom.xml", "<parent>\n<artifactId>spring-boot-starter-parent</artifactId>\n<version>3.3.5</version>\n</parent>"),
+  ["Frameworks|Spring Boot 3.3|eol"]);
+assert.deepEqual(at("build.gradle", "id 'org.springframework.boot' version '3.4.1'"), ["Frameworks|Spring Boot 3.4|eol"]);
+assert.deepEqual(at("build.gradle.kts", 'implementation platform("org.springframework.boot:spring-boot-gradle-plugin:3.5.0")'),
+  ["Frameworks|Spring Boot 3.5|eol"]);
+assert.deepEqual(at("package.json", '{"dependencies":{"@angular/core":"^18.2.0"}}'), ["Frameworks|Angular 18|eol"]);
+assert.deepEqual(at("package.json", '{"dependencies":{"@angular/core":">=18.0.0"}}'), []);       // range
+assert.ok(scannable("requirements.txt") && scannable("Pipfile") && scannable("Gemfile.lock") && scannable("pom.xml") && scannable("build.gradle"));
+console.log("more frameworks ok");
