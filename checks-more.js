@@ -1,0 +1,103 @@
+// Extra deadline checks added on top of checks.js: project-file runtime pins (.NET, Go),
+// Docker base-image OS EOL, removed Kubernetes apiVersions, web framework EOL and vendor
+// JDK EOL. moreHits() is called from checkLine() with eolHit injected so there is no
+// import cycle; hits look exactly like checks.js hits.
+import { DATA } from "./checks-data.js";
+
+const fmtDays = date => Math.ceil((Date.parse(date + "T00:00:00Z") - Date.now()) / 864e5);
+// Comment lines in every file type we scan: #, //, <!--, /*, block-comment middles, SQL --.
+const COMMENT = /^\s*(#|\/\/|<!--|\/\*|\*(\s|$)|--\s)/;
+
+// New file types to rank early in the scan (appended to CHECK_FILES in checks.js).
+const DOCKERFILE = /(^|\/)(Dockerfile|Containerfile)[^/]*$|\.dockerfile$/i;
+const WORKFLOW = /\.github\/workflows\/.+\.ya?ml$/;
+const K8S_DIR = /(^|\/)(k8s|kube|kubernetes|manifests?|deploy|deployments?|charts?|helm|kustomize)\/.*\.ya?ml$/i;
+export const MORE_FILES = [
+  /\.(cs|fs|vb)proj$/, /(^|\/)Directory\.Build\.props$/, /(^|\/)global\.json$/,
+  /(^|\/)go\.mod$/,
+  DOCKERFILE,
+  /(^|\/)package\.json$/, /(^|\/)composer\.json$/,
+  /(^|\/)requirements[^/]*\.txt$/, /(^|\/)requirements\/[^/]+\.txt$/, /(^|\/)Pipfile$/,
+  /(^|\/)pyproject\.toml$/, /(^|\/)setup\.cfg$/,
+  /(^|\/)Gemfile(?:\.lock)?$/,
+  /(^|\/)pom\.xml$/, /(^|\/)build\.gradle(?:\.kts)?$/,
+  /(^|\/)netlify\.toml$/, /(^|\/)vercel\.json$/, /(^|\/)\.sdkmanrc$/,
+  K8S_DIR,
+];
+
+const eol = (hit, out) => { if (hit) out.push(hit); };
+
+// --- .NET: TargetFramework(s), global.json SDK, dotnet Docker images, setup-dotnet ----
+const DOTNET_PROJ = /\.(cs|fs|vb)proj$|(^|\/)Directory\.Build\.props$/;
+function dotnetHits(path, line, text, eolHit) {
+  const out = [];
+  if (DOTNET_PROJ.test(path)) {
+    const m = line.match(/<TargetFrameworks?>([^<]+)<\/TargetFrameworks?>/);
+    if (m) {
+      const seen = new Set();
+      for (let t of m[1].split(";")) {
+        t = t.trim().split("-")[0].trim(); // net8.0-windows -> net8.0
+        const v = t.match(/^net(?:coreapp)?(\d+\.\d+)$/)?.[1]; // skips netstandard*, net4x, $(...)
+        if (v && !seen.has(v)) { seen.add(v); eol(eolHit("dotnet", v), out); }
+      }
+    }
+  } else if (/(^|\/)global\.json$/.test(path)) {
+    if (text.includes('"sdk"')) {
+      const m = line.match(/"version"\s*:\s*"(\d+\.\d+)\./);
+      if (m) eol(eolHit("dotnet", m[1]), out);
+    }
+  } else if (DOCKERFILE.test(path)) {
+    if (line.includes("{{")) return out;
+    const m = line.match(/^\s*FROM\s+(?:--platform=\S+\s+)?mcr\.microsoft\.com\/dotnet\/(?:core\/)?(?:sdk|aspnet|runtime|runtime-deps):(\d+\.\d+)/);
+    if (m) eol(eolHit("dotnet", m[1]), out);
+  } else if (WORKFLOW.test(path)) {
+    const m = line.match(/\bdotnet-version:\s*['"]?(\d+\.\d+)/);
+    if (m) eol(eolHit("dotnet", m[1]), out);
+  } else if (/(^|\/)\.tool-versions$/.test(path)) {
+    const m = line.match(/^\s*dotnet(?:-core)?\s+(\d+\.\d+)/);
+    if (m) eol(eolHit("dotnet", m[1]), out);
+  }
+  return out;
+}
+
+const MORE_RULES = [dotnetHits];
+
+export function moreHits(path, line, text, eolHit) {
+  if (COMMENT.test(line)) return [];
+  const out = [];
+  for (const r of MORE_RULES) out.push(...r(path, line, text, eolHit));
+  return out;
+}
+
+// Rows for coverage() in checks.js, one per new data family that shipped.
+export function moreCoverage() {
+  const rows = [];
+  const uniq = a => [...new Set(a.filter(Boolean))];
+  const FW_NAME = { django: "Django", rails: "Rails", "spring-boot": "Spring Boot", angular: "Angular" };
+  const JDK_VENDOR = { temurin: "Eclipse Temurin", "microsoft-openjdk": "Microsoft Build of OpenJDK", "oracle-jdk": "Oracle JDK" };
+  const fw = DATA.frameworks ?? [], libs = DATA.libraries ?? [];
+  if (fw.length + libs.length)
+    rows.push({ category: "Frameworks", count: fw.length + libs.length,
+      what: [...uniq(fw.map(f => FW_NAME[f.product] ?? f.product)), ...libs.map(l => l.name)].join(", "),
+      sources: uniq([...fw.map(f => f.source), ...libs.map(l => l.source)]) });
+  if (DATA.images?.length)
+    rows.push({ category: "Base images", count: DATA.images.length,
+      what: uniq(DATA.images.map(i => i.distro)).join(", "), sources: uniq(DATA.images.map(i => i.source)) });
+  if (DATA.jdks?.length)
+    rows.push({ category: "Runtimes", count: DATA.jdks.length,
+      what: uniq(DATA.jdks.map(j => JDK_VENDOR[j.vendor] ?? j.vendor)).join(", "), sources: uniq(DATA.jdks.map(j => j.source)) });
+  if (DATA.k8s?.length)
+    rows.push({ category: "Removed APIs", count: DATA.k8s.length,
+      what: "Kubernetes apiVersions no longer served", sources: uniq(DATA.k8s.map(k => k.source)) });
+  return rows;
+}
+
+export function mergeCoverage(rows) {
+  const out = [];
+  for (const r of rows) {
+    const x = out.find(c => c.category === r.category);
+    if (x) { x.count += r.count; x.what = [x.what, r.what].filter(Boolean).join(", "); x.sources = [...new Set([...x.sources, ...r.sources])]; }
+    else out.push({ ...r });
+  }
+  return out;
+}

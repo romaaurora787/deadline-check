@@ -1,0 +1,25 @@
+// Run: node test_more.mjs — checks for the checks-more.js families.
+import assert from "node:assert/strict";
+import { scanText, scannable } from "./rules.js";
+
+const at = (path, src) => scanText(path, src).map(h => `${h.category}|${h.id}|${h.tier}`);
+
+// --- .NET (csproj/props, global.json, Dockerfile, workflows, .tool-versions) ---------
+assert.deepEqual(at("app.csproj", "<Project><PropertyGroup><TargetFramework>net7.0</TargetFramework></PropertyGroup></Project>"),
+  ["Runtimes|.NET 7|eol"]);
+assert.deepEqual(at("Directory.Build.props", "<TargetFrameworks>net6.0;net10.0</TargetFrameworks>"),
+  ["Runtimes|.NET 6|eol"]);
+assert.deepEqual(at("app.fsproj", "<TargetFrameworks>net8.0-windows;net48;netstandard2.0;$(TFM)</TargetFrameworks>"),
+  ["Runtimes|.NET 8|eol"]);
+assert.deepEqual(at("app.vbproj", "<!-- <TargetFramework>net6.0</TargetFramework> -->"), []);   // commented out
+assert.deepEqual(at("app.csproj", "<TargetFramework>net10.0</TargetFramework>"), []);            // supported
+assert.deepEqual(at("global.json", '{\n  "sdk": {\n    "version": "6.0.400"\n  }\n}'), ["Runtimes|.NET 6|eol"]);
+assert.deepEqual(at("global.json", '{\n  "version": "6.0.400"\n}'), []);                          // no "sdk" block
+assert.deepEqual(at("Dockerfile", "FROM mcr.microsoft.com/dotnet/sdk:6.0 AS build"), ["Runtimes|.NET 6|eol"]);
+assert.deepEqual(at("Containerfile", "FROM mcr.microsoft.com/dotnet/aspnet:8.0"), ["Runtimes|.NET 8|eol"]);
+assert.deepEqual(at("Dockerfile", "# FROM mcr.microsoft.com/dotnet/sdk:6.0"), []);                // comment
+assert.deepEqual(at(".github/workflows/ci.yml", "          dotnet-version: 6.0.x"), ["Runtimes|.NET 6|eol"]);
+assert.deepEqual(at(".github/workflows/ci.yml", "          dotnet-version: 10.0.x"), []);
+assert.deepEqual(at(".tool-versions", "dotnet 7.0.410"), ["Runtimes|.NET 7|eol"]);
+assert.ok(scannable("x.csproj") && scannable("Directory.Build.props") && scannable("global.json") && scannable("Containerfile"));
+console.log("more .NET ok");

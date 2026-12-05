@@ -2,6 +2,7 @@
 // versions and removed API fields. Each returns hits shaped like model hits (rules.js), with a
 // ready-made `message`, a `category` and a `source`. None of them ever counts as "alias".
 import { DATA } from "./checks-data.js";
+import { MORE_FILES, moreHits, moreCoverage, mergeCoverage } from "./checks-more.js";
 
 const TODAY = () => new Date().toISOString().slice(0, 10);
 const fmtDays = date => Math.ceil((Date.parse(date + "T00:00:00Z") - Date.now()) / 864e5);
@@ -110,7 +111,7 @@ function fieldHits(line, text) {
 }
 const CODE = /\.(py|js|mjs|cjs|jsx|ts|tsx|mts|cts|rb|php|go|java|kt|cs)$/i;
 
-export const CHECK_FILES = [WORKFLOW, INFRA, /(^|\/)Dockerfile[^/]*$|\.dockerfile$/i, /(^|\/)\.(nvmrc|node-version|python-version|ruby-version|tool-versions)$/];
+export const CHECK_FILES = [WORKFLOW, INFRA, /(^|\/)Dockerfile[^/]*$|\.dockerfile$/i, /(^|\/)\.(nvmrc|node-version|python-version|ruby-version|tool-versions)$/, ...MORE_FILES];
 
 export function checkLine(path, line, text) {
   const out = [];
@@ -124,17 +125,18 @@ export function checkLine(path, line, text) {
   if (INFRA.test(path)) out.push(...cloudHits(line));
   if (CODE.test(path) || INFRA.test(path)) out.push(...apiHits(line));
   if (CODE.test(path)) out.push(...fieldHits(line, text));
+  out.push(...moreHits(path, line, text, eolHit));
   return out;
 }
 
 // What the page lists under "What we check": one row per category with its sources.
 export function coverage() {
   const uniq = a => [...new Set(a.filter(Boolean))];
-  return [
+  return mergeCoverage([
     { category: "Runtimes", count: Object.values(DATA.eol).reduce((s, c) => s + c.length, 0), what: Object.keys(DATA.eol).map(p => EOL_NAME[p]).join(", "), sources: Object.keys(DATA.eol).map(p => `https://endoflife.date/${p}`) },
     { category: "GitHub Actions", count: DATA.actions.length + DATA.runners.length + DATA.node.length, what: "official actions, runner images, action Node runtimes", sources: uniq([...DATA.actions, ...DATA.runners, ...DATA.node].map(x => x.source)) },
     { category: "Cloud runtimes", count: DATA.cloud.length, what: uniq(DATA.cloud.map(c => ({ "aws-lambda": "AWS Lambda", "gcp-functions": "Google Cloud Functions", "azure-functions": "Azure Functions" })[c.platform] ?? c.platform)).join(", "), sources: uniq(DATA.cloud.map(c => c.source)) },
     { category: "API versions", count: DATA.apis.reduce((s, a) => s + a.versions.length, 0), what: DATA.apis.map(a => a.api).join(", "), sources: uniq(DATA.apis.flatMap(a => a.versions.map(v => v.source))) },
     { category: "Removed APIs", count: DATA.fields.length, what: uniq(DATA.fields.map(f => f.api)).join(", "), sources: uniq(DATA.fields.map(f => f.source)) },
-  ].filter(c => c.count);
+    ...moreCoverage()].filter(c => c.count));
 }
