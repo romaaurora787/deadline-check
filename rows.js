@@ -37,7 +37,8 @@ const CLOUD = { "aws-lambda": "AWS Lambda", "gcp-functions": "Google Cloud Funct
 for (const c of DATA.cloud) add({ cat: "Cloud runtimes", who: CLOUD[c.platform] ?? c.platform, what: c.id, date: c.block_update || c.block_create || c.deprecated,
   happens: c.block_update ? "updates to functions blocked" : c.block_create ? "new functions blocked" : "deprecated, no security patches", replacement: c.replacement ?? "", source: c.source });
 const FWN = { django: "Django", rails: "Rails", "spring-boot": "Spring Boot", angular: "Angular" };
-for (const f of DATA.frameworks ?? []) add({ cat: "Frameworks", who: FWN[f.product] ?? f.product, what: `${FWN[f.product] ?? f.product} ${f.id}`, date: f.eol,
+const FWA = { angular: "@angular/core", "spring-boot": "springboot spring-boot-starter-parent" }; // search words, like eolAlias
+for (const f of DATA.frameworks ?? []) add({ cat: "Frameworks", who: FWN[f.product] ?? f.product, what: `${FWN[f.product] ?? f.product} ${f.id}`, alias: `${f.product} ${FWA[f.product] ?? ""}`, date: f.eol,
   happens: "end of open-source support (paid support may exist)", replacement: f.replacement ?? "", source: f.source });
 for (const l of DATA.libraries ?? []) add({ cat: "Frameworks", who: "AWS", what: l.name, date: l.eol,
   happens: "end of support: no more updates or security fixes", replacement: l.replacement ?? "", source: l.source });
