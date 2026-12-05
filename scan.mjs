@@ -5,6 +5,7 @@ import { readdirSync, readFileSync, statSync, appendFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { scannable, scanText, daysLeft, describe, SKIP_DIRS } from "./rules.js";
+import { costChange } from "./cost.mjs";
 
 const MAX_BYTES = 1024 * 1024; // skip files over 1 MB
 
@@ -28,10 +29,14 @@ export function collectHits(dir) {
 
 const message = h => `${describe(h)} Source: ${h.source}`;
 
+const fmtCost = c => c ? `$${c.from.in}/$${c.from.out} → $${c.to.in}/$${c.to.out} per 1M` : "";
 const table = (hits, tier) => {
-  const md = ["| File | Line | Provider | Model | Tier | Date | Replace with |", "|---|---|---|---|---|---|---|"];
+  const cost = hits.some(h => costChange(h.id, h.replacement));
+  const md = cost
+    ? ["| File | Line | Provider | Model | Tier | Date | Replace with | Cost change |", "|---|---|---|---|---|---|---|---|"]
+    : ["| File | Line | Provider | Model | Tier | Date | Replace with |", "|---|---|---|---|---|---|---|"];
   for (const h of hits)
-    md.push(`| ${h.path} | ${h.line} | ${h.provider} | \`${h.id}\` | ${tier(h)} | ${h.date ?? "—"} | ${h.replacement ?? "see source"} |`);
+    md.push(`| ${h.path} | ${h.line} | ${h.provider} | \`${h.id}\` | ${tier(h)} | ${h.date ?? "—"} | ${h.replacement ?? "see source"} |${cost ? ` ${fmtCost(costChange(h.id, h.replacement))} |` : ""}`);
   return md;
 };
 
