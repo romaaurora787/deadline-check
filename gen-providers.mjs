@@ -22,6 +22,8 @@ for (const f of Object.keys(NAME).sort().map(p => `${p}.json`)) {
 // verify-mark.mjs found on their source page. Azure and Vertex use the bare model ID, so a hit there
 // may be a direct call to the model maker: those only warn (via: true). Namespaced IDs
 // (anthropic.claude-...:0 on Bedrock, org/model on routers) belong to one platform and count fully.
+// ponytail: Bedrock end-of-life dates differ by AWS region and we only keep the earliest, so a
+// Bedrock hit is a warning ("in at least one region"), never "already fails". Per-region dates would fix it.
 const BARE = new Set(["Azure OpenAI", "Azure AI Foundry", "Google Vertex AI"]);
 // A platform hit only counts in a file that names the platform: org/model IDs are shared by several
 // routers, and bare IDs are shared with the model maker. Bedrock and Fireworks IDs are unique.
@@ -33,7 +35,7 @@ for (const m of JSON.parse(readFileSync("providers/platforms.json", "utf8")).mod
   const ids = m.platform === "Amazon Bedrock" && /^[a-z0-9-]+\./.test(m.id) ? [m.id, ...["us", "eu", "apac", "global"].map(r => `${r}.${m.id}`)] : [m.id];
   if (/^[a-z]+$/.test(m.id)) continue; // ponytail: one-word IDs ("tts", "whisper") match ordinary strings
   for (const id of ids) {
-    const e = { provider: m.platform, id, date: m.shutdown, replacement: m.replacement, source: m.source, effect: m.effect, ...(id !== m.id && { copy: true }), ...(NEEDS[m.platform] && { needs: NEEDS[m.platform] }), ...(BARE.has(m.platform) && { via: true }) };
+    const e = { provider: m.platform, id, date: m.shutdown, replacement: m.replacement, source: m.source, effect: m.effect, ...(id !== m.id && { copy: true }), ...(NEEDS[m.platform] && { needs: NEEDS[m.platform] }), ...(BARE.has(m.platform) && { via: true }), ...(m.platform === "Amazon Bedrock" && { regional: true }) };
     const was = plat.get(id);
     // Same ID on two platforms (openai/gpt-5 on OpenRouter and Perplexity): name both, earliest date.
     if (was && was.provider !== e.provider && !was.provider.includes(e.provider)) Object.assign(e, { provider: `${was.provider} / ${e.provider}`, needs: [was.needs, e.needs].filter(Boolean).join("|") || undefined });

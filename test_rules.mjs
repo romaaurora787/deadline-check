@@ -71,7 +71,8 @@ console.log("checks ok");
 
 // Platforms (Bedrock, Azure, routers) and removed APIs
 assert.equal(one('modelId: "anthropic.claude-3-haiku-20240307-v1:0"').provider, "Amazon Bedrock");
-assert.equal(one('modelId: "anthropic.claude-3-haiku-20240307-v1:0"').tier, "breaks");
+assert.equal(one('modelId: "anthropic.claude-3-haiku-20240307-v1:0"').tier, "eol");             // region-dependent: warn only
+assert.match(describe(one('modelId: "anthropic.claude-3-haiku-20240307-v1:0"')), /at least one AWS region/);
 assert.equal(one('id = "us.anthropic.claude-3-haiku-20240307-v1:0"').provider, "Amazon Bedrock");   // cross-region profile
 assert.equal(one('model="claude-sonnet-4-5"').provider, "Anthropic");                             // direct list wins over Vertex/Foundry
 const az = RULES.get("codex-mini");

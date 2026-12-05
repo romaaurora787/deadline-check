@@ -124,7 +124,7 @@ const MODEL_EFFECT = { fails: "calls fail", reroutes: "silently rerouted to anot
 for (const r of RULES.values()) {
   if (r.tier === "alias" || r.copy) continue;
   add({ cat: "AI models", who: r.provider, what: r.id, date: r.date, replacement: r.replacement ?? "",
-    happens: r.via ? `retires on ${r.provider} (direct calls unaffected)` : MODEL_EFFECT[r.effect] ?? "calls fail", source: r.source });
+    happens: r.regional ? "retired in at least one AWS region (dates vary by region)" : r.via ? `retires on ${r.provider} (direct calls unaffected)` : MODEL_EFFECT[r.effect] ?? "calls fail", source: r.source });
 }
 const EOL = { nodejs: "Node.js", python: "Python", ruby: "Ruby", php: "PHP", go: "Go", dotnet: ".NET" };
 for (const [p, cycles] of Object.entries(DATA.eol))

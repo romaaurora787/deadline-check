@@ -42,7 +42,7 @@ export const RULES = new Map();
 for (const [date, ids, replacement, manual] of TABLE)
   for (const id of ids) RULES.set(id, { id, date, replacement, manual: !!manual, provider: "OpenAI", source: SOURCE, effect: "fails", tier: tierOf(date, "fails") });
 for (const id of ALIASES) RULES.set(id, { id, date: null, replacement: "pin a current model", manual: false, provider: "OpenAI", source: SOURCE, tier: "alias" });
-for (const e of EXTRA) if (!RULES.has(e.id)) RULES.set(e.id, { ...e, manual: !e.replacement, tier: e.via ? "eol" : tierOf(e.date, e.effect) });
+for (const e of EXTRA) if (!RULES.has(e.id)) RULES.set(e.id, { ...e, manual: !e.replacement, tier: e.via || e.regional ? "eol" : tierOf(e.date, e.effect) });
 
 // Provider pages name the replacement that was current when they wrote it, and some of those are
 // now retiring too (gemini-2.0-flash -> gemini-3.6-flash, itself gone 28 Jan). Follow each chain to
@@ -62,6 +62,7 @@ export const PROVIDERS = [...new Set([...RULES.values()].flatMap(r => r.provider
 export function describe(h, now = new Date()) {
   if (h.message) return h.message; // checks.js hits carry their own sentence
   if (h.tier === "alias") return `${h.id} is not on OpenAI's list; check which snapshot it points to.`;
+  if (h.regional) return `${h.provider} retires ${h.id} ${daysLeft(h.date, now) > 0 ? "from" : "since"} ${h.date} in at least one AWS region; dates differ by region, so check yours on the source page.${h.replacement ? ` Suggested: ${h.replacement}.` : ""}`;
   if (h.via) return `If you call ${h.id} through ${h.provider}: it ${daysLeft(h.date, now) > 0 ? "retires there on" : "was retired there on"} ${h.date}.${h.replacement ? ` ${h.provider} suggests ${h.replacement}.` : ""} Direct calls to the model maker are not affected.`;
   const d = daysLeft(h.date, now), soon = d > 0, fix = h.replacement ? `Replace with ${h.replacement}.` : "No single replacement; see the source.";
   if (h.effect === "reroutes")
