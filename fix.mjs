@@ -1,0 +1,83 @@
+#!/usr/bin/env node
+// node fix.mjs <dir> — rewrite retired (tier "breaks", manual: false) model IDs in
+// place and print a markdown PR body. manual: true hits are listed, never touched.
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { scanText, SOURCE } from "./rules.js";
+import { collectHits } from "./scan.mjs";
+
+const esc = s => s.replace(/[.]/g, "\\.");
+// Same quote/boundary rule as rules.js PATTERN, restricted to one ID.
+const boundary = id => new RegExp(`(["'\`]|[=:]\\s*)(${esc(id)})(?=["'\`\\s,;)\\]}\\\\]|$)`, "g");
+
+export function fix(dir) {
+  const before = collectHits(dir);
+  const changes = [];
+  const manual = before.filter(h => h.tier === "breaks" && h.manual);
+
+  const byFile = new Map();
+  for (const h of before) {
+    if (h.tier !== "breaks" || h.manual) continue;
+    if (!byFile.has(h.path)) byFile.set(h.path, []);
+    byFile.get(h.path).push(h);
+  }
+
+  for (const [rel, hits] of byFile) {
+    const file = join(dir, rel);
+    const lines = readFileSync(file, "utf8").split("\n");
+    for (const h of hits) {
+      const oldLine = lines[h.line - 1];
+      const newLine = oldLine.replace(boundary(h.id), (m, pre) => pre + h.replacement);
+      if (newLine === oldLine) continue;
+      lines[h.line - 1] = newLine;
+      changes.push({ path: h.path, line: h.line, id: h.id, replacement: h.replacement });
+    }
+    writeFileSync(file, lines.join("\n"));
+  }
+
+  // Sanity: re-scan rewritten files, confirm no non-manual breaks hit survives.
+  for (const [rel] of byFile) {
+    const leftover = scanText(rel, readFileSync(join(dir, rel), "utf8"))
+      .filter(h => h.tier === "breaks" && !h.manual);
+    if (leftover.length) throw new Error(`still hits after fix in ${rel}: ${JSON.stringify(leftover)}`);
+  }
+
+  return { before, after: collectHits(dir), changes, manual };
+}
+
+const counts = hits => {
+  const c = t => hits.filter(h => h.tier === t).length;
+  return `${hits.length} (${c("breaks")} breaks, ${c("upcoming")} upcoming, ${c("alias")} alias)`;
+};
+
+export function prBody({ before, after, changes, manual }) {
+  const md = [
+    "## deadline-check auto-fix", "",
+    `Replaced retired OpenAI model IDs with their recommended replacements. Source: ${SOURCE}`, "",
+    `- Hits before: **${counts(before)}**`,
+    `- Hits after: **${counts(after)}**`, "",
+  ];
+  if (changes.length) {
+    md.push("### Rewritten", "", "| File | Line | Was | Now |", "|---|---|---|---|");
+    for (const c of changes) md.push(`| ${c.path} | ${c.line} | \`${c.id}\` | \`${c.replacement}\` |`);
+    md.push("");
+  }
+  if (manual.length) {
+    md.push("### Needs a human", "", "| File | Line | Model | Note |", "|---|---|---|---|");
+    for (const h of manual)
+      md.push(`| ${h.path} | ${h.line} | \`${h.id}\` | needs a manual migration to the Responses API |`);
+    md.push("");
+  }
+  md.push("This proves no retired model IDs remain. It does not prove the new model behaves the same; please run your own tests or evals before merging.");
+  return md.join("\n") + "\n";
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const dir = process.argv[2];
+  if (!dir) {
+    console.error("usage: node fix.mjs <dir>");
+    process.exit(2);
+  }
+  process.stdout.write(prBody(fix(dir)));
+}
