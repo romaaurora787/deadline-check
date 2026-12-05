@@ -36,7 +36,7 @@ node eval-private/e2e.mjs --live-only  # live smoke only
 | a: anonymous 404 shows private guidance | PASS | `#private` visible, `#wf` contains `actions/checkout@v7` + `koopatroopa787/deadline-check@v1`, token option present, status "It's misspelled, or it's private."; Copy button → clipboard === `<pre>` text (297 chars). Screenshot `a-private-guidance.png` |
 | b: token scan via blob API | PASS | 3 `api.github.com` GETs (tree + 2 blobs) all carried `Authorization: Bearer <fake>`; 0 `raw.githubusercontent.com` requests; hits rendered for `@angular/core` (Angular 20 EOL) and `gpt-5`; no `scan2:*` key in localStorage. Screenshot `b-token-scan.png` |
 | c: token + tree 401 | PASS | `gh_token` removed from localStorage; status "That token was rejected. It has been removed; try again." |
-| d: token + tree 404 | PASS | status "Your token can't see acme/private-app. … Repository access … Contents is Read-only …"; no "misspelled"; `#token` opened |
+| d: token + tree 404 | PASS | status "Your token can't see acme/private-app. … Repository access … Contents is Read-only …"; no "misspelled"; `#token` opened and the steps name the scanned repo (`patrepo` = "acme/private-app") |
 | e: Forget token | PASS | button visible once a token is stored; click → `gh_token` removed, button hidden, status "Token forgotten." |
 | f: private scan leaks nothing | PASS | 0 non-github.com links containing `private-app`; 1 track.test POST, body has `"extra":"private"`, no repo name; across all scenarios every authed request went to `api.github.com` only (fake token never sent elsewhere) |
 | g: public repo anonymous | PASS | exactly 1 `api.github.com` request (tree); file contents read from `raw.githubusercontent.com`; hits rendered |
@@ -54,17 +54,18 @@ node eval-private/e2e.mjs --live-only  # live smoke only
 
 ## Timing (mocked, 800-file fixture tree)
 
-Per-blob delay L = 150 ms (measured live `api.github.com` tree latency was 65–274 ms across
-runs; the brief's floor of 150 ms applied). Blob response counts below include the OPTIONS
+Per-blob delay L = 283 ms — the live `api.github.com` tree-call latency measured in this
+run (65–290 ms observed across runs). Blob request counts below include the OPTIONS
 preflight per blob (2 requests per file):
 
 | MAX_FILES | blob requests | wall time |
 |---|---|---|
-| 400 | 800 | ~5.7 s |
-| 800 | 1600 | ~10.8 s |
+| 400 | 800 | ~10.3 s |
+| 800 | 1600 | ~20.0 s |
 
-Scanning is ~linear in file count at fixed latency (pool of 12 concurrent readers);
-doubling 400 → 800 roughly doubles wall time.
+Scanning is ~linear in file count at fixed latency (pool of 12 concurrent readers).
+**Decision: MAX_FILES stays 400** — at the real measured latency 800 files takes ~20 s
+(>15 s), and every blob read costs a CORS preflight on top of the GET.
 
 ## Notes / deviations
 

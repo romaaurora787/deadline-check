@@ -133,7 +133,13 @@ async function nav(url, preScript) {
   await cdp.send("Page.navigate", { url });
   await until(`document.readyState === "complete" && !!document.getElementById("out")`);
 }
-const shot = async name => writeFileSync(path.join(OUT, name), Buffer.from((await cdp.send("Page.captureScreenshot", { format: "png" })).data, "base64"));
+// Capture a clip in page coordinates (from getBoundingClientRect + scrollY), even below the fold.
+const shot = async (name, expr) => {
+  const r = JSON.parse(await evalJs(`JSON.stringify(${expr})`));
+  writeFileSync(path.join(OUT, name), Buffer.from((await cdp.send("Page.captureScreenshot",
+    { format: "png", captureBeyondViewport: true, clip: { x: 0, y: r.y, width: Math.min(1000, r.w), height: r.h, scale: 1 } })).data, "base64"));
+};
+const SPAN = els => `(() => { const rs = ${els}.map(s => document.querySelector(s).getBoundingClientRect()); const top = Math.min(...rs.map(r => r.top)) + scrollY, bot = Math.max(...rs.map(r => r.bottom)) + scrollY; return { y: Math.max(0, top - 8), w: document.documentElement.scrollWidth, h: bot - top + 16 }; })()`;
 const results = [];
 const check = (name, ok, evidence) => { results.push([name, ok, evidence]); console.log(`${ok ? "PASS" : "FAIL"} ${name} — ${evidence}`); };
 const scanDone = `document.getElementById("out").innerHTML.length > 10 || /can't|failed|limit|rejected/i.test(document.getElementById("status").textContent)`;
@@ -170,7 +176,7 @@ try {
   const clip = await evalJs(`window.__clip`);
   check("a: 404 no-token guidance", aInfo.priv !== "none" && aInfo.wf.includes("actions/checkout@v7") && aInfo.wf.includes("koopatroopa787/deadline-check@v1") && aInfo.tok && /misspelled, or it's private/.test(aInfo.status) && clip === aInfo.wf,
     `#private=${aInfo.priv}, snippet has checkout@v7, clipboard === pre (${clip.length} chars), status="${aInfo.status}"`);
-  await shot("a-private-guidance.png");
+  await shot("a-private-guidance.png", SPAN(`["#private", "#status"]`));
 
   // (b)+(f) token scan, trackUrl patched to a fixture host
   mode = "ok"; trackPatch = true; requests.length = 0;
@@ -186,7 +192,7 @@ try {
   const trackLeak = trackPosts.some(r => (r.body ?? "").includes("private-app"));
   check("f: private scan leaks nothing", leaks.length === 0 && !trackLeak,
     `non-github links containing "private-app": ${leaks.length}; track posts: ${trackPosts.length}, repo name in body: ${trackLeak}`);
-  await shot("b-token-scan.png");
+  await shot("b-token-scan.png", `(() => { const top = document.getElementById("status").getBoundingClientRect().top + scrollY; const hs = [...document.querySelectorAll("#out .hit")]; const bot = ((hs.at(-1) ?? document.getElementById("out")).getBoundingClientRect().bottom) + scrollY; return { y: Math.max(0, top - 8), w: document.documentElement.scrollWidth, h: bot - top + 16 }; })()`);
 
   // (c) token + 401
   trackPatch = false; mode = "401"; requests.length = 0;
@@ -200,8 +206,9 @@ try {
   await nav(`${ORIGIN}/deadline/${S}acme/private-app`, `localStorage.clear(); localStorage.setItem("gh_token", "${FAKE}");`);
   await until(`document.getElementById("status").textContent.includes("can't see")`);
   const dStatus = await evalJs(`document.getElementById("status").textContent`);
-  check("d: token 404 says token can't see", dStatus.includes("can't see") && !/misspelled/i.test(dStatus) && (await evalJs(`document.getElementById("token").style.display`)) === "block",
-    `status="${dStatus}", #token open`);
+  const dRepo = await evalJs(`document.getElementById("patrepo").textContent`);
+  check("d: token 404 says token can't see", dStatus.includes("can't see") && !/misspelled/i.test(dStatus) && (await evalJs(`document.getElementById("token").style.display`)) === "block" && dRepo === "acme/private-app",
+    `status="${dStatus}", #token open, patrepo="${dRepo}"`);
 
   // (e) forget token
   await evalJs(`localStorage.clear(); localStorage.setItem("gh_token", "${FAKE}")`);
