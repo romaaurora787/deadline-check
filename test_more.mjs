@@ -55,6 +55,10 @@ assert.deepEqual(at(".github/workflows/ci.yml", "    runs-on: macos-11"), ["GitH
 assert.deepEqual(at(".github/workflows/ci.yml", "    runs-on: ubuntu-18.04"), ["GitHub Actions|runs-on: ubuntu-18.04|breaks"]);
 assert.deepEqual(at(".github/workflows/ci.yml", "    runs-on: windows-2022"), []);
 assert.deepEqual(at("app.py", "    runs-on: macos-11"), []);                                     // not a workflow file
+assert.deepEqual(at(".github/workflows/ci.yml", "    runs-on: [macos-10.15]"), ["GitHub Actions|runs-on: macos-10.15|breaks"]);
+assert.deepEqual(at(".github/workflows/ci.yml", "    runs-on: 'windows-2016'"), ["GitHub Actions|runs-on: windows-2016|breaks"]);
+assert.deepEqual(at(".github/workflows/ci.yml", "    runs-on: ubuntu-18.04-arm-custom"), []);                   // self-hosted look-alike
+assert.deepEqual(at(".github/workflows/ci.yml", "    runs-on: macos-110"), []);                                  // near miss
 console.log("more runners ok");
 
 // --- Docker OS base images ---------------------------------------------------------------------
