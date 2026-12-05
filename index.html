@@ -150,7 +150,8 @@ const TRACKED = rows.length; // same number as the homepage and deadlines.html
 function showStats(delay = 0) {
   setTimeout(() => fetch("stats.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null).then(st => {
     const f = x => Number(x).toLocaleString("en-GB");
-    $("stats").textContent = [st?.repos && `${f(st.repos)} repos scanned`, st?.problems && `${f(st.problems)} deadline problems found`, `${f(TRACKED)} deadlines tracked`].filter(Boolean).join(" · ") + (st?.repos ? " since 5 Dec" : "");
+    const live = [st?.repos && `${f(st.repos)} repos scanned`, st?.problems && `${f(st.problems)} deadline problems found`].filter(Boolean).join(" · ");
+    $("stats").textContent = (live ? live + " since 5 Dec · " : "") + `${f(TRACKED)} deadlines tracked`;
   }), delay);
 }
 showStats();
