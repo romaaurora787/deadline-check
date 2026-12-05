@@ -105,6 +105,17 @@ const $ = id => document.getElementById(id);
 const SRC = new URLSearchParams(location.search).get("src") || "";
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } },
                 set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+// Cache keys are versioned with the scanner; drop leftovers from older builds and expired entries.
+const CACHE_KEY = "scan:1205qa:";
+try {
+  for (let i = localStorage.length - 1; i >= 0; i--) {
+    const k = localStorage.key(i);
+    try {
+      if (k.startsWith("scan2:") || (k.startsWith("scan:") && !k.startsWith(CACHE_KEY))) localStorage.removeItem(k);
+      else if (k.startsWith(CACHE_KEY)) { const c = JSON.parse(localStorage.getItem(k)); if (!c || Date.now() - c.at >= CACHE_MS) localStorage.removeItem(k); }
+    } catch {}
+  }
+} catch {}
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const fmt = d => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
@@ -161,8 +172,9 @@ async function pool(items, n, fn) {
 }
 
 async function scan(repo) {
-  const cached = JSON.parse(store.get("scan2:" + repo) || "null");
-  if (cached && Date.now() - cached.at < CACHE_MS) return cached;
+  const key = CACHE_KEY + repo.toLowerCase();
+  const cached = JSON.parse(store.get(key) || "null");
+  if (cached && Array.isArray(cached.hits) && Date.now() - cached.at < CACHE_MS) return cached;
   const branch = "HEAD"; // one API call per scan: everyone at an event shares 60 an hour
   const tree = await viaProxy(repo) ?? await gh(`/repos/${repo}/git/trees/HEAD?recursive=1`);
   // Workflows, Dockerfiles and version files first: few and small, so the file limit never drops them.
@@ -182,7 +194,7 @@ async function scan(repo) {
   if (files.length && failed === files.length) throw new Error("raw-blocked");
   hits.sort((a, b) => (a.date || "9").localeCompare(b.date || "9") || a.path.localeCompare(b.path) || a.line - b.line);
   const result = { repo, branch, failed, scanned: files.length - failed, skipped: eligible.length - files.length, truncated: !!tree.truncated, hits, at: Date.now() };
-  if (!failed) store.set("scan2:" + repo, JSON.stringify(result));
+  if (!failed) store.set(key, JSON.stringify(result));
   return result;
 }
 
