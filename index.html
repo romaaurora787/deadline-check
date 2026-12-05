@@ -54,6 +54,8 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;p
 #token{display:none;margin-top:12px}
 footer{margin-top:40px;font-size:13px;color:var(--mute)}
 footer a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 </style>
 </head>
 <body>
@@ -70,6 +72,7 @@ footer a{color:inherit}
     <form id="tf" style="margin-top:8px"><input id="tok" type="password" placeholder="ghp_… (optional)" aria-label="GitHub token"><button>Save &amp; scan</button></form>
   </div>
   <div id="status" role="status"></div>
+  <div id="sr" class="sr" aria-live="polite"></div>
   <div id="out"></div>
   <div class="hint">One scan also checks everything else in the repo that has an official end date. Every date comes from the vendor's own page, linked below and on each result.</div>
   <div class="cov" id="cov" aria-label="What we check"></div>
@@ -95,7 +98,7 @@ addEventListener("unhandledrejection", e => say("Something went wrong: " + (e.re
 setTimeout(() => { if (!window.scanReady) say("The scanner didn't load. Reload the page (Ctrl+Shift+R, or Cmd+Shift+R on a Mac)."); }, 10000);
 </script>
 <script type="module">
-import { RULES, SOURCE, PROVIDERS, scannable, scanText, daysLeft, describe, parseRepo } from "./rules.js?v=1205qa";
+import { RULES, SOURCE, PROVIDERS, scannable, scanText, daysLeft, dys, describe, parseRepo } from "./rules.js?v=1205qa";
 import { coverage, CHECK_FILES } from "./checks.js?v=1205qa";
 
 // ponytail: fill these from Akshita's landing page once it is deployed; empty = card hidden.
@@ -216,10 +219,10 @@ function render(res) {
   const dead = breaks.filter(h => !h.date || daysLeft(h.date) <= 0), friday = breaks.filter(h => h.date && daysLeft(h.date) > 0);
   const calls = (x, what) => `${n(x.length, "line")} in ${n(files(x), "file")} ${what}`;
   const later = [upcoming.length && `${n(upcoming.length, "line")} hit a later shutdown (earliest ${fmt(upcoming[0].date)})`, reroute.length && `${n(reroute.length, "model call")} silently served by a different model`, eol.length && `${n(eol.length, "line")} on a runtime or package past or near end of life`].filter(Boolean).join(". ");
-  if (breaks.length) banner = `<div class="banner bad">${[dead.length && calls(dead, "already fail"), friday.length && calls(friday, `stop working on Fri 11 Dec (${left} days)`)].filter(Boolean).join(". ")}.<small>${later ? later + ". " : ""}Each result names the replacement and links the official source.</small></div>`;
+  if (breaks.length) banner = `<div class="banner bad">${[dead.length && calls(dead, "already fail"), friday.length && calls(friday, `stop working by Fri 11 Dec (${dys(left)})`)].filter(Boolean).join(". ")}.<small>${later ? later + ". " : ""}Each result names the replacement and links the official source.</small></div>`;
   else if (later) banner = `<div class="banner warn">Nothing fails on Friday, but ${n(upcoming.length + reroute.length + eol.length, "line")} need${upcoming.length + reroute.length + eol.length === 1 ? "s" : ""} attention.<small>${later}.</small></div>`;
   else if (!res.scanned) banner = `<div class="banner warn">No code or config files here to check.</div>`;
-  else if (res.skipped || res.failed || res.truncated) banner = `<div class="banner warn">Partial scan: nothing found in the ${res.scanned} files read, out of ${res.scanned + res.skipped}.<small>Big repos are only sampled here (likely model and config files first). The GitHub Action checks every file: <code>uses: koopatroopa787/deadline-check@v1</code></small></div>`;
+  else if (res.skipped || res.failed || res.truncated) banner = `<div class="banner warn">Partial scan: nothing found in the ${res.scanned} files read, out of ${res.scanned + res.failed + res.skipped}.<small>${alias.length ? `${n(alias.length, "bare alias", "bare aliases")} to check below. ` : ""}Big repos are only sampled here (likely model and config files first). The GitHub Action checks every file: <code>uses: koopatroopa787/deadline-check@v1</code></small></div>`;
   else banner = `<div class="banner ok">Nothing retired or past its date in ${n(res.scanned, "file")}.<small>Checked ${ORDER.join(", ")}. ${alias.length ? `${n(alias.length, "bare alias", "bare aliases")} to check below.` : "Models chosen at runtime (env vars, databases) can't be seen by a static scan."}</small></div>`;
   const hit = h => {
     const past = h.date && daysLeft(h.date) <= 0;
@@ -246,6 +249,7 @@ function render(res) {
     + plans
     + `<div class="cta">${ctas}${card(withSrc(CONFIG.alertsUrl), "Email me the next deadline", "OpenAI announced 16 shutdowns this year. We'll tell you before the next one hits your code.")}${card(withSrc(CONFIG.loiUrl),"Agency with many client apps?", "One plan watches every client repo. Tell us what it would be worth to you.")}</div>`
     + `<p class="hint">Scanned ${n(res.scanned, "file")} on the default branch of <a href="https://github.com/${res.repo}" target="_blank" rel="noopener">${esc(res.repo)}</a>. Checked ${PROVIDERS.length} providers: ${PROVIDERS.join(", ")}.</p>`;
+  $("sr").textContent = $("out").querySelector(".banner")?.textContent ?? "";
   $("status").textContent = "";
 }
 
