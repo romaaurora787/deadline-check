@@ -26,7 +26,10 @@
   "actions": [
     {
       "uses": "actions/upload-artifact",
-      "versions": ["v1", "v2"],
+      "versions": [
+        "v1",
+        "v2"
+      ],
       "date": "2024-06-30",
       "effect": "fails",
       "replacement": "v4",
@@ -35,7 +38,10 @@
     },
     {
       "uses": "actions/download-artifact",
-      "versions": ["v1", "v2"],
+      "versions": [
+        "v1",
+        "v2"
+      ],
       "date": "2024-06-30",
       "effect": "fails",
       "replacement": "v4",
@@ -44,7 +50,9 @@
     },
     {
       "uses": "actions/upload-artifact",
-      "versions": ["v3"],
+      "versions": [
+        "v3"
+      ],
       "date": "2025-01-30",
       "effect": "fails",
       "replacement": "v4",
@@ -53,7 +61,9 @@
     },
     {
       "uses": "actions/download-artifact",
-      "versions": ["v3"],
+      "versions": [
+        "v3"
+      ],
       "date": "2025-01-30",
       "effect": "fails",
       "replacement": "v4",
@@ -62,7 +72,10 @@
     },
     {
       "uses": "actions/cache",
-      "versions": ["v1", "v2"],
+      "versions": [
+        "v1",
+        "v2"
+      ],
       "date": "2025-03-01",
       "effect": "fails",
       "replacement": "v4",
@@ -190,6 +203,38 @@
       "replacement": "macos-15-xlarge",
       "source": "https://github.blog/changelog/2026-10-01-github-actions-macos-14-runner-image-retirement/",
       "quote": "The macOS 14 runner image will be retired on November 2, 2026."
+    },
+    {
+      "label": "ubuntu-18.04",
+      "date": "2023-04-03",
+      "effect": "fails",
+      "replacement": "ubuntu-24.04",
+      "source": "https://github.com/actions/runner-images/issues/6002",
+      "quote": "will be fully unsupported by 2023/04/03"
+    },
+    {
+      "label": "macos-10.15",
+      "date": "2022-12-01",
+      "effect": "fails",
+      "replacement": "macos-latest",
+      "source": "https://github.com/actions/runner-images/issues/5583",
+      "quote": "The macOS 10.15 runner image has been fully unsupported since 2022-12-01"
+    },
+    {
+      "label": "windows-2016",
+      "date": "2022-04-01",
+      "effect": "fails",
+      "replacement": "windows-2025",
+      "source": "https://github.com/actions/runner-images/issues/5238",
+      "quote": "we will delay the removal of windows-2016 until April 1st, 2022"
+    },
+    {
+      "label": "macos-11",
+      "date": "2024-06-28",
+      "effect": "fails",
+      "replacement": "macos-latest",
+      "source": "https://github.blog/changelog/2024-05-19-actions-upcoming-changes-to-github-hosted-macos-runners/",
+      "quote": "The macOS 11 runner image will be removed on 6/28/2024"
     }
   ],
   "node": [

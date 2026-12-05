@@ -1,0 +1,41 @@
+{
+  "checked": "2026-12-05",
+  "runners": [
+    {
+      "label": "ubuntu-18.04",
+      "date": "2023-04-03",
+      "effect": "fails",
+      "replacement": "ubuntu-24.04",
+      "source": "https://github.com/actions/runner-images/issues/6002",
+      "quote": "will be fully unsupported by 2023/04/03",
+      "verified": true
+    },
+    {
+      "label": "macos-10.15",
+      "date": "2022-12-01",
+      "effect": "fails",
+      "replacement": "macos-latest",
+      "source": "https://github.com/actions/runner-images/issues/5583",
+      "quote": "The macOS 10.15 runner image has been fully unsupported since 2022-12-01",
+      "verified": true
+    },
+    {
+      "label": "windows-2016",
+      "date": "2022-04-01",
+      "effect": "fails",
+      "replacement": "windows-2025",
+      "source": "https://github.com/actions/runner-images/issues/5238",
+      "quote": "we will delay the removal of windows-2016 until April 1st, 2022",
+      "verified": true
+    },
+    {
+      "label": "macos-11",
+      "date": "2024-06-28",
+      "effect": "fails",
+      "replacement": "macos-latest",
+      "source": "https://github.blog/changelog/2024-05-19-actions-upcoming-changes-to-github-hosted-macos-runners/",
+      "quote": "The macOS 11 runner image will be removed on 6/28/2024",
+      "verified": false
+    }
+  ]
+}

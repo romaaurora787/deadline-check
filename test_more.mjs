@@ -49,3 +49,10 @@ assert.deepEqual(at("a.js", 'import { S3 } from "@aws-sdk/client-s3";'), []);   
 assert.deepEqual(at("a.js", '// const AWS = require("aws-sdk");'), []);                          // comment
 assert.ok(scannable("package.json"));
 console.log("more aws-sdk ok");
+
+// --- GitHub runner labels (new retired images) -------------------------------------------------
+assert.deepEqual(at(".github/workflows/ci.yml", "    runs-on: macos-11"), ["GitHub Actions|runs-on: macos-11|breaks"]);
+assert.deepEqual(at(".github/workflows/ci.yml", "    runs-on: ubuntu-18.04"), ["GitHub Actions|runs-on: ubuntu-18.04|breaks"]);
+assert.deepEqual(at(".github/workflows/ci.yml", "    runs-on: windows-2022"), []);
+assert.deepEqual(at("app.py", "    runs-on: macos-11"), []);                                     // not a workflow file
+console.log("more runners ok");
