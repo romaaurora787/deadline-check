@@ -202,11 +202,11 @@ export function literals(lang, text, known) {
       if (known(t.v)) box.ids.add(t.v);
       if (PREFIX_STR.test(t.v)) box.prefix = true;
     }
-    // An alias map entry (sonnet: "claude-...", "latest-smart": "o3") resolves a short name to the
-    // model that is sent: never a catalogue. Display labels ("Claude 3 Haiku") and record fields
-    // (id:, key:) are not aliases.
+    // An alias map entry (sonnet: "claude-...", "latest-smart": "o3", 'gpt-4o-mini': 'gpt-4o-mini-2024-07-18')
+    // resolves a short name to the model that is sent: never a catalogue. Display labels
+    // ("Claude 3 Haiku") and record fields (id:, key:) are not aliases.
     const kk = isOp(p, ":", "=>") && box === top && top.kind === "dict" ? keyed(k) : null;
-    const alias = kk != null && /^[A-Za-z_][\w.-]*$/.test(kk) && !RECORD_KEY.test(kk) && !known(kk);
+    const alias = kk != null && /^[A-Za-z_][\w.:@\/-]*$/.test(kk) && !RECORD_KEY.test(kk);
     if (known(t.v)) strs.push({ t, box, mem, alias });
   }
   // Deep sets: a literal's IDs include those of literals (and record calls) nested as its members.

@@ -146,6 +146,9 @@ assert.deepEqual(T("a.py", 'router = Router(fallbacks=["gpt-5", "o3", "gpt-5-min
 assert.deepEqual(T("a.py", 'for m in ["gpt-5", "o3", "gpt-5-mini"]:\n    client.create(model=m)'), ["gpt-5:breaks", "o3:breaks", "gpt-5-mini:breaks"]);
 assert.deepEqual(T("a.js", '["gpt-5", "o3", "gpt-5-mini"].forEach(m => call(m));'), ["gpt-5:breaks", "o3:breaks", "gpt-5-mini:breaks"]);
 assert.deepEqual(T("a.ts", "const ALIASES = { sonnet: 'claude-sonnet-4-5', fast: 'gpt-5-mini', smart: 'o3' };"), ["claude-sonnet-4-5:breaks", "gpt-5-mini:breaks", "o3:breaks"]);
+// model name -> snapshot resolution maps send the value (found in real repos: model_map[model] -> client)
+assert.deepEqual(T("a.py", "model_map = {\n    'gpt-4o': 'gpt-4o-2024-08-06',\n    'gpt-4o-mini': 'gpt-4o-mini-2024-07-18',\n    'gpt-4.1': 'gpt-4.1-2025-04-14',\n}"), ["gpt-4o-2024-08-06:upcoming", "gpt-4o-mini-2024-07-18:upcoming", "gpt-4.1-2025-04-14:upcoming"]);
+assert.deepEqual(T("a.ts", "const M = { anthropic: {\n  'claude-4.5-sonnet': 'claude-sonnet-4-5',\n  'claude-4.1-opus': 'claude-opus-4-1-20250805',\n  'claude-4-sonnet': 'claude-sonnet-4-20250514',\n} };"), ["claude-sonnet-4-5:breaks", "claude-opus-4-1-20250805:breaks", "claude-sonnet-4-20250514:breaks"]);
 assert.deepEqual(T("a.ts", 'function pick(k) {\n  if (k === "a") return "gpt-5";\n  if (k === "b") return "o3";\n  return "gpt-5-mini";\n}'), ["gpt-5:breaks", "o3:breaks", "gpt-5-mini:breaks"]);
 assert.deepEqual(T("a.py", 'a = client.create(model="gpt-5")\nb = client.create(model="o3")\nc = client.create(model="gpt-5-mini")'), ["gpt-5:breaks", "o3:breaks", "gpt-5-mini:breaks"]);
 assert.deepEqual(T("a.py", 'models = ["gpt-5", "o3", "gpt-5-mini"]'), ["gpt-5:listed(catalogue)", "o3:listed(catalogue)", "gpt-5-mini:listed(catalogue)"]); // a variable name is not a key
