@@ -62,6 +62,7 @@ footer a{color:inherit}
   <div class="eyebrow" id="countdown">OpenAI model shutdown: Fri 11 Dec 2026</div>
   <h1>Does your repo break on Friday?</h1>
   <p class="lede">OpenAI shuts down <b>gpt-5</b>, <b>gpt-5-mini</b>, <b>gpt-5-nano</b>, <b>gpt-5-pro</b>, <b>o3</b> and <b>o3-pro</b> on 11 December. After that, calls to them fail. Paste a public GitHub repo and see every line that calls a retiring model, with the official replacement. Free, no sign-up, runs in your browser.</p>
+  <p class="hint" id="stats" aria-live="polite"></p>
   <form id="f">
     <input id="repo" placeholder="github.com/owner/repo" autocomplete="off" autocapitalize="none" autocorrect="off" inputmode="url" spellcheck="false" aria-label="GitHub repository">
     <button id="go">Scan</button>
@@ -114,6 +115,7 @@ setTimeout(() => { if (!window.scanReady) say("The scanner didn't load. Reload t
 <script type="module">
 import { RULES, SOURCE, PROVIDERS, scannable, scanText, daysLeft, describe } from "./rules.js?v=1205m";
 import { coverage, CHECK_FILES } from "./checks.js?v=1205m";
+import { rows } from "./rows.js?v=1205m";
 
 // ponytail: fill these from Akshita's landing page once it is deployed; empty = card hidden.
 const CONFIG = {
@@ -144,6 +146,14 @@ const links = urls => [...urls.reduce((m, u) => m.set(host(u), [...(m.get(host(u
   .map(([h, us]) => `<a href="${esc(us[0])}" target="_blank" rel="noopener">${esc(h)}${us.length > 1 ? ` (${us.length} pages)` : ""}</a>`).join("");
 const models = [...RULES.values()].filter(r => r.tier !== "alias" && !r.copy); // copy: Bedrock us./eu. profile of a listed ID
 const COVERAGE = [{ category: "AI models", count: models.length, what: PROVIDERS.join(", "), sources: [...new Set(models.map(r => r.source))] }, ...coverage()];
+const TRACKED = rows.length; // same number as the homepage and deadlines.html
+function showStats(delay = 0) {
+  setTimeout(() => fetch("stats.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null).then(st => {
+    const f = x => Number(x).toLocaleString("en-GB");
+    $("stats").textContent = [st?.repos && `${f(st.repos)} repos scanned`, st?.problems && `${f(st.problems)} deadline problems found`, `${f(TRACKED)} deadlines tracked`].filter(Boolean).join(" · ") + (st?.repos ? " since 5 Dec" : "");
+  }), delay);
+}
+showStats();
 const unit = { "AI models": "models", "Runtimes": "versions", "Packages": "versions", "Frameworks": "versions", "Base images": "images", "GitHub Actions": "actions and runners", "Cloud runtimes": "runtimes", "API versions": "versions", "Removed APIs": "removed fields" };
 $("cov").innerHTML = COVERAGE.map(c => `<div><b><a class="catlink" href="deadlines.html?cat=${encodeURIComponent(c.category)}">${c.category}</a></b><span>${c.count} ${unit[c.category] ?? "items"}: ${esc(c.what)}<br>${links(c.sources)}</span></div>`).join("");
 const ORDER = COVERAGE.map(c => c.category);
@@ -274,6 +284,9 @@ async function run(input) {
   try {
     const res = await scan(repo);
     render(res);
+    const counted = res.hits.filter(h => !["alias", "listed"].includes(h.tier));
+    fetch("beacon.txt?" + new URLSearchParams({ f: res.scanned, h: counted.length, b: counted.filter(h => h.tier === "breaks").length, src: SRC || "direct", ...(res.private ? {} : { r: res.repo }) }), { cache: "no-store", keepalive: true }).catch(() => {});
+    showStats(2500); // the server totals pings every 2 minutes; refresh once anyway
     if (CONFIG.trackUrl) fetch(CONFIG.trackUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ type: "scan", source: SRC || "direct", extra: res.private ? "private" : res.repo, note: `breaks=${res.hits.filter(h => h.tier === "breaks").length} hits=${res.hits.length}` }) }).catch(() => {});
   } catch (e) {
     if (e instanceof RateLimit) { $("status").textContent = "GitHub's anonymous limit is used up for your network." + (+e.message ? ` It resets at ${new Date(e.message * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.` : ""); showToken(); }
