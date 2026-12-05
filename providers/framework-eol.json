@@ -1,0 +1,163 @@
+{
+  "checked": "2026-12-05",
+  "sources": [
+    "https://www.djangoproject.com/download/",
+    "https://endoflife.date/rails",
+    "https://rubyonrails.org/maintenance",
+    "https://endoflife.date/spring-boot",
+    "https://endoflife.date/angular"
+  ],
+  "frameworks": [
+    {
+      "product": "django",
+      "id": "4.2",
+      "eol": "2026-04-07",
+      "replacement": "Django 5.2 LTS",
+      "source": "https://www.djangoproject.com/download/",
+      "quote": "4.2 lts 4.2.30 december 4, 2023 april 7, 2026",
+      "verified": true
+    },
+    {
+      "product": "django",
+      "id": "5.0",
+      "eol": "2025-04-02",
+      "replacement": "Django 5.2 LTS",
+      "source": "https://www.djangoproject.com/download/",
+      "quote": "5.0 5.0.14 august 7, 2024 april 2, 2025",
+      "verified": true
+    },
+    {
+      "product": "django",
+      "id": "5.1",
+      "eol": "2025-12-03",
+      "replacement": "Django 5.2 LTS",
+      "source": "https://www.djangoproject.com/download/",
+      "quote": "5.1 5.1.15 april 2, 2025 december 3, 2025",
+      "verified": true
+    },
+    {
+      "product": "django",
+      "id": "3.2",
+      "eol": "2024-04-01",
+      "replacement": "Django 5.2 LTS",
+      "source": "https://www.djangoproject.com/download/",
+      "quote": "3.2 lts 3.2.25 december 7, 2021 april 1, 2024",
+      "verified": true
+    },
+    {
+      "product": "django",
+      "id": "6.0",
+      "eol": "2027-04-30",
+      "replacement": "Django 6.1 or 5.2 LTS",
+      "source": "https://www.djangoproject.com/download/",
+      "quote": "6.0 6.0.11 august 4, 2026 april 2027",
+      "verified": true
+    },
+    {
+      "product": "rails",
+      "id": "7.0",
+      "eol": "2025-04-01",
+      "replacement": "Rails 8.1",
+      "source": "https://endoflife.date/rails",
+      "verified": true
+    },
+    {
+      "product": "rails",
+      "id": "7.1",
+      "eol": "2025-10-01",
+      "replacement": "Rails 8.1",
+      "source": "https://endoflife.date/rails",
+      "verified": true
+    },
+    {
+      "product": "rails",
+      "id": "7.2",
+      "eol": "2026-08-09",
+      "replacement": "Rails 8.1",
+      "source": "https://endoflife.date/rails",
+      "verified": true
+    },
+    {
+      "product": "rails",
+      "id": "8.0",
+      "eol": "2026-11-07",
+      "replacement": "Rails 8.1",
+      "source": "https://rubyonrails.org/maintenance",
+      "quote": "8.0.x - supported until november 7, 2026",
+      "verified": true
+    },
+    {
+      "product": "spring-boot",
+      "id": "2.7",
+      "eol": "2023-06-30",
+      "replacement": "Spring Boot 4.0",
+      "source": "https://endoflife.date/spring-boot",
+      "verified": true
+    },
+    {
+      "product": "spring-boot",
+      "id": "3.3",
+      "eol": "2025-06-30",
+      "replacement": "Spring Boot 4.0",
+      "source": "https://endoflife.date/spring-boot",
+      "verified": true
+    },
+    {
+      "product": "spring-boot",
+      "id": "3.4",
+      "eol": "2025-12-31",
+      "replacement": "Spring Boot 4.0",
+      "source": "https://endoflife.date/spring-boot",
+      "verified": true
+    },
+    {
+      "product": "spring-boot",
+      "id": "3.5",
+      "eol": "2026-06-30",
+      "replacement": "Spring Boot 4.0",
+      "source": "https://endoflife.date/spring-boot",
+      "verified": true
+    },
+    {
+      "product": "spring-boot",
+      "id": "4.0",
+      "eol": "2026-12-31",
+      "replacement": "Spring Boot 4.1",
+      "source": "https://endoflife.date/spring-boot",
+      "verified": true
+    },
+    {
+      "product": "angular",
+      "id": "17",
+      "eol": "2025-05-15",
+      "replacement": "Angular 22",
+      "source": "https://endoflife.date/angular",
+      "verified": true
+    },
+    {
+      "product": "angular",
+      "id": "18",
+      "eol": "2025-11-21",
+      "replacement": "Angular 22",
+      "source": "https://endoflife.date/angular",
+      "verified": true
+    },
+    {
+      "product": "angular",
+      "id": "19",
+      "eol": "2026-05-19",
+      "replacement": "Angular 22",
+      "source": "https://endoflife.date/angular",
+      "verified": true
+    },
+    {
+      "product": "angular",
+      "id": "20",
+      "eol": "2026-11-28",
+      "replacement": "Angular 22",
+      "source": "https://endoflife.date/angular",
+      "verified": true
+    }
+  ],
+  "notes": "eol = end of security fixes for the open-source release line (Spring Boot: end of OSS support; commercial support runs a year longer). Django 6.0 page gives month only (april 2027); last day used. endoflife.date is the source where the project page no longer lists ended lines; each endoflife.date date was cross-checked against https://endoflife.date/api/<product>.json. Not wired into the scanner."
+}

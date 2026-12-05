@@ -4,7 +4,7 @@ import { rows, search } from "./rows.js";
 import { DATA } from "./checks-data.js";
 const top = q => search(rows, q)[0]?.what;
 let eol = 0; for (const c of Object.values(DATA.eol)) eol += c.length;
-assert.equal(rows.filter(r => r.source.startsWith("https://endoflife.date/")).length, eol, "every runtime/package cycle is listed, old ones too");
+assert.equal(rows.filter(r => ["Runtimes", "Packages"].includes(r.cat) && r.source.startsWith("https://endoflife.date/")).length, eol, "every runtime/package cycle is listed, old ones too");
 assert.equal(top("gpt5"), "gpt-5");
 assert.equal(top("node 14"), "nodejs14.x");
 assert.ok(search(rows, "node16").some(r => r.what === "Node.js 16"));

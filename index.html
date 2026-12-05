@@ -112,8 +112,8 @@ addEventListener("unhandledrejection", e => say("Something went wrong: " + (e.re
 setTimeout(() => { if (!window.scanReady) say("The scanner didn't load. Reload the page (Ctrl+Shift+R, or Cmd+Shift+R on a Mac)."); }, 10000);
 </script>
 <script type="module">
-import { RULES, SOURCE, PROVIDERS, scannable, scanText, daysLeft, describe } from "./rules.js?v=1205s";
-import { coverage, CHECK_FILES } from "./checks.js?v=1205s";
+import { RULES, SOURCE, PROVIDERS, scannable, scanText, daysLeft, describe } from "./rules.js?v=1205m";
+import { coverage, CHECK_FILES } from "./checks.js?v=1205m";
 
 // ponytail: fill these from Akshita's landing page once it is deployed; empty = card hidden.
 const CONFIG = {
@@ -144,7 +144,7 @@ const links = urls => [...urls.reduce((m, u) => m.set(host(u), [...(m.get(host(u
   .map(([h, us]) => `<a href="${esc(us[0])}" target="_blank" rel="noopener">${esc(h)}${us.length > 1 ? ` (${us.length} pages)` : ""}</a>`).join("");
 const models = [...RULES.values()].filter(r => r.tier !== "alias" && !r.copy); // copy: Bedrock us./eu. profile of a listed ID
 const COVERAGE = [{ category: "AI models", count: models.length, what: PROVIDERS.join(", "), sources: [...new Set(models.map(r => r.source))] }, ...coverage()];
-const unit = { "AI models": "models", "Runtimes": "versions", "Packages": "versions", "GitHub Actions": "actions and runners", "Cloud runtimes": "runtimes", "API versions": "versions", "Removed APIs": "removed fields" };
+const unit = { "AI models": "models", "Runtimes": "versions", "Packages": "versions", "Frameworks": "versions", "Base images": "images", "GitHub Actions": "actions and runners", "Cloud runtimes": "runtimes", "API versions": "versions", "Removed APIs": "removed fields" };
 $("cov").innerHTML = COVERAGE.map(c => `<div><b><a class="catlink" href="deadlines.html?cat=${encodeURIComponent(c.category)}">${c.category}</a></b><span>${c.count} ${unit[c.category] ?? "items"}: ${esc(c.what)}<br>${links(c.sources)}</span></div>`).join("");
 const ORDER = COVERAGE.map(c => c.category);
 

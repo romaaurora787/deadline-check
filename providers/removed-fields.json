@@ -532,6 +532,48 @@
       "source": "https://developers.facebook.com/docs/instagram-platform/changelog",
       "quote": "Beginning November 9, 2023, the VIDEO value for media_type will no longer be supported.",
       "verified": false
+    },
+    {
+      "api": "Google Maps",
+      "name": "Maps JavaScript API Heatmap Layer",
+      "pattern": "^(?!\\s*(?:\\*|\\/\\/|\\/\\*)).*?(?:\\bnew\\s+google\\.maps\\.visualization\\.HeatmapLayer\\b|<HeatmapLayerF?\\b)",
+      "languages": [
+        "js",
+        "ts"
+      ],
+      "since": "2026-05-31 (unavailable as of May 2026)",
+      "replacement": "deck.gl HeatmapLayer or another heatmap library",
+      "source": "https://developers.google.com/maps/deprecations",
+      "quote": "this api was deprecated in may 2025 and is unavailable as of may 2026",
+      "verified": true
+    },
+    {
+      "api": "Google Maps",
+      "name": "Maps JavaScript API Drawing Library",
+      "pattern": "^(?!\\s*(?:\\*|\\/\\/|\\/\\*)).*?(?:\\bnew\\s+google\\.maps\\.drawing\\.DrawingManager\\b|\\bgoogle\\.maps\\.drawing\\.OverlayType\\.[A-Z]|<DrawingManagerF?\\b)",
+      "languages": [
+        "js",
+        "ts"
+      ],
+      "since": "2026-05-31 (unavailable as of May 2026)",
+      "replacement": "Terra Draw or another drawing library",
+      "source": "https://developers.google.com/maps/deprecations",
+      "quote": "this api was deprecated in august 2025 and is unavailable as of may 2026",
+      "verified": true
+    },
+    {
+      "api": "Google Maps",
+      "name": "Maps JavaScript API KmlLayer",
+      "pattern": "^(?!\\s*(?:\\*|\\/\\/|\\/\\*)).*?(?:\\bnew\\s+google\\.maps\\.KmlLayer\\b|<KmlLayerF?\\b)",
+      "languages": [
+        "js",
+        "ts"
+      ],
+      "since": "2026-04-30",
+      "replacement": "datasets with data-driven styling, or a KML parser with the Data layer",
+      "source": "https://developers.google.com/maps/deprecations",
+      "quote": "the kmllayer functionality in the maps javascript api is no longer available",
+      "verified": true
     }
   ],
   "notes": "All pages were fetched live on 2026-12-05. Quotes are verbatim page text with inline-code backticks/markdown stripped. Patterns are single-line (the scanner matches line by line). Caveats: (1) Stripe removals only bite when the integration is pinned to (or upgrades to) the listed API version; payment_method_types was also removed from PaymentIntents/SetupIntents in 2026-08-26.dahlia per the Stripe changelog index; the Upcoming Invoice pattern also matches stripe-node's retrieveUpcoming name, which is not printed on the changelog page itself. (2) OpenAI openai-node v3 responses were wrapped in .data (e.g. completion.data.choices); a .data.choices rule was left out because axios-based raw REST calls legitimately use that shape. /v1/edits shut down 2024-01-04 (no rule) and OpenAI-Beta: assistants=v1 shut down 2024-12-18 (superseded by the Assistants API rule); both are on the deprecations page. (3) Anthropic: the sampling-parameter rule only catches temperature/top_p/top_k on the same line as messages.create/stream; the Text Completions removal does NOT apply to the Python, C# or PHP SDKs per the guide; Admin API renames in 2026-10-21 (roles->role_ids, group_id->rbac_group_id, name->display_name, group_type->group.type, workspace_id->scope, actor.email->actor.email_address) were not given rules because the field names are too generic to regex safely. (4) Shopify: Storefront Checkout mutation names in the pattern are only those shown on the migrate-your-app page; other checkout* mutations were not verified. REST Checkout endpoints were not given a rule because the still-supported Abandoned checkouts resource shares the /checkouts path. JS Buy SDK below v3.0 stopped working for purchases after July 1, 2025 per Shopify, but the .checkout interface is too generic to regex. ProductInput.variants/options removal (2024-04) is confirmed only via Shopify community posts; the official 'Deprecation timelines related to new GraphQL product APIs' changelog URL returned 404 when fetched, so no rule. (5) Twilio: the upgrade guides do not name a replacement for IpMessagingGrant. TaskRouter workers('WK...').cumulativeStatistics()/realTimeStatistics() no longer accept a WorkerSid (twilio-node 4 / twilio-python 8) - omitted to stay within 30 rules. (6) GitHub: the 2026-03-10 removals apply only to requests sending X-GitHub-Api-Version: 2026-03-10; per the page, the previous version (2022-11-28) stays supported for at least 24 months after a new version's release. The page gives no replacement for merge_commit_sha. Also removed in 2026-03-10 but not ruled: use_squash_pr_title_as_default (replaced by squash_merge_commit_title), has_downloads, hub_url, authorizations_url, team-create permission. (7) Google: the Google Sign-In JS library (gapi.auth2) is deprecated since 2023-03-31 but its sunset date is 'To be determined', so it is not a removal and has no rule. The google-generativeai / @google/generative-ai SDKs are deprecated and support ended November 30, 2025, but they are listed as 'Not actively maintained' rather than removed, so no rule (replacement: google-genai / @google/genai). (8) Meta: developers.facebook.com blocked direct fetch; the Instagram Platform changelog was retrieved via a Firecrawl scrape of the official URL. Instagram Basic Display API was turned off 2024-12-04 (all requests error), but no endpoint/identifier unique to Basic Display is printed on the changelog, so no rule. The IG video_views media metric (v21.0+, all versions 2025-01-08) and profile_views/website_clicks etc. user metrics were also deprecated but are not ruled. The impressions rule may also catch non-Instagram code that passes metric=impressions."

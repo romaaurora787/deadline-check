@@ -18,15 +18,18 @@ const cloud = load("providers/runtimes-cloud.json") ?? {};
 const api = load("providers/api-versions.json") ?? {};
 const fields = load("providers/removed-fields.json") ?? {};
 
+// New provider files ship only entries verify-mark.mjs confirmed on the source page.
+const ver = (f, k) => (load(`providers/${f}`)?.[k] ?? []).filter(e => e.verified);
+
 // Removed APIs: only entries verify-mark.mjs found on their source page. "shutdown" ones fail for
 // everyone now; the rest are removed in a newer API version or SDK major, so they only warn.
-const SHUTDOWN = /Assistants API|realtime=v1|Storefront API Checkout|files\.upload|channels\.\*|Photos Library API scopes|shared albums|Universal Analytics/;
+const SHUTDOWN = /Assistants API|realtime=v1|Storefront API Checkout|files\.upload|channels\.\*|Photos Library API scopes|shared albums|Universal Analytics|Heatmap Layer|Drawing Library|KmlLayer/;
 // ponytail: sampling-params rule matches any messages.create(temperature=...) and only bites on an
 // opted-in API version; upload-artifact is already covered by the GitHub Actions check.
 const DROP = /sampling parameters|upload-artifact/;
 // A rule only counts in a file that mentions the API's library, so app code with its own
 // subscription.current_period_end or invoice.subscription is not flagged.
-const NEEDS = { Stripe: "stripe", OpenAI: "openai", Anthropic: "anthropic", Shopify: "shopify|storefront", Twilio: "twilio", Slack: "slack", GitHub: "octokit|github", Google: "google|photoslibrary|gtag|analytics" };
+const NEEDS = { Stripe: "stripe", OpenAI: "openai", Anthropic: "anthropic", Shopify: "shopify|storefront", Twilio: "twilio", Slack: "slack", GitHub: "octokit|github", Google: "google|photoslibrary|gtag|analytics", "Google Maps": "google" };
 
 const data = {
   eol, cycles,
@@ -36,6 +39,11 @@ const data = {
   // ponytail: Azure IDs ("~1", "dotnet") are too vague to match in config without false positives.
   cloud: (cloud.runtimes ?? []).filter(r => r.platform !== "azure-functions"),
   apis: api.apis ?? [],
+  images: ver("docker-os-images.json", "images").map(i => ({ distro: i.distro, id: i.id, version: i.version ?? null, eol: i.eol, replacement: i.replacement, source: i.source })),
+  frameworks: ver("framework-eol.json", "frameworks").map(f => ({ product: f.product, id: f.id, eol: f.eol, replacement: f.replacement, source: f.source })),
+  jdks: ver("java-eol.json", "jdks").map(j => ({ vendor: j.vendor, id: j.id, eol: j.eol, date_precision: j.date_precision ?? null, replacement: j.replacement, source: j.source })),
+  k8s: ver("k8s-removed-apis.json", "apis").map(k => ({ id: k.id, kinds: k.kinds, removed_in: k.removed_in, removed: k.removed ?? null, replacement: k.replacement, source: k.source })),
+  libraries: ver("libraries.json", "libraries").map(l => ({ id: l.id, name: l.name, eol: l.eol, replacement: l.replacement, source: l.source })),
   fields: (fields.rules ?? []).filter(f => f.verified && !DROP.test(f.name)).map(f => {
     const shut = SHUTDOWN.test(f.name);
     return { api: f.api, name: f.name, pattern: f.pattern, needs: NEEDS[f.api] ?? null, replacement: f.replacement, source: f.source,
