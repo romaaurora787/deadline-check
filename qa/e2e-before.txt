@@ -1,0 +1,80 @@
+FAIL happy path: hits, singular wording, alias note 1 line in 1 file stop working on Fri 11 Dec (6 days).Each result names the replacement and links the official source.AI models · 2OpenAI breaks 11 Dec 2026app.py:1gpt-5model = "gpt-5"OpenAI shuts down
+PASS alias-only hits -> ok banner notes bare aliases
+PASS XSS fixture: no injection from paths or contents
+FAIL proxy 200 HTML -> api fallback api.github.com mock not called
+PASS proxy 500 -> api fallback
+PASS proxy 301 -> api fallback
+PASS proxy network fail -> api fallback
+PASS gh 403 remaining=0 -> token box
+FAIL gh 429 retry-after -> token box Expected values to be strictly equal:
+
+'none' !== 'block'
+
+FAIL gh 502 -> friendly message The input did not match the regular expression /having trouble right now \(502\)/. Input:
+
+'Scan failed: GitHub said 502'
+
+FAIL gh 451 -> blocked message The input did not match the regular expression /blocked access to this repo \(451\)/. Input:
+
+'Scan failed: GitHub said 451'
+
+FAIL gh 403 plain -> refused message The input did not match the regular expression /refused to list this repo \(403\)/. Input:
+
+'Scan failed: GitHub said 403'
+
+FAIL raw all blocked -> raw-blocked message, nothing cached The input did not match the regular expression /raw\.githubusercontent\.com.*ad blocker|ad blocker.*raw\.githubusercontent\.com/s. Input:
+
+''
+
+FAIL partial raw failure -> results, nothing cached The input did not match the regular expression /1 bare alias to check below/. Input:
+
+`Partial scan: nothing found in the 2 files read, out of 2.Big repos are only sampled here (likely model and config files first). The GitHub Action checks every file: uses: koopatroopa787/deadline-check@v1AI models · 1alias, checkapp.py:1gpt-4oalias = "gpt-4o"Not on OpenAI's list. If you depend on a dated snapshot behind it, pin a current model.1 files could not be read (network or GitHub error).Want this on every repo, automatically? Compare Free, Plus and ProPlus: watch every repo · $19/monthEvery repo in your GitHub org, private ones too. Email or Slack before a deadline reaches your code, with the exact lines.Pro: watch and fix · $49/monthEverything in Plus, and we open the fix pull requests for you, ready to review and merge.Fix it for me, freeWe open one pull request that fixes these lines and adds a test that fails before and passes after. You review and merge.Email me the next deadlineOpenAI announced 16 shutdowns this year. We'll tell you before the next one hits your code.Agency with many client apps?One plan watches every client repo. Tell us what it would be worth to you.Scanned 2 files on the default branch of o/r. Checked 15 providers: OpenAI, Anthropic, Cohere, Google, Mistral, xAI, Amazon Bedrock, Azure OpenAI, Azure AI Foundry, Google Vertex AI, OpenRouter, Perplexity, DeepSeek, Groq, Together AI.`
+
+FAIL everything offline -> connection message The input did not match the regular expression /Couldn't reach GitHub/. Input:
+
+'Scan failed: Failed to fetch'
+
+FAIL Brave-like: third-party blocked, proxy ok -> raw-blocked The input did not match the regular expression /raw\.githubusercontent\.com/. Input:
+
+''
+
+FAIL slow scan A then B -> only B rendered The input did not match the regular expression /b-two\/r/. Input:
+
+`1 line in 1 file stop working on Fri 11 Dec (6 days).Each result names the replacement and links the official source.AI models · 1OpenAI breaks 11 Dec 2026app.py:1gpt-5model="gpt-5"OpenAI shuts down gpt-5 on 2026-12-11 (6 days); calls will fail. Replace with gpt-6.2-sol. SourceWant this on every repo, automatically? Compare Free, Plus and ProPlus: watch every repo · $19/monthEvery repo in your GitHub org, private ones too. Email or Slack before a deadline reaches your code, with the exact lines.Pro: watch and fix · $49/monthEverything in Plus, and we open the fix pull requests for you, ready to review and merge.Fix it for me, freeWe open one pull request that fixes these lines and adds a test that fails before and passes after. You review and merge.Email me the next deadlineOpenAI announced 16 shutdowns this year. We'll tell you before the next one hits your code.Agency with many client apps?One plan watches every client repo. Tell us what it would be worth to you.Scanned 1 file on the default branch of a-one/r. Checked 15 providers: OpenAI, Anthropic, Cohere, Google, Mistral, xAI, Amazon Bedrock, Azure OpenAI, Azure AI Foundry, Google Vertex AI, OpenRouter, Perplexity, DeepSeek, Groq, Together AI.`
+
+FAIL stale scan2: cache entry ignored and pruned stale cache hit shown
+FAIL delayed rules.js + early submit -> pendingRepo scanned The input did not match the regular expression /Loading the scanner|Reading/. Input:
+
+''
+
+FAIL scan A, scan B, history.back() -> A shown The input did not match the regular expression /o\/r/. Input:
+
+''
+
+FAIL account URL -> account message The input did not match the regular expression /account, not a repo.*github\.com\/octocat\/repo-name/. Input:
+
+'Paste a GitHub repo, like github.com/owner/repo.'
+
+FAIL gitlab URL -> other-host message The input did not match the regular expression /Only public GitHub repos/. Input:
+
+'Paste a GitHub repo, like github.com/owner/repo.'
+
+PASS invalid input -> paste message
+PASS no horizontal overflow index @360
+PASS no horizontal overflow index @390
+PASS no horizontal overflow index @768
+PASS no overflow deadlines @360
+PASS no overflow deadlines @390
+PASS no overflow deadlines @768
+PASS no overflow early @360
+PASS no overflow early @390
+PASS no overflow early @768
+FAIL Tab reaches input, Scan, first result link with visible focus Expected values to be strictly equal:
+
+'1px' !== '2px'
+
+PASS early.html param injection + validation
+FAIL deadlines.html: search, chip, CSV/JSON downloads CSV missing BOM
+FAIL watchdog ignores cross-origin script errors cross-origin error shown
+
+17 passed, 19 failed

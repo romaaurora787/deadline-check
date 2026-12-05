@@ -182,7 +182,7 @@ try {
   mode = "ok"; trackPatch = true; requests.length = 0;
   await nav(`${ORIGIN}/deadline/${S}acme/private-app`, `localStorage.clear(); localStorage.setItem("gh_token", "${FAKE}");`);
   await until(scanDone, 60000, "scan results");
-  const b = await evalJs(`JSON.stringify({out: document.getElementById("out").innerText, cache: Object.keys(localStorage).filter(k => k.startsWith("scan2:")), links: [...document.querySelectorAll("#out a[href]")].map(a => a.href)})`).then(JSON.parse);
+  const b = await evalJs(`JSON.stringify({out: document.getElementById("out").innerText, cache: Object.keys(localStorage).filter(k => k.startsWith("scan")), links: [...document.querySelectorAll("#out a[href]")].map(a => a.href)})`).then(JSON.parse);
   const apiReqs = requests.filter(r => r.host === "api.github.com" && r.method === "GET");
   const rawReqs = requests.filter(r => r.host === "raw.githubusercontent.com");
   const trackPosts = requests.filter(r => r.host === "track.test");

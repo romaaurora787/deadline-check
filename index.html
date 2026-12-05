@@ -55,6 +55,8 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;p
 #wf{overflow-x:auto;max-width:100%;background:var(--panel);border:1px solid var(--line);padding:10px 12px;font:13px/1.5 var(--mono);margin:6px 0;color:var(--ink)}
 footer{margin-top:40px;font-size:13px;color:var(--mute)}
 footer a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 </style>
 </head>
 <body>
@@ -93,6 +95,7 @@ jobs:
     <div class="hint"><b>(b)</b> Or <a href="#" id="privtoken">scan it here with a read-only token</a>.</div>
   </div>
   <div id="status" role="status"></div>
+  <div id="sr" class="sr" aria-live="polite"></div>
   <div id="out"></div>
   <div class="hint">One scan also checks everything else in the repo that has an official end date. Every date comes from the vendor's own page, linked below and on each result. <a href="#" id="privlink">Private repo?</a></div>
   <div class="cov" id="cov" aria-label="What we check"></div>
@@ -108,14 +111,20 @@ jobs:
 <script>
 // ponytail: plain script, so it still runs when the module below can't load (old browser, blocked or stale file).
 const say = t => { const s = document.getElementById("status"); if (s) s.textContent = t; };
-addEventListener("error", e => { if (e instanceof ErrorEvent || e.target?.tagName === "SCRIPT") say("Something went wrong: " + (e.message || "part of the page didn't load") + ". Reload the page; if it keeps happening, tell us what you see."); }, true);
+addEventListener("error", e => {
+  if (e instanceof ErrorEvent && e.filename) { try { if (new URL(e.filename).origin !== location.origin) return; } catch {} }
+  if (e instanceof ErrorEvent || e.target?.tagName === "SCRIPT") say("Something went wrong: " + (e.message || "part of the page didn't load") + ". Reload the page; if it keeps happening, tell us what you see.");
+}, true);
+// A submit before the module loads must not reload the page; hold the repo for it instead.
+document.getElementById("f").onsubmit = e => { e.preventDefault(); window.pendingRepo = document.getElementById("repo").value; say("Loading the scanner…"); };
+document.getElementById("tf").onsubmit = e => e.preventDefault();
 addEventListener("unhandledrejection", e => say("Something went wrong: " + (e.reason?.message || e.reason) + ". Reload the page and try again."));
 setTimeout(() => { if (!window.scanReady) say("The scanner didn't load. Reload the page (Ctrl+Shift+R, or Cmd+Shift+R on a Mac)."); }, 10000);
 </script>
 <script type="module">
-import { RULES, SOURCE, PROVIDERS, scannable, scanText, daysLeft, describe } from "./rules.js?v=1205m";
-import { coverage, CHECK_FILES } from "./checks.js?v=1205m";
-import { rows } from "./rows.js?v=1205m";
+import { RULES, SOURCE, PROVIDERS, scannable, scanText, daysLeft, dys, describe, parseRepo } from "./rules.js?v=1205mq";
+import { coverage, CHECK_FILES } from "./checks.js?v=1205mq";
+import { rows } from "./rows.js?v=1205mq";
 
 // ponytail: fill these from Akshita's landing page once it is deployed; empty = card hidden.
 const CONFIG = {
@@ -131,6 +140,17 @@ const SRC = new URLSearchParams(location.search).get("src") || "";
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } },
                 set(k, v) { try { localStorage.setItem(k, v); } catch {} },
                 del(k) { try { localStorage.removeItem(k); } catch {} } };
+// Cache keys are versioned with the scanner; drop leftovers from older builds and expired entries.
+const CACHE_KEY = "scan:1205mq:";
+try {
+  for (let i = localStorage.length - 1; i >= 0; i--) {
+    const k = localStorage.key(i);
+    try {
+      if (k.startsWith("scan2:") || (k.startsWith("scan:") && !k.startsWith(CACHE_KEY))) localStorage.removeItem(k);
+      else if (k.startsWith(CACHE_KEY)) { const c = JSON.parse(localStorage.getItem(k)); if (!c || Date.now() - c.at >= CACHE_MS) localStorage.removeItem(k); }
+    } catch {}
+  }
+} catch {}
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const fmt = d => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
@@ -159,29 +179,32 @@ const unit = { "AI models": "models", "Runtimes": "versions", "Packages": "versi
 $("cov").innerHTML = COVERAGE.map(c => `<div><b><a class="catlink" href="deadlines.html?cat=${encodeURIComponent(c.category)}">${c.category}</a></b><span>${c.count} ${unit[c.category] ?? "items"}: ${esc(c.what)}<br>${links(c.sources)}</span></div>`).join("");
 const ORDER = COVERAGE.map(c => c.category);
 
-function parseRepo(s) {
-  const m = s.trim().replace(/[?#].*$/, "").replace(/\/+$/, "").replace(/\.git$/i, "")
-    .match(/^(?:https?:\/\/)?(?:www\.)?(?:git@github\.com:|github\.com\/|raw\.githubusercontent\.com\/)?([\w-]+)\/([\w.-]+)/i);
-  return m ? `${m[1]}/${m[2]}` : null;
-}
 class RateLimit extends Error {}
 async function gh(path, tok) {
   const r = await fetch("https://api.github.com" + path, { signal: AbortSignal.timeout?.(20000), headers: { Accept: "application/vnd.github+json", ...(tok ? { Authorization: `Bearer ${tok}` } : {}) } });
-  if ((r.status === 403 || r.status === 429) && r.headers.get("x-ratelimit-remaining") === "0") throw new RateLimit(r.headers.get("x-ratelimit-reset") || "");
+  if (r.status === 429 || r.status === 403 && (r.headers.get("retry-after") || r.headers.get("x-ratelimit-remaining") === "0")) throw new RateLimit(r.headers.get("x-ratelimit-reset") || (+r.headers.get("retry-after") ? String(Math.ceil(Date.now() / 1000) + +r.headers.get("retry-after")) : ""));
   if (r.status === 401) { store.del("gh_token"); throw new Error("That token was rejected. It has been removed; try again."); }
   if (r.status === 404) throw new Error(tok ? "not-visible" : "not-found");
   if (r.status === 409) return { tree: [] }; // empty repo
+  if (r.status === 451) throw new Error("GitHub has blocked access to this repo (451).");
+  if (r.status === 403) throw new Error("GitHub refused to list this repo (403).");
+  if (r.status >= 500) throw new Error(`GitHub is having trouble right now (${r.status}). Try again in a minute.`);
   if (!r.ok) throw new Error(`GitHub said ${r.status}`);
-  return r.json();
+  const j = await r.json().catch(() => null);
+  if (!Array.isArray(j?.tree)) throw new Error("GitHub sent an unexpected answer");
+  return j;
 }
 // File list through our server (Specfaro's GitHub token: one shared 5,000/h budget instead of 60/h per network).
 // Visitors with their own token, or when the proxy is down or out of budget, go straight to GitHub as before.
+// The host's SPA fallback answers unknown paths with a 200 HTML page, and renames with a 301:
+// only a real JSON tree counts, everything else falls back to api.github.com.
 async function viaProxy(repo) {
   if (store.get("gh_token")) return null;
   try {
     const r = await fetch(`/gh/tree/${repo}`, { signal: AbortSignal.timeout?.(20000) });
-    if (r.ok) return r.json();
-    if (r.status === 404) throw new Error("not-found");
+    const json = (r.headers.get("content-type") || "").includes("json") ? await r.json().catch(() => null) : null;
+    if (r.ok && Array.isArray(json?.tree)) return json;
+    if (r.status === 404 && json) throw new Error("not-found");
     if (r.status === 409) return { tree: [] }; // empty repo
   } catch (e) { if (e.message === "not-found") throw e; }
   return null;
@@ -191,10 +214,11 @@ async function pool(items, n, fn) {
   await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) await fn(items[i++]); }));
 }
 
-async function scan(repo) {
+async function scan(repo, alive = () => true) {
   const tok = store.get("gh_token"); // one read, used for the whole scan
-  const cached = tok ? null : JSON.parse(store.get("scan2:" + repo) || "null"); // token scans never touch the cache
-  if (cached && Date.now() - cached.at < CACHE_MS) return cached;
+  const key = CACHE_KEY + repo.toLowerCase();
+  const cached = tok ? null : JSON.parse(store.get(key) || "null"); // token scans never touch the cache
+  if (cached && Array.isArray(cached.hits) && Date.now() - cached.at < CACHE_MS) return cached;
   const branch = "HEAD"; // one API call per scan: everyone at an event shares 60 an hour
   const tree = await viaProxy(repo) ?? await gh(`/repos/${repo}/git/trees/HEAD?recursive=1`, tok);
   // Workflows, Dockerfiles and version files first: few and small, so the file limit never drops them.
@@ -223,11 +247,12 @@ async function scan(repo) {
       const url = `https://raw.githubusercontent.com/${repo}/${encodeURIComponent(branch)}/${f.path.split("/").map(encodeURIComponent).join("/")}`;
       try { const get = () => fetch(url, { signal: AbortSignal.timeout?.(20000) }); let r = await get(); if (!r.ok) r = await get(); if (r.ok) hits.push(...scanText(f.path, await r.text())); else failed++; } catch { failed++; }
     }
-    $("status").textContent = `Reading ${repo}: ${++done} / ${files.length} files…`;
+    if (alive()) { done++; $("status").textContent = `Reading ${repo}: ${done} / ${files.length} files…`; }
   });
+  if (files.length && failed === files.length) throw new Error("raw-blocked");
   hits.sort((a, b) => (a.date || "9").localeCompare(b.date || "9") || a.path.localeCompare(b.path) || a.line - b.line);
-  const result = { repo, branch, failed, scanned: files.length, skipped: eligible.length - files.length, truncated: !!tree.truncated, hits, at: Date.now(), private: !!tok };
-  if (!tok) store.set("scan2:" + repo, JSON.stringify(result));
+  const result = { repo, branch, failed, scanned: files.length - failed, skipped: eligible.length - files.length, truncated: !!tree.truncated, hits, at: Date.now(), private: !!tok };
+  if (!tok && !failed) store.set(key, JSON.stringify(result));
   return result;
 }
 
@@ -241,12 +266,12 @@ function render(res) {
   const n = (k, one, many = one + "s") => `${k} ${k === 1 ? one : many}`;
   let banner;
   const dead = breaks.filter(h => !h.date || daysLeft(h.date) <= 0), friday = breaks.filter(h => h.date && daysLeft(h.date) > 0);
-  const calls = (x, what) => `${n(x.length, "line")} in ${n(files(x), "file")} ${what}`;
+  const calls = (x, one, many) => `${n(x.length, "line")} in ${n(files(x), "file")} ${x.length === 1 ? one : many}`;
   const later = [upcoming.length && `${n(upcoming.length, "line")} hit a later shutdown (earliest ${fmt(upcoming[0].date)})`, reroute.length && `${n(reroute.length, "model call")} silently served by a different model`, eol.length && `${n(eol.length, "line")} on a runtime or package past or near end of life`].filter(Boolean).join(". ");
-  if (breaks.length) banner = `<div class="banner bad">${[dead.length && calls(dead, "already fail"), friday.length && calls(friday, `stop working on Fri 11 Dec (${left} days)`)].filter(Boolean).join(". ")}.<small>${later ? later + ". " : ""}Each result names the replacement and links the official source.</small></div>`;
+  if (breaks.length) banner = `<div class="banner bad">${[dead.length && calls(dead, "already fails", "already fail"), friday.length && calls(friday, `stops working by Fri 11 Dec (${dys(left)})`, `stop working by Fri 11 Dec (${dys(left)})`)].filter(Boolean).join(". ")}.<small>${later ? later + ". " : ""}Each result names the replacement and links the official source.</small></div>`;
   else if (later) banner = `<div class="banner warn">Nothing fails on Friday, but ${n(upcoming.length + reroute.length + eol.length, "line")} need${upcoming.length + reroute.length + eol.length === 1 ? "s" : ""} attention.<small>${later}.</small></div>`;
   else if (!res.scanned) banner = `<div class="banner warn">No code or config files here to check.</div>`;
-  else if (res.skipped || res.failed || res.truncated) banner = `<div class="banner warn">Partial scan: nothing found in the ${res.scanned} files read, out of ${res.scanned + res.skipped}.<small>Big repos are only sampled here (likely model and config files first). The GitHub Action checks every file: <code>uses: koopatroopa787/deadline-check@v1</code></small></div>`;
+  else if (res.skipped || res.failed || res.truncated) banner = `<div class="banner warn">Partial scan: nothing found in the ${res.scanned} files read, out of ${res.scanned + res.failed + res.skipped}.<small>${alias.length ? `${n(alias.length, "bare alias", "bare aliases")} to check below. ` : ""}Big repos are only sampled here (likely model and config files first). The GitHub Action checks every file: <code>uses: koopatroopa787/deadline-check@v1</code></small></div>`;
   else banner = `<div class="banner ok">Nothing retired or past its date in ${n(res.scanned, "file")}.<small>Checked ${ORDER.join(", ")}. ${alias.length ? `${n(alias.length, "bare alias", "bare aliases")} to check below.` : "Models chosen at runtime (env vars, databases) can't be seen by a static scan."}</small></div>`;
   const hit = h => {
     const past = h.date && daysLeft(h.date) <= 0;
@@ -273,33 +298,47 @@ function render(res) {
     + plans
     + `<div class="cta">${ctas}${card(withSrc(CONFIG.alertsUrl), "Email me the next deadline", "OpenAI announced 16 shutdowns this year. We'll tell you before the next one hits your code.")}${card(withSrc(CONFIG.loiUrl),"Agency with many client apps?", "One plan watches every client repo. Tell us what it would be worth to you.")}</div>`
     + `<p class="hint">Scanned ${n(res.scanned, "file")} on the default branch of <a href="https://github.com/${res.repo}" target="_blank" rel="noopener">${esc(res.repo)}</a>. Checked ${PROVIDERS.length} providers: ${PROVIDERS.join(", ")}.</p>`;
+  $("sr").textContent = $("out").querySelector(".banner")?.textContent ?? "";
   $("status").textContent = "";
 }
 
-async function run(input) {
-  const repo = parseRepo(input);
-  if (!repo) { $("status").textContent = "Paste a GitHub repo, like github.com/owner/repo."; return; }
-  history.replaceState(null, "", "?repo=" + repo + (SRC ? "&src=" + encodeURIComponent(SRC) : ""));
-  $("go").disabled = true; $("out").innerHTML = ""; $("token").style.display = "none"; $("private").style.display = "none";
+let runId = 0;
+async function run(input, push = true) {
+  const p = parseRepo(input);
+  if (p.error === "other-host") { $("status").textContent = "Only public GitHub repos can be scanned for now. Paste a github.com/owner/repo link."; return; }
+  if (p.error === "account") { $("status").innerHTML = `That's an account, not a repo. Paste one of its repos, like github.com/${esc(p.owner)}/repo-name.`; return; }
+  if (!p.repo) { $("status").textContent = "Paste a GitHub repo, like github.com/owner/repo."; return; }
+  const repo = p.repo, id = ++runId, alive = () => id === runId;
+  const cur = parseRepo(new URLSearchParams(location.search).get("repo")).repo;
+  if (push) history[cur === repo ? "replaceState" : "pushState"](null, "", "?repo=" + repo + (SRC ? "&src=" + encodeURIComponent(SRC) : ""));
+  $("go").disabled = true; $("tf").querySelector("button").disabled = true;
+  $("out").innerHTML = ""; $("token").style.display = "none"; $("private").style.display = "none";
   $("status").textContent = `Reading ${repo}…`;
   try {
-    const res = await scan(repo);
+    const res = await scan(repo, alive);
+    if (!alive()) return;
     render(res);
     const counted = res.hits.filter(h => !["alias", "listed"].includes(h.tier));
     fetch("beacon.txt?" + new URLSearchParams({ f: res.scanned, h: counted.length, b: counted.filter(h => h.tier === "breaks").length, src: SRC || "direct", ...(res.private ? {} : { r: res.repo }) }), { cache: "no-store", keepalive: true }).catch(() => {});
     showStats(2500); // the server totals pings every 2 minutes; refresh once anyway
     if (CONFIG.trackUrl) fetch(CONFIG.trackUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ type: "scan", source: SRC || "direct", extra: res.private ? "private" : res.repo, note: `breaks=${res.hits.filter(h => h.tier === "breaks").length} hits=${res.hits.length}` }) }).catch(() => {});
   } catch (e) {
+    if (!alive()) return;
     if (e instanceof RateLimit) { $("status").textContent = "GitHub's anonymous limit is used up for your network." + (+e.message ? ` It resets at ${new Date(e.message * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.` : ""); showToken(); }
     else if (e.message === "not-visible") { $("status").innerHTML = `Your token can't see <b>${esc(repo)}</b>. Check that the token's Repository access includes it ("Only select repositories" → that repo) and that Contents is Read-only, then save it again.`; showToken(); }
     else if (e.message === "not-found") { $("status").innerHTML = `Can't see <b>${esc(repo)}</b>. It's misspelled, or it's private.` + (CONFIG.payUrl ? ` Private repo? <a href="${esc(CONFIG.payUrl)}">We can check and fix it for £49.</a>` : ""); $("private").style.display = "block"; }
+    else if (e.message === "raw-blocked") $("status").textContent = navigator.onLine === false
+      ? "Couldn't reach GitHub. Check your connection or ad blocker and try again."
+      : "Couldn't download any files from raw.githubusercontent.com. An ad blocker, Brave Shields or a company network may be blocking it: allow raw.githubusercontent.com and scan again.";
+    else if (e.name === "TimeoutError" || e.name === "AbortError") $("status").textContent = "GitHub took too long to answer. Try again; very large repos can take a minute.";
+    else if (e instanceof TypeError || navigator.onLine === false) $("status").textContent = "Couldn't reach GitHub. Check your connection or ad blocker and try again.";
     else $("status").textContent = "Scan failed: " + e.message;
-  } finally { $("go").disabled = false; }
+  } finally { if (alive()) { $("go").disabled = false; $("tf").querySelector("button").disabled = false; } }
 }
 
 function showToken() {
   // https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#pre-filling-fine-grained-personal-access-token-details-using-url-parameters
-  const repo = parseRepo($("repo").value), owner = (repo || "").split("/")[0];
+  const repo = parseRepo($("repo").value).repo, owner = (repo || "").split("/")[0];
   $("patrepo").textContent = repo || "that repo";
   $("patlink").href = `https://github.com/settings/personal-access-tokens/new?name=Specfaro+deadline+scan&description=Read-only+access+for+one+Specfaro+deadline+scan${owner ? `&target_name=${encodeURIComponent(owner)}` : ""}&expires_in=7&contents=read`; // repo selection itself can't be pre-filled, hence the step above
   $("forget").style.display = store.get("gh_token") ? "" : "none";
@@ -316,8 +355,15 @@ $("copywf").onclick = async () => {
   catch { const r = document.createRange(); r.selectNodeContents($("wf")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand("copy"); s.removeAllRanges(); }
   $("copywf").textContent = "Copied"; setTimeout(() => { $("copywf").textContent = "Copy"; }, 1500);
 };
+addEventListener("popstate", () => {
+  const q = new URLSearchParams(location.search).get("repo");
+  if (q) { $("repo").value = q; run(q, false); }
+  else { runId++; $("go").disabled = false; $("tf").querySelector("button").disabled = false; $("out").innerHTML = ""; $("status").textContent = ""; }
+});
+if ($("status").textContent.startsWith("The scanner didn't load")) $("status").textContent = "";
 const q = new URLSearchParams(location.search).get("repo");
 if (q) { $("repo").value = q; run(q); }
+else if (window.pendingRepo) { $("repo").value = window.pendingRepo; run(window.pendingRepo); }
 window.scanReady = true;
 </script>
 </body>

@@ -2,8 +2,8 @@
 // https://developers.openai.com/api/docs/deprecations (checked 5 Dec 2026, 10:00 UK).
 // Shared by the scan page (browser) and the GitHub Action (node scan.mjs).
 
-import { EXTRA } from "./providers.js?v=1205m";
-import { checkLine, CHECK_FILES } from "./checks.js?v=1205m";
+import { EXTRA } from "./providers.js?v=1205mq";
+import { checkLine, CHECK_FILES } from "./checks.js?v=1205mq";
 
 export const SOURCE = "https://developers.openai.com/api/docs/deprecations";
 
@@ -66,9 +66,9 @@ export function describe(h, now = new Date()) {
   if (h.via) return `If you call ${h.id} through ${h.provider}: it ${daysLeft(h.date, now) > 0 ? "retires there on" : "was retired there on"} ${h.date}.${h.replacement ? ` ${h.provider} suggests ${h.replacement}.` : ""} Direct calls to the model maker are not affected.`;
   const d = daysLeft(h.date, now), soon = d > 0, fix = h.replacement ? `Replace with ${h.replacement}.` : "No single replacement; see the source.";
   if (h.effect === "reroutes")
-    return `${h.provider} ${soon ? "will silently route" : "silently routes"} ${h.id} to ${h.replacement ?? "another model"} ${soon ? `from ${h.date} (${d} days)` : `since ${h.date}`}: model, price and behaviour change with no error. Pin the new model on purpose.`;
+    return `${h.provider} ${soon ? "will silently route" : "silently routes"} ${h.id} to ${h.replacement ?? "another model"} ${soon ? `from ${h.date} (${dys(d)})` : `since ${h.date}`}: model, price and behaviour change with no error. Pin the new model on purpose.`;
   const verb = h.effect === "either" ? (soon ? "fail or be rerouted" : "fail or are rerouted") : "fail";
-  return (soon ? `${h.provider} shuts down ${h.id} on ${h.date} (${d} days); calls will ${verb}.` : `${h.provider} shut down ${h.id} on ${h.date}; calls ${verb} now.`) + " " + fix;
+  return (soon ? `${h.provider} shuts down ${h.id} on ${h.date} (${dys(d)}); calls will ${verb}.` : `${h.provider} shut down ${h.id} on ${h.date}; calls ${verb} now.`) + " " + fix;
 }
 
 // An ID counts when it is a whole quoted string ("gpt-5", 'o3', \"o3\" in .ipynb JSON), or an
@@ -111,4 +111,35 @@ export function scanText(path, text) {
 
 export function daysLeft(date, now = new Date()) {
   return date ? Math.ceil((Date.parse(date + "T00:00:00Z") - now.getTime()) / 864e5) : null;
+}
+export const dys = d => `${d} day${d === 1 ? "" : "s"}`;
+
+// Accepts a GitHub repo in about any pasteable form and reduces it to { repo: "owner/repo" },
+// or { error } where error is "invalid" (not a repo link), "other-host" (a known non-GitHub
+// host) or "account" (a GitHub profile/org page, with owner).
+const NOT_REPO = new Set(["settings", "topics", "sponsors", "marketplace", "explore", "notifications", "apps", "features", "collections", "trending", "search", "login", "about", "pricing", "codespaces", "new", "organizations", "enterprise", "security", "site", "events"]);
+const OTHER_HOST = /^(?:gitlab\.com|bitbucket\.org|gist\.github\.com|codeberg\.org|dev\.azure\.com|(?:git\.)?sr\.ht)$/i;
+export function parseRepo(s) {
+  let t = String(s ?? "").trim().replace(/^[<('"`]+/, "").replace(/[>)'"`]+$/, "");
+  t = t.split(/[?#]/)[0].replace(/\/+$/, "").replace(/\.git$/i, "");
+  if (!t) return { error: "invalid" };
+  t = t.replace(/^ssh:\/\/git@/i, "").replace(/^git\+https:\/\//i, "https://")
+       .replace(/^git:\/\//i, "").replace(/^git@([^/:]+):/i, "$1/")
+       .replace(/^https?:\/\//i, "").replace(/^www\./i, "");
+  const seg = t.split("/").filter(Boolean);
+  const host = seg[0] ?? "";
+  const hosted = host.includes(".");
+  let parts = seg;
+  if (hosted) {
+    if (OTHER_HOST.test(host)) return { error: "other-host" };
+    if (!/^(github\.com|raw\.githubusercontent\.com|api\.github\.com)$/i.test(host)) return { error: "invalid" };
+    parts = seg.slice(1);
+    if (/^api\.github\.com$/i.test(host) && parts[0] === "repos") parts = parts.slice(1);
+  }
+  if (!parts.length || NOT_REPO.has(parts[0].toLowerCase())) return { error: "invalid" };
+  if ((parts[0] === "orgs" || parts[0] === "users") && /^[\w-]+$/.test(parts[1] ?? "")) return { error: "account", owner: parts[1] };
+  if (hosted && parts.length === 1) return /^[\w-]+$/.test(parts[0]) ? { error: "account", owner: parts[0] } : { error: "invalid" };
+  const [owner, repo] = parts;
+  if (!/^[\w-]+$/.test(owner ?? "") || !/^[\w.-]+$/.test(repo ?? "") || repo === "." || repo === "..") return { error: "invalid" };
+  return { repo: `${owner}/${repo}` };
 }
