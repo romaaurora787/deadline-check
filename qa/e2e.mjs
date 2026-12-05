@@ -146,7 +146,7 @@ async function scenario(name, fn) {
   catch (e) { results.push(["FAIL", name + " — " + e.message.split("\n")[0]]); console.log("FAIL", name, e.message); }
 }
 const go = async (u = BASE + "/deadline/") => { await nav(u); await waitFor(`window.scanReady === true`); };
-const key = r => `scan:1205mq:${r.toLowerCase()}`;
+const key = r => `scan:1205p:${r.toLowerCase()}`;
 
 async function main() {
   const ws = new WebSocket(await browserWs());

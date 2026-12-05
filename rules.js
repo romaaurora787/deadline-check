@@ -2,8 +2,9 @@
 // https://developers.openai.com/api/docs/deprecations (checked 5 Dec 2026, 10:00 UK).
 // Shared by the scan page (browser) and the GitHub Action (node scan.mjs).
 
-import { EXTRA } from "./providers.js?v=1205mq";
-import { checkLine, CHECK_FILES } from "./checks.js?v=1205mq";
+import { EXTRA } from "./providers.js?v=1205p";
+import { checkLine, CHECK_FILES } from "./checks.js?v=1205p";
+import { langOf, mask, literals } from "./syntax.js?v=1205p";
 
 export const SOURCE = "https://developers.openai.com/api/docs/deprecations";
 
@@ -71,18 +72,45 @@ export function describe(h, now = new Date()) {
   return (soon ? `${h.provider} shuts down ${h.id} on ${h.date} (${dys(d)}); calls will ${verb}.` : `${h.provider} shut down ${h.id} on ${h.date}; calls ${verb} now.`) + " " + fix;
 }
 
-// An ID counts when it is a whole quoted string ("gpt-5", 'o3', \"o3\" in .ipynb JSON), or an
-// unquoted value after `=` / `:` (env, YAML, TOML) ending at a space, comma, bracket or line end.
-// So "gpt-5" hits, while "gpt-5.1", "gpt-5-mini", "openai/gpt-5", "o3 is a model" (prose) and
-// a variable called o3 do not. Prefix checks (startsWith("o3"), hasPrefix("o3")) name a model
-// family, not a call, so they are skipped.
-// ponytail: a tuple prefix check like startswith(("o1", "o3")) still hits on the second item.
+// An ID counts when it is a whole quoted string ("gpt-5", 'o3', \"o3\" in .ipynb JSON), or, in
+// config files only, an unquoted value after `=` / `:` (env, YAML, TOML) ending at a space, comma,
+// bracket or line end. So "gpt-5" hits, while "gpt-5.1", "gpt-5-mini", "openai/gpt-5", "o3 is a
+// model" (prose) and a variable called o3 do not. Prefix checks (startsWith("o3"), hasPrefix("o3"))
+// name a model family, not a call, so they are skipped. Vertex AI's snapshot form
+// "claude-sonnet-4-5@20250929" is reported under the base ID (group 3 / 5 holds the @date).
 export const matcher = ids => {
   const alt = ids.join("|");
-  return new RegExp(`(?<!(?:[Ww]ith|[Pp]refix)\\(\\s*)(?:(["'\`])(${alt})(?=\\\\?\\1)|[=:]\\s*(${alt})(?=[\\s,;)\\]}]|$))`, "gm");
+  return new RegExp(`(?<!(?:[Ww]ith|[Pp]refix)\\(\\s*)(?:(["'\`])(${alt})(@\\d{8})?(?=\\\\?\\1)|[=:]\\s*(${alt})(@\\d{8})?(?=[\\s,;)\\]}]|$))`, "gm");
 };
 const ids = [...RULES.keys()].sort((a, b) => b.length - a.length).map(s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
 const PATTERN = matcher(ids);
+// Model names a catalogue may hold: every tracked ID, every replacement we suggest, and any string
+// shaped like a model ID (catalogues mostly list current models we do not track).
+const KNOWN_IDS = new Set([...RULES.keys(), ...[...RULES.values()].flatMap(r => [r.replacement, r.listed]).filter(Boolean)]);
+const MODEL_SHAPE = /^(?:(?:us|eu|apac|global)\.)?(?:[\w.-]+\/)?(?:gpt-|chatgpt-|o[1-9](?:-|$)|claude-|gemini-|gemma-|llama-?\d|mistral-|mixtral-|codestral-|magistral-|ministral-|pixtral-|grok-|command-|deepseek-|qwen\d|text-embedding-|tts-|whisper-|dall-e-|sonar|(?:amazon|anthropic|meta|cohere|ai21|mistral|deepseek|qwen|openai)\.)[\w.:@-]*$/i;
+const KNOWN = v => KNOWN_IDS.has(v) || MODEL_SHAPE.test(v);
+
+// Unquoted IDs only count in config files; code always quotes the string it sends.
+const CONFIG_FILE = /\.(ya?ml|env|toml|ini|cfg|conf|properties)$|(^|\/)\.env[\w.-]*$|(^|\/)Dockerfile[^/]*$|\.dockerfile$/i;
+// Model IDs in tests are fixtures more often than calls: shown, never counted.
+const TEST_FILE = /\.(spec|test)\.[cm]?[jt]sx?$|(^|\/)test_[^/]+\.py$|_test\.(py|go|[cm]?[jt]sx?)$|_spec\.rb$|(^|\/)(__tests__|__mocks__|tests?|spec|e2e)\//;
+// A quoted ID that is the value of a display or metadata field names a model, it does not send it.
+const META = /(?<![\w.$-])["']?(name|label|display_?name|title|description|version|family|match|replacement)["']?\s*(?:[:=]|=>)\s*$/i;
+
+// Why a quoted/unquoted ID match is not a call: "skip" drops it, a listedWhy string down-tiers it.
+function judge(m, code, config, lit) {
+  const quoted = m[1] !== undefined;
+  if (!quoted) return config ? null : "skip";
+  const before = code.slice(0, m.index), after = code.slice(m.index + m[0].length).replace(/^\\?["'`]/, "");
+  if (/^\s*(?::(?!:)|=>)/.test(after) && !/\?\s*$/.test(before)) return "skip";                   // KEY: "gpt-5": {...}
+  if (/(?:\b(?:case|when)|[!=]==?)\s*$/.test(before) || /^\s*[!=]==?/.test(after)) return "skip";  // CMP: == "o3", case "o3":
+  if (lit?.prefix) return "skip";                                                                  // PREFIX: ("gpt-", "o3")
+  if (config) return null;
+  if (lit?.cat) return "catalogue";
+  const meta = before.match(META)?.[1].toLowerCase();
+  if (meta && !lit?.ownProt && !(meta === "name" && lit?.labelled)) return "metadata"; // { name: "gemini-..", display_name: "Gemini .." }: name is the ID
+  return null;
+}
 
 export const EXTENSIONS = /\.(py|ipynb|js|mjs|cjs|jsx|ts|tsx|mts|cts|go|rb|java|kt|cs|php|rs|swift|ya?ml|json|toml|ini|cfg|env|env\.example|env\.sample)$/i;
 export const SKIP_DIRS = /(^|\/)(node_modules|vendor|dist|build|\.next|\.venv|venv|site-packages|__pycache__|\.git)\//;
@@ -95,16 +123,24 @@ export function scanText(path, text) {
   const lines = text.split("\n");
   // Platform model IDs only count in files that name the platform (see gen-providers.mjs).
   const memo = {}, names = n => memo[n] ??= new RegExp(n, "i").test(text);
+  // Comments and docstrings are blanked (same length), so no check ever reads them.
+  const lang = langOf(path, text), code = mask(lang, lines), config = CONFIG_FILE.test(path), test = TEST_FILE.test(path);
+  let lits, offset = 0;
+  const litAt = o => (lits ??= config || lang === "ipynb" ? new Map() : literals(lang, code.join("\n"), KNOWN)).get(o);
 
   lines.forEach((line, i) => {
+    const start = offset;
+    offset += line.length + 1;
     if (line.length > 2000) return; // ponytail: minified/data lines skipped, they are not hand-written calls
     const at = { path, line: i + 1, snippet: line.trim().slice(0, 160) };
-    for (const m of line.matchAll(PATTERN)) {
-      const r = RULES.get(m[2] ?? m[3]);
+    for (const m of code[i].matchAll(PATTERN)) {
+      const r = RULES.get(m[2] ?? m[4]), snap = m[3] ?? m[5];
       if (r.needs && !names(r.needs)) continue;
-      hits.push({ ...at, category: "AI models", ...r });
+      const why = judge(m, code[i], config, m[1] !== undefined && litAt(start + m.index)) ?? (test ? "test file" : null);
+      if (why === "skip") continue;
+      hits.push({ ...at, category: "AI models", ...r, ...(snap && { snapshot: snap, manual: true }), ...(why && { tier: "listed", listedAs: r.tier, listedWhy: why }) });
     }
-    for (const h of checkLine(path, line, text)) hits.push({ ...at, ...h });
+    for (const h of checkLine(path, code[i], text, i)) hits.push({ ...at, ...h });
   });
   return hits;
 }

@@ -2,7 +2,7 @@
 // Docker base-image OS EOL, removed Kubernetes apiVersions, web framework EOL and vendor
 // JDK EOL. moreHits() is called from checkLine() with eolHit injected so there is no
 // import cycle; hits look exactly like checks.js hits.
-import { DATA } from "./checks-data.js?v=1205mq";
+import { DATA } from "./checks-data.js?v=1205p";
 
 const fmtDays = date => Math.ceil((Date.parse(date + "T00:00:00Z") - Date.now()) / 864e5);
 // Comment lines in every file type we scan: #, //, <!--, /*, block-comment middles, SQL --.

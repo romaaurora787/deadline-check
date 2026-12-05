@@ -28,15 +28,20 @@ export function collectHits(dir) {
 
 const message = h => `${describe(h)} Source: ${h.source}`;
 
+const table = (hits, tier) => {
+  const md = ["| File | Line | Provider | Model | Tier | Date | Replace with |", "|---|---|---|---|---|---|---|"];
+  for (const h of hits)
+    md.push(`| ${h.path} | ${h.line} | ${h.provider} | \`${h.id}\` | ${tier(h)} | ${h.date ?? "—"} | ${h.replacement ?? "see source"} |`);
+  return md;
+};
+
 function summary(hits) {
   const md = ["## deadline-check", "", `OpenAI shuts down gpt-5 and o3 in ${daysLeft("2026-12-11")} days. Also checks Anthropic, Google, Mistral, xAI and Cohere.`, ""];
-  if (hits.length) {
-    md.push("| File | Line | Provider | Model | Tier | Date | Replace with |", "|---|---|---|---|---|---|---|");
-    for (const h of hits)
-      md.push(`| ${h.path} | ${h.line} | ${h.provider} | \`${h.id}\` | ${h.tier} | ${h.date ?? "—"} | ${h.replacement ?? "see source"} |`);
-  } else {
-    md.push("No retired or retiring model IDs found.");
-  }
+  const counted = hits.filter(h => h.tier !== "listed"), listed = hits.filter(h => h.tier === "listed");
+  if (counted.length) md.push(...table(counted, h => h.tier));
+  else md.push("No retired or retiring model IDs found.");
+  if (listed.length)
+    md.push("", `<details><summary>Also listed (catalogues, not calls): ${listed.length}</summary>`, "", ...table(listed, h => `listed (${h.listedWhy})`), "</details>");
   return md.join("\n") + "\n";
 }
 
@@ -53,9 +58,9 @@ function main() {
     console.log(JSON.stringify(hits, null, 2));
   } else {
     for (const h of hits)
-      console.log(`::${h.tier === "breaks" ? "error" : "warning"} file=${h.path},line=${h.line}::${message(h)}`);
+      console.log(`::${h.tier === "breaks" ? "error" : h.tier === "listed" ? "notice" : "warning"} file=${h.path},line=${h.line}::${message(h)}`);
     const c = t => hits.filter(h => h.tier === t).length;
-    console.log(`${hits.length} hit(s): ${c("breaks")} breaks, ${c("upcoming")} upcoming, ${c("reroute")} reroute, ${c("eol")} end-of-life, ${c("alias")} alias`);
+    console.log(`${hits.length} hit(s): ${c("breaks")} breaks, ${c("upcoming")} upcoming, ${c("reroute")} reroute, ${c("eol")} end-of-life, ${c("alias")} alias, ${c("listed")} listed (not counted)`);
   }
 
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary(hits));

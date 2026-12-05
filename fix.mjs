@@ -30,7 +30,8 @@ export function fix(dir) {
     const lines = readFileSync(file, "utf8").split("\n");
     for (const h of hits) {
       const oldLine = lines[h.line - 1];
-      const newLine = oldLine.replace(boundary(h.id), m => m.replace(h.id, h.replacement));
+      // A Vertex snapshot ("id@20250929") needs the replacement's own snapshot date: left for a human.
+      const newLine = oldLine.replace(boundary(h.id), m => /@\d{8}$/.test(m) ? m : m.replace(h.id, h.replacement));
       if (newLine === oldLine) continue;
       // The replacement can be retired on another platform the same file names (Groq's
       // openai/gpt-oss-120b retires on Together AI): leave that line for a human.
@@ -57,7 +58,7 @@ export function fix(dir) {
 
 const counts = hits => {
   const c = t => hits.filter(h => h.tier === t).length;
-  return `${hits.length} (${c("breaks")} breaks, ${c("upcoming")} upcoming, ${c("reroute")} reroute, ${c("alias")} alias)`;
+  return `${hits.length} (${c("breaks")} breaks, ${c("upcoming")} upcoming, ${c("reroute")} reroute, ${c("alias")} alias, ${c("listed")} listed)`;
 };
 
 export function prBody({ before, after, changes, manual }) {

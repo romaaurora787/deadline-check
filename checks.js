@@ -1,8 +1,8 @@
 // Non-model checks: runtime end-of-life, GitHub Actions, cloud function runtimes, pinned API
 // versions and removed API fields. Each returns hits shaped like model hits (rules.js), with a
 // ready-made `message`, a `category` and a `source`. None of them ever counts as "alias".
-import { DATA } from "./checks-data.js?v=1205mq";
-import { MORE_FILES, moreHits, moreCoverage, mergeCoverage } from "./checks-more.js?v=1205mq";
+import { DATA } from "./checks-data.js?v=1205p";
+import { MORE_FILES, moreHits, moreCoverage, mergeCoverage } from "./checks-more.js?v=1205p";
 
 const TODAY = () => new Date().toISOString().slice(0, 10);
 const fmtDays = date => Math.ceil((Date.parse(date + "T00:00:00Z") - Date.now()) / 864e5);
@@ -88,19 +88,43 @@ function actionHits(line) {
 
 // --- cloud function runtimes (Lambda, Cloud Functions, Azure Functions) -----------------------
 const INFRA = /(serverless|template|samconfig|cdk|stack)[^/]*\.(ya?ml|json|ts|js|py)$|\.tf$|\.(ya?ml|json)$/i;
-let cloudRe;
+let cloudRe, nestedRe;
+const cloudIds = () => DATA.cloud.map(c => c.id.replace(/[.]/g, "\\.")).sort((a, b) => b.length - a.length).join("|");
+const cloudRes = () => {
+  cloudRe ??= new RegExp(`\\b[Rr]untime["']?\\s*[:=]\\s*(?:\\w+\\.)*['"]?(${cloudIds()})['"]?(?![\\w.])`);
+  return cloudRe;
+};
+function cloudHit(c) {
+  const block = c.block_update || c.block_create, dead = block && fmtDays(block) <= 0;
+  return { category: "Cloud runtimes", provider: { "aws-lambda": "AWS Lambda", "gcp-functions": "Google Cloud Functions", "azure-functions": "Azure Functions" }[c.platform] ?? c.platform,
+    id: c.id, date: block || c.deprecated, effect: block ? "fails" : "unsupported", replacement: c.replacement, source: c.source,
+    tier: dead && c.block_update ? "breaks" : "eol",
+    message: `${c.id} was deprecated on ${c.deprecated}.${c.block_update ? ` Updates to functions on it are blocked ${fmtDays(c.block_update) > 0 ? "from" : "since"} ${c.block_update}.` : c.block_create ? ` New functions are blocked ${fmtDays(c.block_create) > 0 ? "from" : "since"} ${c.block_create}.` : ""}${c.replacement ? ` Move to ${c.replacement}.` : ""}` };
+}
 function cloudHits(line) {
   if (!DATA.cloud.length) return [];
-  cloudRe ??= new RegExp(`\\b[Rr]untime["']?\\s*[:=]\\s*(?:\\w+\\.)*['"]?(${DATA.cloud.map(c => c.id.replace(/[.]/g, "\\.")).sort((a, b) => b.length - a.length).join("|")})['"]?(?![\\w.])`);
-  const m = line.match(cloudRe);
+  const m = line.match(cloudRes());
   if (!m) return [];
-  return DATA.cloud.filter(c => c.id === m[1]).slice(0, 1).map(c => {
-    const block = c.block_update || c.block_create, dead = block && fmtDays(block) <= 0;
-    return { category: "Cloud runtimes", provider: { "aws-lambda": "AWS Lambda", "gcp-functions": "Google Cloud Functions", "azure-functions": "Azure Functions" }[c.platform] ?? c.platform,
-      id: c.id, date: block || c.deprecated, effect: block ? "fails" : "unsupported", replacement: c.replacement, source: c.source,
-      tier: dead && c.block_update ? "breaks" : "eol",
-      message: `${c.id} was deprecated on ${c.deprecated}.${c.block_update ? ` Updates to functions on it are blocked ${fmtDays(c.block_update) > 0 ? "from" : "since"} ${c.block_update}.` : c.block_create ? ` New functions are blocked ${fmtDays(c.block_create) > 0 ? "from" : "since"} ${c.block_create}.` : ""}${c.replacement ? ` Move to ${c.replacement}.` : ""}` };
-  });
+  return DATA.cloud.filter(c => c.id === m[1]).slice(0, 1).map(cloudHit);
+}
+// serverless.yml / template.yaml: a whole line whose value is an exact runtime ID, nested under a
+// runtime key (runtime:\n  defaultLambda: 'nodejs16.x'). Other keys (BuildMethod: python3.8) are not runtimes.
+const NESTED_YML = /(^|\/)(serverless|template)[^/]*\.ya?ml$/i;
+let nestedText, nestedLines;
+function nestedHits(line, text, i) {
+  if (!DATA.cloud.length || text == null || i == null) return [];
+  nestedRe ??= new RegExp(`^\\s*[\\w-]+:\\s*['"]?(${cloudIds()})['"]?\\s*(?:#.*)?$`);
+  const m = line.match(nestedRe);
+  if (!m || cloudRes().test(line)) return []; // already reported by the runtime: match
+  if (text !== nestedText) nestedText = text, nestedLines = text.split("\n");
+  const ind = line.match(/^\s*/)[0].length;
+  for (let k = i - 1; k >= 0; k--) {
+    const l = nestedLines[k];
+    if (!l.trim() || /^\s*#/.test(l) || l.match(/^\s*/)[0].length >= ind) continue;
+    if (!/^\s*[\w-]*runtime[\w-]*\s*:/i.test(l)) return [];
+    return DATA.cloud.filter(c => c.id === m[1]).slice(0, 1).map(cloudHit);
+  }
+  return [];
 }
 
 // --- pinned API versions and removed fields (regexes come from the research files) -------------
@@ -137,7 +161,7 @@ const CODE = /\.(py|js|mjs|cjs|jsx|ts|tsx|mts|cts|rb|php|go|java|kt|cs)$/i;
 
 export const CHECK_FILES = [WORKFLOW, INFRA, /(^|\/)Dockerfile[^/]*$|\.dockerfile$/i, /(^|\/)\.(nvmrc|node-version|python-version|ruby-version|tool-versions)$|(^|\/)package\.json$/, ...MORE_FILES];
 
-export function checkLine(path, line, text) {
+export function checkLine(path, line, text, i) {
   const out = [];
   for (const r of RUNTIME_LINE) {
     if (!r.file.test(path)) continue;
@@ -147,6 +171,7 @@ export function checkLine(path, line, text) {
   }
   if (WORKFLOW.test(path)) out.push(...actionHits(line));
   if (INFRA.test(path)) out.push(...cloudHits(line));
+  if (NESTED_YML.test(path)) out.push(...nestedHits(line, text, i));
   if (CODE.test(path) || INFRA.test(path)) out.push(...apiHits(line));
   if (CODE.test(path)) out.push(...fieldHits(line, text));
   out.push(...moreHits(path, line, text, eolHit));
