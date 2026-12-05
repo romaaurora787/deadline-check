@@ -536,7 +536,7 @@
     {
       "api": "Google Maps",
       "name": "Maps JavaScript API Heatmap Layer",
-      "pattern": "google\\.maps\\.visualization\\.HeatmapLayer\\b|<HeatmapLayerF?\\b",
+      "pattern": "^(?!\\s*(?:\\*|\\/\\/|\\/\\*)).*?(?:\\bnew\\s+google\\.maps\\.visualization\\.HeatmapLayer\\b|<HeatmapLayerF?\\b)",
       "languages": [
         "js",
         "ts"
@@ -550,7 +550,7 @@
     {
       "api": "Google Maps",
       "name": "Maps JavaScript API Drawing Library",
-      "pattern": "google\\.maps\\.drawing\\.(?:DrawingManager|OverlayType)\\b|<DrawingManagerF?\\b",
+      "pattern": "^(?!\\s*(?:\\*|\\/\\/|\\/\\*)).*?(?:\\bnew\\s+google\\.maps\\.drawing\\.DrawingManager\\b|\\bgoogle\\.maps\\.drawing\\.OverlayType\\.[A-Z]|<DrawingManagerF?\\b)",
       "languages": [
         "js",
         "ts"
@@ -564,7 +564,7 @@
     {
       "api": "Google Maps",
       "name": "Maps JavaScript API KmlLayer",
-      "pattern": "google\\.maps\\.KmlLayer\\b|<KmlLayerF?\\b",
+      "pattern": "^(?!\\s*(?:\\*|\\/\\/|\\/\\*)).*?(?:\\bnew\\s+google\\.maps\\.KmlLayer\\b|<KmlLayerF?\\b)",
       "languages": [
         "js",
         "ts"

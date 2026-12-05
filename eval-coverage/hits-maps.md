@@ -2,58 +2,19 @@
 
 Repos: RocketMap/RocketMap (via `"google.maps.visualization.HeatmapLayer"`), tomchentw/react-google-maps (via `"google.maps.drawing.DrawingManager"`), mapsplugin/cordova-plugin-googlemaps (via `"google.maps.KmlLayer"`), fullstackreact/google-maps-react (via `"google.maps.visualization.HeatmapLayer"`), mysociety/fixmystreet (via `"google.maps.KmlLayer"`)
 
-New hits in this family: 24 (showing seeded random sample of 15, seed=42)
+New hits in this family: 12
 
-- `tomchentw/react-google-maps:lib/components/visualization/HeatmapLayer.js:79` — Maps JavaScript API Heatmap Layer [breaks]
+- `RocketMap/RocketMap:static/js/statistics.js:458` — Maps JavaScript API Heatmap Layer [breaks]
   Google Maps shut this down on 2026-05-31; calls fail now. Use deck.gl HeatmapLayer or another heatmap library.
 
 ```
-   76:       google.maps.visualization,
-   77:       'Did you include "libraries=visualization" in the URL?'
-   78:     )
->> 79:     var heatmapLayer = new google.maps.visualization.HeatmapLayer()
-   80:     ;(0, _MapChildHelper.construct)(
-   81:       HeatmapLayer.propTypes,
-   82:       updaterMap,
-```
-
-- `tomchentw/react-google-maps:src/components/KmlLayer.jsx:21` — Maps JavaScript API KmlLayer [breaks]
-  Google Maps shut this down on 2026-04-30; calls fail now. Use datasets with data-driven styling, or a KML parser with the Data layer.
-
-```
-   18: import { MAP, KML_LAYER } from "../constants"
-   19: 
-   20: /**
->> 21:  * A wrapper around `google.maps.KmlLayer`
-   22:  *
-   23:  * @see https://developers.google.com/maps/documentation/javascript/3.exp/reference#KmlLayer
-   24:  */
-```
-
-- `tomchentw/react-google-maps:types/index.d.ts:189` — Maps JavaScript API Drawing Library [breaks]
-  Google Maps shut this down on 2026-05-31; calls fail now. Use Terra Draw or another drawing library.
-
-```
-   186:     export interface DrawingManagerProps {
-   187:         defaultDrawingMode?: google.maps.drawing.OverlayType
-   188:         defaultOptions?: google.maps.drawing.DrawingManagerOptions
->> 189:         drawingMode?: google.maps.drawing.OverlayType
-   190:         options?: google.maps.drawing.DrawingManagerOptions
-   191: 
-   192:         onCircleComplete?(c: google.maps.Circle): void
-```
-
-- `tomchentw/react-google-maps:src/macros/KmlLayer.jsx:40` — Maps JavaScript API KmlLayer [breaks]
-  Google Maps shut this down on 2026-04-30; calls fail now. Use datasets with data-driven styling, or a KML parser with the Data layer.
-
-```
-   37:    */
-   38:   constructor(props, context) {
-   39:     super(props, context)
->> 40:     const kmlLayer = new google.maps.KmlLayer()
-   41:     construct(KmlLayer.propTypes, updaterMap, this.props, kmlLayer)
-   42:     kmlLayer.setMap(this.context[MAP])
-   43:     this.state = {
+   455:         if (heatmap) {
+   456:             heatmap.setMap(null)
+   457:         }
+>> 458:         heatmap = new google.maps.visualization.HeatmapLayer({
+   459:             data: heatmapPoints,
+   460:             map: map,
+   461:             radius: 50
 ```
 
 - `tomchentw/react-google-maps:lib/components/drawing/DrawingManager.js:80` — Maps JavaScript API Drawing Library [breaks]
@@ -69,82 +30,30 @@ New hits in this family: 24 (showing seeded random sample of 15, seed=42)
    83:       updaterMap,
 ```
 
-- `RocketMap/RocketMap:static/js/statistics.js:458` — Maps JavaScript API Heatmap Layer [breaks]
-  Google Maps shut this down on 2026-05-31; calls fail now. Use deck.gl HeatmapLayer or another heatmap library.
-
-```
-   455:         if (heatmap) {
-   456:             heatmap.setMap(null)
-   457:         }
->> 458:         heatmap = new google.maps.visualization.HeatmapLayer({
-   459:             data: heatmapPoints,
-   460:             map: map,
-   461:             radius: 50
-```
-
-- `tomchentw/react-google-maps:src/components/visualization/HeatmapLayer.jsx:62` — Maps JavaScript API Heatmap Layer [breaks]
-  Google Maps shut this down on 2026-05-31; calls fail now. Use deck.gl HeatmapLayer or another heatmap library.
-
-```
-   59:       google.maps.visualization,
-   60:       `Did you include "libraries=visualization" in the URL?`
-   61:     )
->> 62:     const heatmapLayer = new google.maps.visualization.HeatmapLayer()
-   63:     construct(HeatmapLayer.propTypes, updaterMap, this.props, heatmapLayer)
-   64:     heatmapLayer.setMap(this.context[MAP])
-   65:     this.state = {
-```
-
-- `tomchentw/react-google-maps:lib/components/visualization/HeatmapLayer.js:55` — Maps JavaScript API Heatmap Layer [breaks]
-  Google Maps shut this down on 2026-05-31; calls fail now. Use deck.gl HeatmapLayer or another heatmap library.
-
-```
-   52: }
-   53: 
-   54: /**
->> 55:  * A wrapper around `google.maps.visualization.HeatmapLayer`
-   56:  *
-   57:  * @see https://developers.google.com/maps/documentation/javascript/3.exp/reference#HeatmapLayer
-   58:  */
-```
-
-- `tomchentw/react-google-maps:src/macros/visualization/HeatmapLayer.jsx:22` — Maps JavaScript API Heatmap Layer [breaks]
-  Google Maps shut this down on 2026-05-31; calls fail now. Use deck.gl HeatmapLayer or another heatmap library.
-
-```
-   19: }`
-   20: 
-   21: /**
->> 22:  * A wrapper around `google.maps.visualization.HeatmapLayer`
-   23:  *
-   24:  * @see https://developers.google.com/maps/documentation/javascript/3.exp/reference#HeatmapLayer
-   25:  */
-```
-
-- `tomchentw/react-google-maps:lib/components/drawing/DrawingManager.js:55` — Maps JavaScript API Drawing Library [breaks]
-  Google Maps shut this down on 2026-05-31; calls fail now. Use Terra Draw or another drawing library.
-
-```
-   52: }
-   53: 
-   54: /**
->> 55:  * A wrapper around `google.maps.drawing.DrawingManager`
-   56:  *
-   57:  * @see https://developers.google.com/maps/documentation/javascript/3.exp/reference#DrawingManager
-   58:  */
-```
-
-- `tomchentw/react-google-maps:src/macros/KmlLayer.jsx:22` — Maps JavaScript API KmlLayer [breaks]
+- `tomchentw/react-google-maps:lib/components/KmlLayer.js:80` — Maps JavaScript API KmlLayer [breaks]
   Google Maps shut this down on 2026-04-30; calls fail now. Use datasets with data-driven styling, or a KML parser with the Data layer.
 
 ```
-   19: }`
-   20: 
-   21: /**
->> 22:  * A wrapper around `google.maps.KmlLayer`
-   23:  *
-   24:  * @see https://developers.google.com/maps/documentation/javascript/3.exp/reference#KmlLayer
-   25:  */
+   77:       )
+   78:     )
+   79: 
+>> 80:     var kmlLayer = new google.maps.KmlLayer()
+   81:     ;(0, _MapChildHelper.construct)(
+   82:       KmlLayer.propTypes,
+   83:       updaterMap,
+```
+
+- `tomchentw/react-google-maps:lib/components/visualization/HeatmapLayer.js:79` — Maps JavaScript API Heatmap Layer [breaks]
+  Google Maps shut this down on 2026-05-31; calls fail now. Use deck.gl HeatmapLayer or another heatmap library.
+
+```
+   76:       google.maps.visualization,
+   77:       'Did you include "libraries=visualization" in the URL?'
+   78:     )
+>> 79:     var heatmapLayer = new google.maps.visualization.HeatmapLayer()
+   80:     ;(0, _MapChildHelper.construct)(
+   81:       HeatmapLayer.propTypes,
+   82:       updaterMap,
 ```
 
 - `tomchentw/react-google-maps:src/components/drawing/DrawingManager.jsx:92` — Maps JavaScript API Drawing Library [breaks]
@@ -160,41 +69,93 @@ New hits in this family: 24 (showing seeded random sample of 15, seed=42)
    95:     this.state = {
 ```
 
-- `tomchentw/react-google-maps:src/components/visualization/HeatmapLayer.jsx:22` — Maps JavaScript API Heatmap Layer [breaks]
+- `tomchentw/react-google-maps:src/components/KmlLayer.jsx:82` — Maps JavaScript API KmlLayer [breaks]
+  Google Maps shut this down on 2026-04-30; calls fail now. Use datasets with data-driven styling, or a KML parser with the Data layer.
+
+```
+   79:    */
+   80:   constructor(props, context) {
+   81:     super(props, context)
+>> 82:     const kmlLayer = new google.maps.KmlLayer()
+   83:     construct(KmlLayer.propTypes, updaterMap, this.props, kmlLayer)
+   84:     kmlLayer.setMap(this.context[MAP])
+   85:     this.state = {
+```
+
+- `tomchentw/react-google-maps:src/components/visualization/HeatmapLayer.jsx:62` — Maps JavaScript API Heatmap Layer [breaks]
   Google Maps shut this down on 2026-05-31; calls fail now. Use deck.gl HeatmapLayer or another heatmap library.
 
 ```
-   19: import { MAP, HEATMAP_LAYER } from "../../constants"
-   20: 
-   21: /**
->> 22:  * A wrapper around `google.maps.visualization.HeatmapLayer`
-   23:  *
-   24:  * @see https://developers.google.com/maps/documentation/javascript/3.exp/reference#HeatmapLayer
-   25:  */
+   59:       google.maps.visualization,
+   60:       `Did you include "libraries=visualization" in the URL?`
+   61:     )
+>> 62:     const heatmapLayer = new google.maps.visualization.HeatmapLayer()
+   63:     construct(HeatmapLayer.propTypes, updaterMap, this.props, heatmapLayer)
+   64:     heatmapLayer.setMap(this.context[MAP])
+   65:     this.state = {
 ```
 
-- `tomchentw/react-google-maps:types/index.d.ts:187` — Maps JavaScript API Drawing Library [breaks]
+- `tomchentw/react-google-maps:src/macros/drawing/DrawingManager.jsx:50` — Maps JavaScript API Drawing Library [breaks]
   Google Maps shut this down on 2026-05-31; calls fail now. Use Terra Draw or another drawing library.
 
 ```
-   184:     import { Component } from 'react'
-   185: 
-   186:     export interface DrawingManagerProps {
->> 187:         defaultDrawingMode?: google.maps.drawing.OverlayType
-   188:         defaultOptions?: google.maps.drawing.DrawingManagerOptions
-   189:         drawingMode?: google.maps.drawing.OverlayType
-   190:         options?: google.maps.drawing.DrawingManagerOptions
+   47:       google.maps.drawing,
+   48:       `Did you include "libraries=drawing" in the URL?`
+   49:     )
+>> 50:     const drawingManager = new google.maps.drawing.DrawingManager()
+   51:     construct(DrawingManager.propTypes, updaterMap, this.props, drawingManager)
+   52:     drawingManager.setMap(this.context[MAP])
+   53:     this.state = {
 ```
 
-- `tomchentw/react-google-maps:src/components/drawing/DrawingManager.jsx:22` — Maps JavaScript API Drawing Library [breaks]
-  Google Maps shut this down on 2026-05-31; calls fail now. Use Terra Draw or another drawing library.
+- `tomchentw/react-google-maps:src/macros/KmlLayer.jsx:40` — Maps JavaScript API KmlLayer [breaks]
+  Google Maps shut this down on 2026-04-30; calls fail now. Use datasets with data-driven styling, or a KML parser with the Data layer.
 
 ```
-   19: import { MAP, DRAWING_MANAGER } from "../../constants"
-   20: 
-   21: /**
->> 22:  * A wrapper around `google.maps.drawing.DrawingManager`
-   23:  *
-   24:  * @see https://developers.google.com/maps/documentation/javascript/3.exp/reference#DrawingManager
-   25:  */
+   37:    */
+   38:   constructor(props, context) {
+   39:     super(props, context)
+>> 40:     const kmlLayer = new google.maps.KmlLayer()
+   41:     construct(KmlLayer.propTypes, updaterMap, this.props, kmlLayer)
+   42:     kmlLayer.setMap(this.context[MAP])
+   43:     this.state = {
+```
+
+- `tomchentw/react-google-maps:src/macros/visualization/HeatmapLayer.jsx:44` — Maps JavaScript API Heatmap Layer [breaks]
+  Google Maps shut this down on 2026-05-31; calls fail now. Use deck.gl HeatmapLayer or another heatmap library.
+
+```
+   41:       google.maps.visualization,
+   42:       `Did you include "libraries=visualization" in the URL?`
+   43:     )
+>> 44:     const heatmapLayer = new google.maps.visualization.HeatmapLayer()
+   45:     construct(HeatmapLayer.propTypes, updaterMap, this.props, heatmapLayer)
+   46:     heatmapLayer.setMap(this.context[MAP])
+   47:     this.state = {
+```
+
+- `fullstackreact/google-maps-react:src/components/HeatMap.js:73` — Maps JavaScript API Heatmap Layer [breaks]
+  Google Maps shut this down on 2026-05-31; calls fail now. Use deck.gl HeatmapLayer or another heatmap library.
+
+```
+   70:       ...props
+   71:     };
+   72: 
+>> 73:     this.heatMap = new google.maps.visualization.HeatmapLayer(pref);
+   74: 
+   75:     this.heatMap.set('radius', radius === undefined ? 20 : radius);
+   76: 
+```
+
+- `mysociety/fixmystreet:web/js/map-google.js:184` — Maps JavaScript API KmlLayer [breaks]
+  Google Maps shut this down on 2026-04-30; calls fail now. Use datasets with data-driven styling, or a KML parser with the Data layer.
+
+```
+   181:                 if ( fixmystreet.area.length == 1 ) {
+   182:                     args.preserveViewport = false;
+   183:                 }
+>> 184:                 var a = new google.maps.KmlLayer(args);
+   185:                 a.setMap(fixmystreet.map);
+   186:             }
+   187:         }
 ```

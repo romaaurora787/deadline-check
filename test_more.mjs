@@ -102,6 +102,18 @@ const PSP = "apiVersion: policy/v1beta1\nkind: PodSecurityPolicy\n---\napiVersio
   const h = scanText("k8s/helm.yaml", K1 + "---\n{{- if .Capabilities.APIVersions.Has \"extensions/v1beta1\" }}\n" + K1);
   assert.deepEqual(h.map(x => `${x.line}|${x.id}`), ["1|extensions/v1beta1 Ingress"]); // only the first doc's occurrence fires
 }
+{ // Helm {{- else -}} version fallback (yacy chart): the final apiVersion is guarded too.
+  const h = scanText("charts/yacy/templates/ingress.yaml",
+    '{{- if semverCompare ">=1.19-0" .Capabilities.KubeVersion.GitVersion }}\n' +
+    "apiVersion: networking.k8s.io/v1\n" +
+    '{{- else if semverCompare ">=1.14-0" .Capabilities.KubeVersion.GitVersion }}\n' +
+    "apiVersion: networking.k8s.io/v1beta1\n" +
+    "{{- else -}}\n" +
+    "apiVersion: extensions/v1beta1\n" +
+    "{{- end }}\n" +
+    "kind: Ingress\n");
+  assert.deepEqual(h, []);
+}
 console.log("more k8s ok");
 
 // --- Web frameworks (Django, Rails, Spring Boot, Angular) ------------------------------------------
@@ -156,8 +168,16 @@ assert.deepEqual(rm("a.js", "const d = new google.maps.drawing.DrawingManager();
   ["Maps JavaScript API Drawing Library|breaks"]);
 assert.deepEqual(rm("a.js", "const k = new google.maps.KmlLayer(url);"),
   ["Maps JavaScript API KmlLayer|breaks"]);
+assert.deepEqual(rm("a.js", "drawingModes: [google.maps.drawing.OverlayType.POLYGON]; import google from 'google';"),
+  ["Maps JavaScript API Drawing Library|breaks"]);
+assert.deepEqual(rm("a.jsx", "const m = () => <HeatmapLayerF data={pts} />; import google from 'google';"),
+  ["Maps JavaScript API Heatmap Layer|breaks"]);
 assert.deepEqual(rm("a.js", "const m = new google.maps.Marker({ position });"), []);              // still live API
 assert.deepEqual(rm("a.js", "const k = new KmlLayer(url);"), []);                                // no google.* reference
+assert.deepEqual(rm("a.js", " * A wrapper around `google.maps.KmlLayer`"), []);                  // JSDoc comment
+assert.deepEqual(rm("a.js", "// new google.maps.visualization.HeatmapLayer()"), []);             // commented-out code
+assert.deepEqual(rm("a.ts", "    drawingMode?: google.maps.drawing.OverlayType"), []);           // type annotation
+assert.deepEqual(rm("a.ts", "  defaultOptions?: google.maps.drawing.DrawingManagerOptions"), []); // type annotation
 console.log("more google maps ok");
 
 // --- Vendor JDK images and pins ----------------------------------------------------------------------

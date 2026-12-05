@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-05T15:16:34.780Z",
-  "wallSeconds": 0,
+  "generated": "2026-12-05T15:43:57.004Z",
+  "wallSeconds": 1344,
   "families": {
     "dotnet": {
       "repos": [
@@ -348,15 +348,6 @@
           "scannable": 239
         },
         {
-          "repo": "GoogleCloudPlatform/professional-services",
-          "via": "\"apiVersion: batch/v1beta1\" language:YAML",
-          "newHits": 1,
-          "base": 45,
-          "nu": 47,
-          "rankedFirst": 23,
-          "scannable": 301
-        },
-        {
           "repo": "boz/kail",
           "via": "\"apiVersion: extensions/v1beta1\" \"kind: Ingress\" language:YAML",
           "newHits": 8,
@@ -373,6 +364,15 @@
           "nu": 18,
           "rankedFirst": 155,
           "scannable": 395
+        },
+        {
+          "repo": "luksa/kubernetes-in-action",
+          "via": "\"apiVersion: batch/v1beta1\" language:YAML",
+          "newHits": 22,
+          "base": 10,
+          "nu": 32,
+          "rankedFirst": 16,
+          "scannable": 177
         }
       ],
       "queries": [
@@ -380,22 +380,27 @@
         "\"apiVersion: policy/v1beta1\" language:YAML",
         "\"apiVersion: batch/v1beta1\" language:YAML"
       ],
-      "newHits": 29,
+      "newHits": 50,
       "byTier": {
-        "eol": 29
+        "eol": 50
       },
       "byId": {
-        "extensions/v1beta1 Ingress": 4,
+        "extensions/v1beta1 Ingress": 6,
         "policy/v1beta1 PodDisruptionBudget": 1,
-        "apiextensions.k8s.io/v1beta1 CustomResourceDefinition": 10,
-        "extensions/v1beta1 ReplicaSet": 3,
-        "apps/v1beta2 Deployment": 1,
-        "apps/v1beta1 Deployment": 2,
+        "extensions/v1beta1 ReplicaSet": 4,
+        "apps/v1beta2 Deployment": 2,
+        "apps/v1beta1 Deployment": 7,
         "networking.k8s.io/v1beta1 Ingress": 2,
+        "apiextensions.k8s.io/v1beta1 CustomResourceDefinition": 10,
         "admissionregistration.k8s.io/v1beta1 ValidatingWebhookConfiguration": 1,
         "storage.k8s.io/v1beta1 CSIDriver": 1,
         "storage.k8s.io/v1beta1 StorageClass": 2,
-        "policy/v1beta1 PodSecurityPolicy": 2
+        "policy/v1beta1 PodSecurityPolicy": 2,
+        "batch/v1beta1 CronJob": 1,
+        "apps/v1beta2 ReplicaSet": 2,
+        "apps/v1beta2 DaemonSet": 1,
+        "apps/v1beta1 StatefulSet": 1,
+        "extensions/v1beta1 Deployment": 7
       }
     },
     "frameworks": {
@@ -540,9 +545,9 @@
         {
           "repo": "tomchentw/react-google-maps",
           "via": "\"google.maps.drawing.DrawingManager\"",
-          "newHits": 21,
+          "newHits": 9,
           "base": 0,
-          "nu": 21,
+          "nu": 9,
           "rankedFirst": 1,
           "scannable": 93
         },
@@ -579,14 +584,14 @@
         "\"google.maps.drawing.DrawingManager\"",
         "\"google.maps.KmlLayer\""
       ],
-      "newHits": 24,
+      "newHits": 12,
       "byTier": {
-        "breaks": 24
+        "breaks": 12
       },
       "byId": {
-        "Maps JavaScript API Heatmap Layer": 8,
-        "Maps JavaScript API Drawing Library": 9,
-        "Maps JavaScript API KmlLayer": 7
+        "Maps JavaScript API Heatmap Layer": 5,
+        "Maps JavaScript API Drawing Library": 3,
+        "Maps JavaScript API KmlLayer": 4
       }
     },
     "java": {
@@ -596,7 +601,7 @@
           "via": "\"FROM eclipse-temurin:24\" filename:Dockerfile",
           "newHits": 2,
           "base": 0,
-          "nu": 3,
+          "nu": 2,
           "rankedFirst": 25,
           "scannable": 1233
         },
@@ -692,7 +697,7 @@
       "byFamily": {},
       "newHits": 0,
       "rankedFirst": 28,
-      "scannable": 5244
+      "scannable": 5284
     },
     "prismatic-io/components": {
       "byFamily": {},
@@ -708,6 +713,23 @@
     },
     "braintrustdata/braintrust-sdk-javascript": {
       "skipped": "clone failed: Command failed: git clone --depth 1 https://github.com/braintrustdata/braintrust-sdk-javascript E:\\Hackathons\\accelerate-me\\specfaro-scan-coverage\\eval-coverage\\work\\braintrustdata__braintrust-sdk-jav"
+    },
+    "sanidhyy/lovable-clone": {
+      "byFamily": {},
+      "newHits": 0,
+      "rankedFirst": 2,
+      "scannable": 116
+    },
+    "QwenLM/qwen-code": {
+      "skipped": "clone failed: Command failed: git clone --depth 1 https://github.com/QwenLM/qwen-code E:\\Hackathons\\accelerate-me\\specfaro-scan-coverage\\eval-coverage\\work\\QwenLM__qwen-code\nCloning into 'E:\\Hackathons\\accelerate-m"
+    },
+    "LongLeo287/OmniClaw": {
+      "byFamily": {
+        "go": 1
+      },
+      "newHits": 1,
+      "rankedFirst": 34,
+      "scannable": 5553
     }
   },
   "others": []

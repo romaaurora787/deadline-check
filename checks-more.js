@@ -163,7 +163,7 @@ function k8sPrecompute(text) {
       let skip = line.includes("{{");
       for (let p = i - 1; p >= 0 && !skip; p--) {
         if (!lines[p].trim()) continue;
-        skip = lines[p].includes("{{") && /Capabilities|semverCompare|KubeVersion/.test(lines[p]);
+        skip = (lines[p].includes("{{") && /Capabilities|semverCompare|KubeVersion/.test(lines[p])) || /\{\{-?\s*else\b/.test(lines[p]);
         break;
       }
       const kind = docKind(i);

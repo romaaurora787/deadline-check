@@ -200,18 +200,6 @@ New hits in this family: 33 (showing seeded random sample of 15, seed=42)
    6: 	code.cloudfoundry.org/bytefmt v0.0.0-20180108190415-b31f603f5e1e
 ```
 
-- `GoogleCloudPlatform/professional-services:examples/alert-absence-dedup/go.mod:3` — Go 1.13 [eol]
-  Go 1.13 reached end of life on 2020-08-11: no security fixes since. Note: go.mod's go line is the minimum Go version the module supports, not necessarily the one you build with.
-
-```
-   1: module alert-absence-demo
-   2: 
->> 3: go 1.13
-   4: 
-   5: require (
-   6: 	contrib.go.opencensus.io/exporter/stackdriver v0.12.7
-```
-
 - `boz/kail:go.mod:3` — Go 1.21 [eol]
   Go 1.21 reached end of life on 2024-08-13: no security fixes since. Note: go.mod's go line is the minimum Go version the module supports, not necessarily the one you build with.
 

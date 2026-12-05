@@ -77,3 +77,27 @@ New hits by family: {} (base 2093 -> new 2093)
 
 SKIPPED: clone failed: Command failed: git clone --depth 1 https://github.com/braintrustdata/braintrust-sdk-javascript E:\Hackathons\accelerate-me\specfaro-scan-coverage\eval-coverage\work\braintrustdata__braintrust-sdk-jav
 
+## sanidhyy/lovable-clone
+
+New hits by family: {} (base 4 -> new 4)
+
+## QwenLM/qwen-code
+
+SKIPPED: clone failed: Command failed: git clone --depth 1 https://github.com/QwenLM/qwen-code E:\Hackathons\accelerate-me\specfaro-scan-coverage\eval-coverage\work\QwenLM__qwen-code
+Cloning into 'E:\Hackathons\accelerate-m
+
+## LongLeo287/OmniClaw
+
+New hits by family: {"go":1} (base 710 -> new 711)
+
+- `:ecosystem/skills/cli2/payload/go.mod:3` — Go 1.16 [eol]
+  Go 1.16 reached end of life on 2022-03-15: no security fixes since. Note: go.mod's go line is the minimum Go version the module supports, not necessarily the one you build with.
+
+```
+   1: module github.com/planetscale/cli
+   2: 
+>> 3: go 1.16
+   4: 
+   5: require (
+   6: 	github.com/AlecAivazis/survey/v2 v2.3.1
+```

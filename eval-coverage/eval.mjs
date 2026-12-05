@@ -141,13 +141,19 @@ async function run() {
     }
     f.repos = picked[fam];
   }
-  // prevalence: first 10 entries that clone
-  const prevLines = readFileSync(join(ROOT, "..", "specfaro-scan", "eval", "prevalence-results.jsonl"), "utf8").trim().split("\n").slice(0, 10);
+  // prevalence: keep going down the list until 10 repos clone successfully; retry failures once
+  const prevLines = readFileSync(join(ROOT, "..", "specfaro-scan", "eval", "prevalence-results.jsonl"), "utf8").trim().split("\n");
   const prev = [];
   for (const l of prevLines) {
+    if (prev.filter(r => !r.skipped).length >= 10) break;
     const full = JSON.parse(l).repo;
     log(`prevalence: trying ${full}`);
-    const r = diffRepo(full);
+    let r = diffRepo(full);
+    if (r.skipped) { // retry once: drop any partial clone and try again
+      rmSync(repoDir(full), { recursive: true, force: true });
+      log(`prevalence: retry ${full}`);
+      r = diffRepo(full);
+    }
     if (r.skipped) { log(`prevalence: SKIP ${full}: ${r.skipped}`); prev.push({ repo: full, skipped: r.skipped }); continue; }
     prev.push(r); log(`prevalence: cloned ${full} — ${r.newHits.length} new hits`);
   }
