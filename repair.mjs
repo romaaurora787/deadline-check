@@ -125,7 +125,7 @@ async function repairOne(dir, rel, hits) {
   return { ok: false, reason: `failed verification twice: ${reason}` };
 }
 
-export async function repair(dir) {
+export async function repair(dir, { safe = false } = {}) {
   const result = fix(dir);
   const fixedLines = new Set(result.changes.map(c => `${c.path}:${c.line}`));
   const todo = new Map(); // path|key -> hits; one model call fixes every line of one finding in one file
@@ -135,16 +135,19 @@ export async function repair(dir) {
     todo.set(k, [...(todo.get(k) ?? []), h]);
   }
   const ai = [], failed = [];
-  if (process.env.DEEPSEEK_API_KEY) {
+  if (process.env.DEEPSEEK_API_KEY && !safe) {
     for (const hits of [...todo.values()].slice(0, MAX_REPAIRS)) {
-      const r = await repairOne(dir, hits[0].path, hits);
+      const r = await repairOne(dir, hits[0].path, hits).catch(e => ({ ok: false, reason: `repair failed: ${e.message}` })); // one bad finding never stops the rest
       (r.ok ? ai : failed).push({ ...r, path: hits[0].path, lines: hits.map(h => h.line), id: hits[0].id, category: hits[0].category, source: hits[0].source });
     }
   }
   const doneKeys = new Set(ai.map(a => `${a.path}|${a.id}`));
   result.manual = result.manual.filter(h => !doneKeys.has(`${h.path}|${h.id}`));
-  for (const f of failed) if (!result.manual.some(h => h.path === f.path && h.id === f.id))
-    result.manual.push({ path: f.path, line: f.lines[0], id: f.id, category: f.category, note: f.reason });
+  for (const f of failed) { // keep the reason (model error, abstain, failed check) next to the finding
+    const i = result.manual.findIndex(h => h.path === f.path && h.id === f.id);
+    if (i < 0) result.manual.push({ path: f.path, line: f.lines[0], id: f.id, category: f.category, note: f.reason });
+    else result.manual[i] = { ...result.manual[i], note: f.reason };
+  }
   result.after = collectHits(dir);
   return { ...result, ai, failed, skipped: Math.max(0, todo.size - MAX_REPAIRS), usage, model: MODEL };
 }
@@ -164,9 +167,15 @@ export function repairBody(r) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const dir = process.argv[2];
-  if (!dir) { console.error("usage: DEEPSEEK_API_KEY=... node repair.mjs <dir>"); process.exit(2); }
-  const r = await repair(dir);
-  process.stdout.write(repairBody(r));
+  // Flags for action.yml / heal.sh: --safe (no AI), --body <file> (PR body), --json <file> (counts).
+  const args = process.argv.slice(2), opt = name => { const i = args.indexOf(name); return i < 0 ? null : args.splice(i, 2)[1]; };
+  const bodyFile = opt("--body"), jsonFile = opt("--json"), safe = args.includes("--safe");
+  const dir = args.find(a => !a.startsWith("--"));
+  if (!dir) { console.error("usage: DEEPSEEK_API_KEY=... node repair.mjs <dir> [--safe] [--body <file>] [--json <file>]"); process.exit(2); }
+  const r = await repair(dir, { safe });
+  const md = repairBody(r);
+  if (bodyFile) writeFileSync(bodyFile, md);
+  if (jsonFile) writeFileSync(jsonFile, JSON.stringify({ changes: r.changes, ai: r.ai, failed: r.failed, manual: r.manual, usage: r.usage }, null, 2));
+  process.stdout.write(md);
   console.error(`ai repaired ${r.ai.length}, failed ${r.failed.length}, tokens ${r.usage.prompt}+${r.usage.completion}`);
 }
