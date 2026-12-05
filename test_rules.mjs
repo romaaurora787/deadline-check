@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { scanText, scannable, daysLeft } from "./rules.js";
 
 const ids = src => scanText("x.py", src).map(h => h.id);
+const one0 = src => scanText("x.py", src)[0];
 
 assert.deepEqual(ids('client.responses.create(model="gpt-5", input=x)'), ["gpt-5"]);
 assert.deepEqual(ids("model: gpt-5-mini"), ["gpt-5-mini"]);                // YAML
@@ -11,7 +12,8 @@ assert.deepEqual(ids('m = "gpt-5.1"'), ["gpt-5.1"]);                       // no
 assert.equal(scanText("x", 'm = "gpt-5.1"')[0].tier, "upcoming");
 assert.deepEqual(ids('m = "gpt-5-2025-08-07"'), ["gpt-5-2025-08-07"]);
 assert.deepEqual(ids('m = "gpt-6.2-sol"'), []);                            // replacement
-assert.deepEqual(ids('m = "openai/gpt-5"'), []);                           // router prefix
+assert.deepEqual(ids('m = "openai/gpt-5"'), []);                           // router ID, file never names the router
+assert.equal(one0('base = "https://api.perplexity.ai"; m = "openai/gpt-5"').provider, "OpenRouter / Perplexity");
 assert.deepEqual(ids("o3 = compute(o2)"), []);                             // identifier
 assert.deepEqual(ids('m = "gpt-4o"'), ["gpt-4o"]);
 assert.equal(scanText("x", 'm = "gpt-4o"')[0].tier, "alias");
@@ -43,7 +45,7 @@ assert.equal(one('m = "grok-build-0.1"').tier, "breaks");
 assert.equal(one('m = "codestral-2508"').effect, "either");
 assert.deepEqual(ids('m = "claude-sonnet-5-5"'), []);                          // replacement is not flagged
 // A replacement must never itself be a retired ID, or fix.mjs would swap one dead model for another.
-for (const r of RULES.values()) if (r.replacement) assert.ok(!RULES.has(r.replacement), `${r.id} -> ${r.replacement} is itself retired`);
+for (const r of RULES.values()) if (r.replacement) assert.ok(RULES.get(r.replacement)?.provider !== r.provider || RULES.get(r.replacement).tier === "alias", `${r.id} -> ${r.replacement} is itself retired`);
 assert.equal(RULES.get("gemini-2.0-flash").replacement, "gemini-4-hydrogen");  // via gemini-3.6-flash
 assert.equal(RULES.get("gemini-2.0-flash").listed, "gemini-3.6-flash");
 assert.equal(RULES.get("grok-code-fast-1").replacement, null);                // its target died with no successor
@@ -66,3 +68,21 @@ assert.deepEqual(at("serverless.yml", "  runtime: nodejs18.x"), ["Cloud runtimes
 assert.deepEqual(at("app.py", "runs-on: ubuntu-20.04"), []);                  // workflow rules only in workflows
 assert.ok(scannable("Dockerfile") && scannable(".nvmrc") && scannable("infra/main.tf") && scannable(".github/workflows/x.yml"));
 console.log("checks ok");
+
+// Platforms (Bedrock, Azure, routers) and removed APIs
+assert.equal(one('modelId: "anthropic.claude-3-haiku-20240307-v1:0"').provider, "Amazon Bedrock");
+assert.equal(one('modelId: "anthropic.claude-3-haiku-20240307-v1:0"').tier, "breaks");
+assert.equal(one('id = "us.anthropic.claude-3-haiku-20240307-v1:0"').provider, "Amazon Bedrock");   // cross-region profile
+assert.equal(one('model="claude-sonnet-4-5"').provider, "Anthropic");                             // direct list wins over Vertex/Foundry
+const az = RULES.get("codex-mini");
+assert.equal(az.provider, "Azure OpenAI");
+assert.deepEqual(ids('m = "codex-mini"'), []);                                  // not an Azure file
+assert.equal(scanText("x.py", 'client = AzureOpenAI()\nm = "codex-mini"')[0]?.provider, "Azure OpenAI");
+assert.equal(az.tier, "eol"); assert.match(describe(az), /through Azure|through Google Vertex/);
+const fld = (path, src) => scanText(path, src).filter(h => h.category === "Removed APIs").map(h => h.tier);
+assert.deepEqual(fld("a.py", "import openai\nr = openai.ChatCompletion.create(model=m)"), ["eol"]);
+assert.deepEqual(fld("a.py", "import stripe\nend = subscription.current_period_end"), ["eol"]);
+assert.deepEqual(fld("a.py", "end = subscription.current_period_end"), []);                     // not a Stripe file
+assert.deepEqual(fld("a.js", "const slack = new WebClient(t);\nawait slack.files.upload({ file })"), ["breaks"]);
+assert.deepEqual(fld("a.js", "gtag('config', 'UA-12345678-1')"), ["breaks"]);
+console.log("platforms + removed APIs ok");

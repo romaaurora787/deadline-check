@@ -103,7 +103,7 @@ const host = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } ca
 // One link per site, to its first page, with how many official pages we read there.
 const links = urls => [...urls.reduce((m, u) => m.set(host(u), [...(m.get(host(u)) ?? []), u]), new Map())]
   .map(([h, us]) => `<a href="${esc(us[0])}" target="_blank" rel="noopener">${esc(h)}${us.length > 1 ? ` (${us.length} pages)` : ""}</a>`).join("");
-const models = [...RULES.values()].filter(r => r.tier !== "alias");
+const models = [...RULES.values()].filter(r => r.tier !== "alias" && !r.copy); // copy: Bedrock us./eu. profile of a listed ID
 const COVERAGE = [{ category: "AI models", count: models.length, what: PROVIDERS.join(", "), sources: [...new Set(models.map(r => r.source))] }, ...coverage()];
 const unit = { "AI models": "models", "Runtimes": "versions", "GitHub Actions": "actions and runners", "Cloud runtimes": "runtimes", "API versions": "versions", "Removed APIs": "removed fields" };
 $("cov").innerHTML = COVERAGE.map(c => `<div><b>${c.category}</b><span>${c.count} ${unit[c.category] ?? "items"}: ${esc(c.what)}<br>${links(c.sources)}</span></div>`).join("");
@@ -168,7 +168,7 @@ function render(res) {
   else banner = `<div class="banner ok">Nothing retired or past its date in ${res.scanned} files.<small>Checked ${ORDER.join(", ").toLowerCase()}. ${alias.length ? `${n(alias.length, "bare alias", "bare aliases")} to check below.` : "Models chosen at runtime (env vars, databases) can't be seen by a static scan."}</small></div>`;
   const hit = h => {
     const past = h.date && daysLeft(h.date) <= 0;
-    const tag = h.tier === "alias" ? "alias, check" : h.tier === "reroute" ? `${h.provider} reroutes ${fmt(h.date)}` : h.tier === "eol" ? `${h.provider} end of life ${fmt(h.date)}` : !h.date ? `${h.provider} removed` : `${h.provider} ${past ? "shut down" : h.tier === "breaks" ? "breaks" : "shuts down"} ${fmt(h.date)}`;
+    const tag = h.tier === "alias" ? "alias, check" : h.tier === "reroute" ? `${h.provider} reroutes ${fmt(h.date)}` : h.tier === "eol" ? (h.date ? `${h.provider} end of life ${fmt(h.date)}` : `${h.provider} removed in newer version`) : !h.date ? `${h.provider} removed` : `${h.provider} ${past ? "shut down" : h.tier === "breaks" ? "breaks" : "shuts down"} ${fmt(h.date)}`;
     const fix = h.tier === "alias" ? "Not on OpenAI's list. If you depend on a dated snapshot behind it, pin a current model." : `${esc(describe(h))}${h.manual && h.replacement ? " Manual migration, not a plain rename." : ""} <a href="${esc(h.source)}" target="_blank" rel="noopener">Source</a>`;
     return `<div class="hit"><div class="top"><span class="tag ${h.tier}">${tag}</span><a href="https://github.com/${res.repo}/blob/${encodeURIComponent(res.branch)}/${h.path}#L${h.line}" target="_blank" rel="noopener">${esc(h.path)}:${h.line}</a><b>${esc(h.id)}</b></div><code>${esc(h.snippet)}</code><div class="fix">${fix}</div></div>`;
   };

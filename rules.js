@@ -42,7 +42,7 @@ export const RULES = new Map();
 for (const [date, ids, replacement, manual] of TABLE)
   for (const id of ids) RULES.set(id, { id, date, replacement, manual: !!manual, provider: "OpenAI", source: SOURCE, effect: "fails", tier: tierOf(date, "fails") });
 for (const id of ALIASES) RULES.set(id, { id, date: null, replacement: "pin a current model", manual: false, provider: "OpenAI", source: SOURCE, tier: "alias" });
-for (const e of EXTRA) RULES.set(e.id, { ...e, manual: !e.replacement, tier: tierOf(e.date, e.effect) });
+for (const e of EXTRA) if (!RULES.has(e.id)) RULES.set(e.id, { ...e, manual: !e.replacement, tier: e.via ? "eol" : tierOf(e.date, e.effect) });
 
 // Provider pages name the replacement that was current when they wrote it, and some of those are
 // now retiring too (gemini-2.0-flash -> gemini-3.6-flash, itself gone 28 Jan). Follow each chain to
@@ -50,16 +50,19 @@ for (const e of EXTRA) RULES.set(e.id, { ...e, manual: !e.replacement, tier: tie
 for (const r of RULES.values()) {
   if (r.tier === "alias") continue;
   let rep = r.replacement;
-  for (const seen = new Set([r.id]); rep && RULES.has(rep) && !seen.has(rep); ) seen.add(rep), rep = RULES.get(rep).replacement;
-  if (rep !== r.replacement) Object.assign(r, { listed: r.replacement, replacement: RULES.has(rep) ? null : rep, manual: r.manual || !rep || RULES.has(rep) });
+  // Same provider only: Azure retiring claude-sonnet-5 says nothing about Anthropic's own API.
+  const dead = id => RULES.get(id)?.provider === r.provider && RULES.get(id).tier !== "alias";
+  for (const seen = new Set([r.id]); rep && dead(rep) && !seen.has(rep); ) seen.add(rep), rep = RULES.get(rep).replacement;
+  if (rep !== r.replacement) Object.assign(r, { listed: r.replacement, replacement: dead(rep) ? null : rep, manual: r.manual || !rep || dead(rep) });
 }
 
-export const PROVIDERS = [...new Set([...RULES.values()].map(r => r.provider))];
+export const PROVIDERS = [...new Set([...RULES.values()].flatMap(r => r.provider.split(" / ")))];
 
 // One sentence per hit, shared by the scan page and the Action.
 export function describe(h, now = new Date()) {
   if (h.message) return h.message; // checks.js hits carry their own sentence
   if (h.tier === "alias") return `${h.id} is not on OpenAI's list; check which snapshot it points to.`;
+  if (h.via) return `If you call ${h.id} through ${h.provider}: it ${daysLeft(h.date, now) > 0 ? "retires there on" : "was retired there on"} ${h.date}.${h.replacement ? ` ${h.provider} suggests ${h.replacement}.` : ""} Direct calls to the model maker are not affected.`;
   const d = daysLeft(h.date, now), soon = d > 0, fix = h.replacement ? `Replace with ${h.replacement}.` : "No single replacement; see the source.";
   if (h.effect === "reroutes")
     return `${h.provider} ${soon ? "will silently route" : "silently routes"} ${h.id} to ${h.replacement ?? "another model"} ${soon ? `from ${h.date} (${d} days)` : `since ${h.date}`}: model, price and behaviour change with no error. Pin the new model on purpose.`;
@@ -77,7 +80,7 @@ export const matcher = ids => {
   const alt = ids.join("|");
   return new RegExp(`(?<!(?:[Ww]ith|[Pp]refix)\\(\\s*)(?:(["'\`])(${alt})(?=\\\\?\\1)|[=:]\\s*(${alt})(?=[\\s,;)\\]}]|$))`, "gm");
 };
-const ids = [...RULES.keys()].sort((a, b) => b.length - a.length).map(s => s.replace(/[.]/g, "\\."));
+const ids = [...RULES.keys()].sort((a, b) => b.length - a.length).map(s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
 const PATTERN = matcher(ids);
 
 export const EXTENSIONS = /\.(py|ipynb|js|mjs|cjs|jsx|ts|tsx|mts|cts|go|rb|java|kt|cs|php|rs|swift|ya?ml|json|toml|ini|cfg|env|env\.example|env\.sample)$/i;
@@ -89,12 +92,18 @@ export const scannable = path => (EXTENSIONS.test(path) || CHECK_FILES.some(r =>
 export function scanText(path, text) {
   const hits = [];
   const lines = text.split("\n");
+  // Platform model IDs only count in files that name the platform (see gen-providers.mjs).
+  const memo = {}, names = n => memo[n] ??= new RegExp(n, "i").test(text);
 
   lines.forEach((line, i) => {
     if (line.length > 2000) return; // ponytail: minified/data lines skipped, they are not hand-written calls
     const at = { path, line: i + 1, snippet: line.trim().slice(0, 160) };
-    for (const m of line.matchAll(PATTERN)) hits.push({ ...at, category: "AI models", ...RULES.get(m[2] ?? m[3]) });
-    for (const h of checkLine(path, line)) hits.push({ ...at, ...h });
+    for (const m of line.matchAll(PATTERN)) {
+      const r = RULES.get(m[2] ?? m[3]);
+      if (r.needs && !names(r.needs)) continue;
+      hits.push({ ...at, category: "AI models", ...r });
+    }
+    for (const h of checkLine(path, line, text)) hits.push({ ...at, ...h });
   });
   return hits;
 }

@@ -1,0 +1,538 @@
+{
+  "checked": "2026-12-05",
+  "sources": [
+    "https://docs.stripe.com/changelog/2022-11-15/removes-charges-attribute-paymentintent",
+    "https://docs.stripe.com/changelog/basil/2025-03-31/deprecate-subscription-current-period-start-and-end",
+    "https://docs.stripe.com/changelog/basil/2025-03-31/invoice-preview-api-deprecations",
+    "https://docs.stripe.com/changelog/basil/2025-03-31/adds-new-parent-field-to-invoicing-objects",
+    "https://docs.stripe.com/changelog/clover/2025-09-30/remove-redirect-to-checkout",
+    "https://docs.stripe.com/changelog/endive/2026-09-30/remove-payment-method-types-checkout-sessions",
+    "https://docs.stripe.com/changelog?breaking=true",
+    "https://github.com/openai/openai-python/discussions/742",
+    "https://github.com/openai/openai-node/discussions/217",
+    "https://platform.openai.com/docs/deprecations",
+    "https://platform.claude.com/docs/en/api/migration-2026-10-21",
+    "https://shopify.dev/changelog/posts/removed-session-currentsession-staffmemberid-from-pos-ui-extensions-2026-10",
+    "https://shopify.dev/changelog/posts/checkout-apis-will-be-shut-down-april-1-2025",
+    "https://shopify.dev/docs/storefronts/headless/building-with-the-storefront-api/cart/migrate-to-cart-api/migrate-your-app",
+    "https://shopify.dev/changelog/posts/now-available-js-buy-sdk-v30",
+    "https://github.com/twilio/twilio-python/blob/main/UPGRADE.md",
+    "https://github.com/twilio/twilio-node/blob/main/UPGRADE.md",
+    "https://docs.slack.dev/changelog/2024-04-a-better-way-to-upload-files-is-here-to-stay",
+    "https://docs.slack.dev/changelog/2020-01-deprecating-antecedents-to-the-conversations-api",
+    "https://docs.github.com/en/rest/about-the-rest-api/breaking-changes",
+    "https://github.blog/changelog/2024-04-16-deprecation-notice-v3-of-the-artifact-actions/",
+    "https://developers.google.com/photos/support/updates",
+    "https://support.google.com/analytics/answer/11583528?hl=en",
+    "https://developers.google.com/identity/sign-in/web/deprecation-and-sunset",
+    "https://ai.google.dev/gemini-api/docs/libraries",
+    "https://github.com/google-gemini/deprecated-generative-ai-python",
+    "https://developers.facebook.com/docs/instagram-platform/changelog"
+  ],
+  "rules": [
+    {
+      "api": "Stripe",
+      "name": "PaymentIntent.charges removed",
+      "pattern": "payment_?[iI]ntent\\??(?:\\.|->)charges\\b",
+      "languages": [
+        "js",
+        "ts",
+        "py",
+        "rb",
+        "php"
+      ],
+      "since": "2022-11-15",
+      "replacement": "PaymentIntent.latest_charge",
+      "source": "https://docs.stripe.com/changelog/2022-11-15/removes-charges-attribute-paymentintent",
+      "quote": "Removes the charges attribute from the PaymentIntent object",
+      "verified": true
+    },
+    {
+      "api": "Stripe",
+      "name": "Subscription.current_period_start/current_period_end removed",
+      "pattern": "\\bsub(?:scription)?\\??(?:\\.|->)current_period_(?:start|end)\\b|\\bsubscription\\[['\"]current_period_(?:start|end)['\"]\\]",
+      "languages": [
+        "js",
+        "ts",
+        "py",
+        "rb",
+        "php"
+      ],
+      "since": "2025-03-31.basil",
+      "replacement": "subscription.items.data[].current_period_start / current_period_end",
+      "source": "https://docs.stripe.com/changelog/basil/2025-03-31/deprecate-subscription-current-period-start-and-end",
+      "quote": "Adds subscription item-level billing periods and removes subscription-level periods",
+      "verified": true
+    },
+    {
+      "api": "Stripe",
+      "name": "Upcoming Invoice API (GET /v1/invoices/upcoming, upcoming lines) removed",
+      "pattern": "/v1/invoices/upcoming\\b|\\b[iI]nvoices?(?:\\.|->|::)(?:upcoming|upcomingLines|upcoming_lines|retrieveUpcoming)\\s*\\(",
+      "languages": [
+        "js",
+        "ts",
+        "py",
+        "rb",
+        "php"
+      ],
+      "since": "2025-03-31.basil",
+      "replacement": "Create Preview Invoice API",
+      "source": "https://docs.stripe.com/changelog/basil/2025-03-31/invoice-preview-api-deprecations",
+      "quote": "The Upcoming Invoice API methods are no longer available.",
+      "verified": true
+    },
+    {
+      "api": "Stripe",
+      "name": "Invoice.subscription / subscription_details / subscription_proration_date moved under parent",
+      "pattern": "\\binvoice\\??(?:\\.|->)subscription(?:_details|_proration_date)?\\b|\\binvoice\\[['\"]subscription['\"]\\]",
+      "languages": [
+        "js",
+        "ts",
+        "py",
+        "rb",
+        "php"
+      ],
+      "since": "2025-03-31.basil",
+      "replacement": "invoice.parent.subscription_details.subscription (check invoice.parent.type === 'subscription_details')",
+      "source": "https://docs.stripe.com/changelog/basil/2025-03-31/adds-new-parent-field-to-invoicing-objects",
+      "quote": "Replace field references on invoicing objects with their new locations",
+      "verified": true
+    },
+    {
+      "api": "Stripe",
+      "name": "Stripe.js redirectToCheckout removed",
+      "pattern": "\\bredirectToCheckout\\s*\\(",
+      "languages": [
+        "js",
+        "ts"
+      ],
+      "since": "2025-09-30.clover",
+      "replacement": "Redirect to the Checkout Session URL (window.location.href = session.url), or Payment Links / Buy Buttons for client-only integrations",
+      "source": "https://docs.stripe.com/changelog/clover/2025-09-30/remove-redirect-to-checkout",
+      "quote": "Removes support for the redirectToCheckout method",
+      "verified": true
+    },
+    {
+      "api": "Stripe",
+      "name": "payment_method_types request parameter removed (Checkout Sessions; also PaymentIntents/SetupIntents)",
+      "pattern": "\\bpayment_method_types['\"]?\\s*(?:=>|[:=])\\s*\\[",
+      "languages": [
+        "js",
+        "ts",
+        "py",
+        "rb",
+        "php"
+      ],
+      "since": "2026-09-30.endive",
+      "replacement": "Dynamic payment methods, or allowed_payment_method_types / excluded_payment_method_types",
+      "source": "https://docs.stripe.com/changelog/endive/2026-09-30/remove-payment-method-types-checkout-sessions",
+      "quote": "Removes the payment method types parameter from Checkout Sessions",
+      "verified": true
+    },
+    {
+      "api": "OpenAI",
+      "name": "openai-python v1 removed module-level resource classes (openai.ChatCompletion.create etc.)",
+      "pattern": "\\bopenai\\.(?:ChatCompletion|Completion|Embedding|Edit|Image|Audio|File|FineTune|FineTuningJob|Moderation|Model)\\.(?:a?create|list|retrieve|delete|download|cancel|list_events|stream_events|transcribe|translate|create_variation|create_edit)\\b",
+      "languages": [
+        "py"
+      ],
+      "since": "openai-python 1.0.0",
+      "replacement": "client = OpenAI(); client.chat.completions.create(...), client.embeddings.create(...), client.images.generate(...), etc.",
+      "source": "https://github.com/openai/openai-python/discussions/742",
+      "quote": "It's a total rewrite of the library, so many things have changed",
+      "verified": true
+    },
+    {
+      "api": "OpenAI",
+      "name": "openai-python v1 renamed/removed module-level config and error names",
+      "pattern": "\\bopenai\\.(?:api_base|api_type|api_version|api_key_path|proxy|verify_ssl_certs|requestssession|aiosession)\\s*=(?!=)|\\bopenai\\.(?:error\\.)?InvalidRequestError\\b",
+      "languages": [
+        "py"
+      ],
+      "since": "openai-python 1.0.0",
+      "replacement": "openai.base_url / client constructor options (AzureOpenAI for api_version); openai.BadRequestError",
+      "source": "https://github.com/openai/openai-python/discussions/742",
+      "quote": "openai.InvalidRequestError -> openai.BadRequestError",
+      "verified": false
+    },
+    {
+      "api": "OpenAI",
+      "name": "openai-node v4 removed OpenAIApi/Configuration and create* methods",
+      "pattern": "\\bnew\\s+OpenAIApi\\s*\\(|\\bopenai\\.(?:createChatCompletion|createCompletion|createEmbedding|createImage|createImageEdit|createImageVariation|createTranscription|createTranslation|createModeration|createEdit)\\s*\\(",
+      "languages": [
+        "js",
+        "ts"
+      ],
+      "since": "openai-node 4.0.0",
+      "replacement": "new OpenAI({ apiKey }); openai.chat.completions.create(...), openai.embeddings.create(...), openai.images.generate(...); responses are no longer wrapped in .data",
+      "source": "https://github.com/openai/openai-node/discussions/217",
+      "quote": "v4 is a complete rewrite of the SDK.",
+      "verified": true
+    },
+    {
+      "api": "OpenAI",
+      "name": "Assistants API shut down",
+      "pattern": "\\bbeta\\.(?:assistants|threads)\\b|/v1/(?:assistants|threads)\\b",
+      "languages": [
+        "js",
+        "ts",
+        "py",
+        "rb",
+        "php",
+        "go",
+        "java",
+        "cs"
+      ],
+      "since": "2026-08-26",
+      "replacement": "Responses API and Conversations API",
+      "source": "https://platform.openai.com/docs/deprecations",
+      "quote": "The Assistants API notice followed the release of the Responses API in March 2025",
+      "verified": true
+    },
+    {
+      "api": "OpenAI",
+      "name": "Realtime API beta header OpenAI-Beta: realtime=v1 shut down",
+      "pattern": "realtime=v1\\b",
+      "languages": [
+        "js",
+        "ts",
+        "py",
+        "rb",
+        "php",
+        "go",
+        "java",
+        "cs"
+      ],
+      "since": "2026-05-12",
+      "replacement": "Realtime API GA interface (remove the beta header; see Realtime beta-to-GA migration guide)",
+      "source": "https://platform.openai.com/docs/deprecations",
+      "quote": "OpenAI-Beta: realtime=v1",
+      "verified": true
+    },
+    {
+      "api": "Anthropic",
+      "name": "Messages API sampling parameters temperature/top_p/top_k removed",
+      "pattern": "\\bmessages\\.(?:create|stream|count_tokens|countTokens)\\s*\\(.*\\b(?:temperature|top_p|top_k)\\b",
+      "languages": [
+        "js",
+        "ts",
+        "py",
+        "rb",
+        "php"
+      ],
+      "since": "API version 2026-10-21",
+      "replacement": "Omit temperature/top_p/top_k (requests sample with defaults); use prompting to guide behavior",
+      "source": "https://platform.claude.com/docs/en/api/migration-2026-10-21",
+      "quote": "Sampling parameters are removed",
+      "verified": true
+    },
+    {
+      "api": "Anthropic",
+      "name": "Text Completions API removed from TypeScript/Go/Java/Ruby SDKs",
+      "pattern": "\\banthropic\\.completions\\.create\\s*\\(|\\\\n\\\\nHuman:",
+      "languages": [
+        "js",
+        "ts",
+        "rb",
+        "go",
+        "java"
+      ],
+      "since": "@anthropic-ai/sdk 1.0.0; anthropic (Ruby) 2.0.0; anthropic-sdk-go v2.0.0; anthropic-java 3.0.0",
+      "replacement": "Messages API (client.messages.create)",
+      "source": "https://platform.claude.com/docs/en/api/migration-2026-10-21",
+      "quote": "The legacy Text Completions API is removed from the TypeScript, Go, Java, and Ruby SDKs and from the CLI.",
+      "verified": true
+    },
+    {
+      "api": "Anthropic",
+      "name": "Tool runner client-side compaction option removed (compactionControl / compaction_control)",
+      "pattern": "\\bcompactionControl\\b|\\bcompaction_control:",
+      "languages": [
+        "js",
+        "ts",
+        "rb"
+      ],
+      "since": "@anthropic-ai/sdk 1.0.0; anthropic (Ruby) 2.0.0",
+      "replacement": "Server-side compaction: betas ['compact-2026-01-12'] + context_management.edits [{ type: 'compact_20260112', trigger: ... }]",
+      "source": "https://platform.claude.com/docs/en/api/migration-2026-10-21",
+      "quote": "Client-side compaction in the tool runner is removed in favor of server-side compaction",
+      "verified": true
+    },
+    {
+      "api": "Shopify",
+      "name": "POS UI Extensions session.currentSession.staffMemberId removed",
+      "pattern": "\\bcurrentSession\\??\\.staffMemberId\\b",
+      "languages": [
+        "js",
+        "ts"
+      ],
+      "since": "2026-10",
+      "replacement": "session.staffMember.value?.id (or subscribe to session.staffMember)",
+      "source": "https://shopify.dev/changelog/posts/removed-session-currentsession-staffmemberid-from-pos-ui-extensions-2026-10",
+      "quote": "the static session.currentSession.staffMemberId field has been removed from the POS UI Extensions Session API",
+      "verified": true
+    },
+    {
+      "api": "Shopify",
+      "name": "Storefront API Checkout mutations shut down",
+      "pattern": "\\bcheckout(?:Create|LineItemsReplace|DiscountCodeApplyV2|ShippingAddressUpdateV2|CustomerAssociateV2|UserErrors)\\b",
+      "languages": [
+        "js",
+        "ts",
+        "py",
+        "rb",
+        "php"
+      ],
+      "since": "2025-04 (shut off 2025-04-01)",
+      "replacement": "Storefront Cart API (cartCreate, cartLinesUpdate, cartLinesAdd, cartDiscountCodesUpdate, cartBuyerIdentityUpdate; userErrors) or Checkout Sheet Kit",
+      "source": "https://shopify.dev/changelog/posts/checkout-apis-will-be-shut-down-april-1-2025",
+      "quote": "Customers will not be able to create or complete checkouts using the deprecated Checkout APIs after the deadline.",
+      "verified": true
+    },
+    {
+      "api": "Twilio",
+      "name": "IpMessagingGrant removed from access token helpers",
+      "pattern": "\\bIpMessagingGrant\\b",
+      "languages": [
+        "js",
+        "ts",
+        "py"
+      ],
+      "since": "twilio-node 4.0.0; twilio-python 8.0.0",
+      "replacement": "Not stated in the upgrade guide (see notes)",
+      "source": "https://github.com/twilio/twilio-python/blob/main/UPGRADE.md",
+      "quote": "IpMessagingGrant has been removed",
+      "verified": true
+    },
+    {
+      "api": "Twilio",
+      "name": "TwiML Say.ssml* and Refer.referSip helper methods deleted",
+      "pattern": "\\.ssml(?:Break|Emphasis|Lang|P|Phoneme|Prosody|S|SayAs|Sub|W)\\s*\\(|\\.ssml_(?:break|emphasis|lang|p|phoneme|prosody|s|say_as|sub|w)\\s*\\(|\\.refer(?:Sip|_sip)\\s*\\(",
+      "languages": [
+        "js",
+        "ts",
+        "py"
+      ],
+      "since": "twilio-node 4.0.0; twilio-python 8.0.0",
+      "replacement": "Say.break()/break_(), Say.emphasis(), Say.lang(), Say.p(), Say.phoneme(), Say.prosody(), Say.s(), Say.sayAs()/say_as(), Say.sub(), Say.w(); Refer.sip()",
+      "source": "https://github.com/twilio/twilio-python/blob/main/UPGRADE.md",
+      "quote": "Deletion of TwiML Voice Deprecated Methods",
+      "verified": true
+    },
+    {
+      "api": "Slack",
+      "name": "files.upload Web API method sunset",
+      "pattern": "\\bfiles[._]upload\\b",
+      "languages": [
+        "js",
+        "ts",
+        "py",
+        "rb",
+        "php",
+        "go",
+        "java"
+      ],
+      "since": "2025-11-12",
+      "replacement": "files.getUploadURLExternal + files.completeUploadExternal (SDK: uploadV2 / files_upload_v2)",
+      "source": "https://docs.slack.dev/changelog/2024-04-a-better-way-to-upload-files-is-here-to-stay",
+      "quote": "The files.upload method is retiring, to be replaced by sequenced Web API methods",
+      "verified": true
+    },
+    {
+      "api": "Slack",
+      "name": "channels.* / groups.* / im.* / mpim.* Web API methods retired",
+      "pattern": "\\b(?:client|slack|web|bot)\\.(?:channels|groups|mpim|im)[._](?:history|list|info|create|archive|unarchive|invite|join|kick|leave|mark|rename|replies|setPurpose|setTopic|open|close)\\b|['\"](?:channels|groups|mpim|im)\\.(?:history|list|info|create|archive|unarchive|invite|join|kick|leave|mark|rename|replies|setPurpose|setTopic|open|close)['\"]",
+      "languages": [
+        "js",
+        "ts",
+        "py",
+        "rb",
+        "php",
+        "go",
+        "java"
+      ],
+      "since": "2021-02-24",
+      "replacement": "conversations.* equivalents (conversations.history, conversations.list, conversations.info, conversations.open, ...)",
+      "source": "https://docs.slack.dev/changelog/2020-01-deprecating-antecedents-to-the-conversations-api",
+      "quote": "these methods will retire and cease functioning",
+      "verified": true
+    },
+    {
+      "api": "GitHub",
+      "name": "GET /rate_limit top-level rate property removed",
+      "pattern": "\\.data\\.rate\\.(?:remaining|limit|reset|used)\\b|\\[['\"]rate['\"]\\]\\[['\"](?:remaining|limit|reset|used)['\"]\\]",
+      "languages": [
+        "js",
+        "ts",
+        "py",
+        "rb",
+        "php"
+      ],
+      "since": "REST API version 2026-03-10",
+      "replacement": "resources.core",
+      "source": "https://docs.github.com/en/rest/about-the-rest-api/breaking-changes",
+      "quote": "Remove deprecated rate property from rate limit endpoint",
+      "verified": true
+    },
+    {
+      "api": "GitHub",
+      "name": "Pull request merge_commit_sha field removed",
+      "pattern": "\\bmerge_commit_sha\\b",
+      "languages": [
+        "js",
+        "ts",
+        "py",
+        "rb",
+        "php",
+        "go",
+        "java",
+        "yml"
+      ],
+      "since": "REST API version 2026-03-10",
+      "replacement": "No direct replacement listed on the breaking-changes page (see notes)",
+      "source": "https://docs.github.com/en/rest/about-the-rest-api/breaking-changes",
+      "quote": "Remove merge_commit_sha field from pull request responses",
+      "verified": true
+    },
+    {
+      "api": "GitHub",
+      "name": "Singular assignee field removed from Issue and Pull Request endpoints",
+      "pattern": "\\b(?:issue|pull_request|pullRequest|pr)\\??\\.assignee\\??\\.login\\b",
+      "languages": [
+        "js",
+        "ts",
+        "py",
+        "rb",
+        "php",
+        "yml"
+      ],
+      "since": "REST API version 2026-03-10",
+      "replacement": "assignees array",
+      "source": "https://docs.github.com/en/rest/about-the-rest-api/breaking-changes",
+      "quote": "Remove deprecated singular \"assignee\" field from Issue and Pull Request endpoints",
+      "verified": false
+    },
+    {
+      "api": "GitHub",
+      "name": "actions/upload-artifact and actions/download-artifact v1-v3 no longer usable",
+      "pattern": "\\bactions/(?:upload|download)-artifact@v[1-3]\\b",
+      "languages": [
+        "yml"
+      ],
+      "since": "2025-01-30",
+      "replacement": "actions/upload-artifact@v4 / actions/download-artifact@v4",
+      "source": "https://github.blog/changelog/2024-04-16-deprecation-notice-v3-of-the-artifact-actions/",
+      "quote": "GitHub Actions customers will no longer be able to use v3 of actions/upload-artifact or actions/download-artifact",
+      "verified": true
+    },
+    {
+      "api": "Google",
+      "name": "Google Photos Library API scopes photoslibrary, photoslibrary.readonly, photoslibrary.sharing removed",
+      "pattern": "auth/photoslibrary(?:\\.readonly|\\.sharing)?(?![\\w.])",
+      "languages": [
+        "js",
+        "ts",
+        "py",
+        "rb",
+        "php",
+        "go",
+        "java",
+        "cs"
+      ],
+      "since": "2025-03-31",
+      "replacement": "Google Photos Picker API; photoslibrary.appendonly, photoslibrary.readonly.appcreateddata, photoslibrary.edit.appcreateddata",
+      "source": "https://developers.google.com/photos/support/updates",
+      "quote": "the following scopes will be removed from the Library API after March 31, 2025",
+      "verified": true
+    },
+    {
+      "api": "Google",
+      "name": "Google Photos shared albums methods (sharedAlbums.*, albums.share/unshare) removed",
+      "pattern": "\\bsharedAlbums\\b|/albums/[^/'\"\\s]+:(?:un)?share\\b",
+      "languages": [
+        "js",
+        "ts",
+        "py",
+        "rb",
+        "php",
+        "go",
+        "java",
+        "cs"
+      ],
+      "since": "2025-03-31",
+      "replacement": "None; direct users to the Google Photos app to manage sharing",
+      "source": "https://developers.google.com/photos/support/updates",
+      "quote": "These methods will no longer be available.",
+      "verified": true
+    },
+    {
+      "api": "Google",
+      "name": "Universal Analytics (UA- property IDs) shut down",
+      "pattern": "['\"]UA-\\d{4,10}-\\d{1,4}['\"]",
+      "languages": [
+        "js",
+        "ts",
+        "py",
+        "rb",
+        "php"
+      ],
+      "since": "2023-07-01 (stopped processing hits); data/API access ended 2024-07-01",
+      "replacement": "Google Analytics 4 property (G- measurement ID)",
+      "source": "https://support.google.com/analytics/answer/11583528?hl=en",
+      "quote": "Standard Universal Analytics properties stopped processing hits",
+      "verified": true
+    },
+    {
+      "api": "Meta",
+      "name": "Instagram API with Instagram Login legacy business_* scope values",
+      "pattern": "\\bbusiness_(?:basic|content_publish|manage_comments|manage_messages)\\b",
+      "languages": [
+        "js",
+        "ts",
+        "py",
+        "rb",
+        "php"
+      ],
+      "since": "2025-01-27",
+      "replacement": "instagram_business_basic, instagram_business_content_publish, instagram_business_manage_comments, instagram_business_manage_messages",
+      "source": "https://developers.facebook.com/docs/instagram-platform/changelog",
+      "quote": "the old scope values will be deprecated on January 27, 2025",
+      "verified": false
+    },
+    {
+      "api": "Meta",
+      "name": "Instagram media/user insights impressions metric deprecated",
+      "pattern": "\\bmetric['\"]?\\s*[=:]\\s*['\"]?[\\w,]*\\bimpressions\\b",
+      "languages": [
+        "js",
+        "ts",
+        "py",
+        "rb",
+        "php"
+      ],
+      "since": "Graph API v22.0 (all versions 2025-04-21)",
+      "replacement": "views metric",
+      "source": "https://developers.facebook.com/docs/instagram-platform/changelog",
+      "quote": "impressions on media and user insights",
+      "verified": false
+    },
+    {
+      "api": "Meta",
+      "name": "Instagram content publishing media_type VIDEO no longer supported",
+      "pattern": "\\bmedia_type['\"]?\\s*(?:=>|[:=])\\s*['\"]VIDEO['\"]|\\bmedia_type=VIDEO\\b",
+      "languages": [
+        "js",
+        "ts",
+        "py",
+        "rb",
+        "php"
+      ],
+      "since": "2023-11-09",
+      "replacement": "media_type REELS",
+      "source": "https://developers.facebook.com/docs/instagram-platform/changelog",
+      "quote": "Beginning November 9, 2023, the VIDEO value for media_type will no longer be supported.",
+      "verified": false
+    }
+  ],
+  "notes": "All pages were fetched live on 2026-12-05. Quotes are verbatim page text with inline-code backticks/markdown stripped. Patterns are single-line (the scanner matches line by line). Caveats: (1) Stripe removals only bite when the integration is pinned to (or upgrades to) the listed API version; payment_method_types was also removed from PaymentIntents/SetupIntents in 2026-08-26.dahlia per the Stripe changelog index; the Upcoming Invoice pattern also matches stripe-node's retrieveUpcoming name, which is not printed on the changelog page itself. (2) OpenAI openai-node v3 responses were wrapped in .data (e.g. completion.data.choices); a .data.choices rule was left out because axios-based raw REST calls legitimately use that shape. /v1/edits shut down 2024-01-04 (no rule) and OpenAI-Beta: assistants=v1 shut down 2024-12-18 (superseded by the Assistants API rule); both are on the deprecations page. (3) Anthropic: the sampling-parameter rule only catches temperature/top_p/top_k on the same line as messages.create/stream; the Text Completions removal does NOT apply to the Python, C# or PHP SDKs per the guide; Admin API renames in 2026-10-21 (roles->role_ids, group_id->rbac_group_id, name->display_name, group_type->group.type, workspace_id->scope, actor.email->actor.email_address) were not given rules because the field names are too generic to regex safely. (4) Shopify: Storefront Checkout mutation names in the pattern are only those shown on the migrate-your-app page; other checkout* mutations were not verified. REST Checkout endpoints were not given a rule because the still-supported Abandoned checkouts resource shares the /checkouts path. JS Buy SDK below v3.0 stopped working for purchases after July 1, 2025 per Shopify, but the .checkout interface is too generic to regex. ProductInput.variants/options removal (2024-04) is confirmed only via Shopify community posts; the official 'Deprecation timelines related to new GraphQL product APIs' changelog URL returned 404 when fetched, so no rule. (5) Twilio: the upgrade guides do not name a replacement for IpMessagingGrant. TaskRouter workers('WK...').cumulativeStatistics()/realTimeStatistics() no longer accept a WorkerSid (twilio-node 4 / twilio-python 8) - omitted to stay within 30 rules. (6) GitHub: the 2026-03-10 removals apply only to requests sending X-GitHub-Api-Version: 2026-03-10; per the page, the previous version (2022-11-28) stays supported for at least 24 months after a new version's release. The page gives no replacement for merge_commit_sha. Also removed in 2026-03-10 but not ruled: use_squash_pr_title_as_default (replaced by squash_merge_commit_title), has_downloads, hub_url, authorizations_url, team-create permission. (7) Google: the Google Sign-In JS library (gapi.auth2) is deprecated since 2023-03-31 but its sunset date is 'To be determined', so it is not a removal and has no rule. The google-generativeai / @google/generative-ai SDKs are deprecated and support ended November 30, 2025, but they are listed as 'Not actively maintained' rather than removed, so no rule (replacement: google-genai / @google/genai). (8) Meta: developers.facebook.com blocked direct fetch; the Instagram Platform changelog was retrieved via a Firecrawl scrape of the official URL. Instagram Basic Display API was turned off 2024-12-04 (all requests error), but no endpoint/identifier unique to Basic Display is printed on the changelog, so no rule. The IG video_views media metric (v21.0+, all versions 2025-01-08) and profile_views/website_clicks etc. user metrics were also deprecated but are not ruled. The impressions rule may also catch non-Instagram code that passes metric=impressions."
+}

@@ -94,12 +94,17 @@ function apiHits(line) {
   }
   return out;
 }
-function fieldHits(line) {
+let lastText, lastNeeds;
+const mentions = (needs, text) => { if (text !== lastText) lastText = text, lastNeeds = new Map(); if (!lastNeeds.has(needs)) lastNeeds.set(needs, new RegExp(needs, "i").test(text)); return lastNeeds.get(needs); };
+function fieldHits(line, text) {
   const out = [];
   for (const f of DATA.fields) {
-    if (!(re(f.pattern) && re(f.pattern).test(line))) continue;
-    out.push({ category: "Removed APIs", provider: f.api, id: f.name, date: /^\d{4}-\d\d-\d\d$/.test(f.since) ? f.since : null, effect: "fails", replacement: f.replacement, source: f.source,
-      tier: "breaks", message: `${f.name} (${f.api}, since ${f.since}). Use ${f.replacement}.` });
+    if (!(re(f.pattern) && re(f.pattern).test(line)) || (f.needs && text != null && !mentions(f.needs, text))) continue;
+    const shut = f.kind === "shutdown";
+    out.push({ category: "Removed APIs", provider: f.api, id: f.name, date: f.date, effect: shut ? "fails" : "unsupported", replacement: f.replacement, source: f.source,
+      tier: shut ? "breaks" : "eol",
+      message: shut ? `${f.api} shut this down on ${f.date ?? f.since}; calls fail now. Use ${f.replacement}.`
+                    : `${f.api} removed this in ${f.since}. It keeps working while you stay on an older version and breaks when you upgrade. Use ${f.replacement}.` });
   }
   return out;
 }
@@ -107,7 +112,7 @@ const CODE = /\.(py|js|mjs|cjs|jsx|ts|tsx|mts|cts|rb|php|go|java|kt|cs)$/i;
 
 export const CHECK_FILES = [WORKFLOW, INFRA, /(^|\/)Dockerfile[^/]*$|\.dockerfile$/i, /(^|\/)\.(nvmrc|node-version|python-version|ruby-version|tool-versions)$/];
 
-export function checkLine(path, line) {
+export function checkLine(path, line, text) {
   const out = [];
   for (const r of RUNTIME_LINE) {
     if (!r.file.test(path)) continue;
@@ -118,7 +123,7 @@ export function checkLine(path, line) {
   if (WORKFLOW.test(path)) out.push(...actionHits(line));
   if (INFRA.test(path)) out.push(...cloudHits(line));
   if (CODE.test(path) || INFRA.test(path)) out.push(...apiHits(line));
-  if (CODE.test(path)) out.push(...fieldHits(line));
+  if (CODE.test(path)) out.push(...fieldHits(line, text));
   return out;
 }
 
