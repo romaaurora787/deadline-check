@@ -130,6 +130,8 @@ assert.deepEqual(T("a.py", 'self.name = "o3"\nmodel_name = "gpt-5"'), ["o3:break
 assert.deepEqual(T("models.rs", 'ModelSpec {\n    name: "gemini-2.0-flash".into(),\n    display_name: "Gemini 2.0 Flash".into(),\n}'), ["gemini-2.0-flash:breaks"]); // has its own display field, so name is the ID
 // UNQUOTED_CODE: the unquoted value branch is for config files only
 assert.deepEqual(T("cli.ts", "  OpenAI:     gpt-5, gpt-5-mini, o3"), []);
+assert.deepEqual(T("package.json", '    "evalGpt": "yarn eval -- --model=gpt-5-mini --prompt=x",'), ["gpt-5-mini:breaks"]); // a CLI flag is a call
+assert.deepEqual(T("run.py", 'subprocess.run("agent --model=o3 --fast", shell=True)'), ["o3:breaks"]);
 assert.deepEqual(T("Dockerfile", "ENV OPENAI_MODEL=o3"), ["o3:breaks"]);
 assert.deepEqual(T(".env.example", "MODEL=gpt-5 # default"), ["gpt-5:breaks"]);
 // PREFIX: a bracket that also holds "gpt-"-style prefixes, or a startswith((...)) tuple

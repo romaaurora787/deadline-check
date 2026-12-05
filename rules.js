@@ -100,8 +100,9 @@ const META = /(?<![\w.$-])["']?(name|label|display_?name|title|description|versi
 // Why a quoted/unquoted ID match is not a call: "skip" drops it, a listedWhy string down-tiers it.
 function judge(m, code, config, lit) {
   const quoted = m[1] !== undefined;
-  if (!quoted) return config ? null : "skip";
   const before = code.slice(0, m.index), after = code.slice(m.index + m[0].length).replace(/^\\?["'`]/, "");
+  // unquoted: config files, or a command-line flag anywhere ("yarn eval --model=gpt-5" in package.json scripts)
+  if (!quoted) return config || (/--[\w-]+$/.test(before) && m[0][0] === "=") ? null : "skip";
   if (/^\s*(?::(?!:)|=>)/.test(after) && !/\?\s*$/.test(before)) return "skip";                   // KEY: "gpt-5": {...}
   if (/(?:\b(?:case|when)|[!=]==?)\s*$/.test(before) || /^\s*[!=]==?/.test(after)) return "skip";  // CMP: == "o3", case "o3":
   if (lit?.prefix) return "skip";                                                                  // PREFIX: ("gpt-", "o3")
