@@ -123,7 +123,9 @@ assert.deepEqual(at("local-requirements.txt", "Django==4.2.24"), ["Frameworks|Dj
 assert.deepEqual(at("requirements.txt", "django>=4.2"), []);                                     // lower bound
 assert.deepEqual(at("requirements.txt", "django~=4.2"), []);                                     // two-part ~= allows newer minors
 assert.deepEqual(at("requirements.txt", "# Django==4.2.7"), []);                                 // comment
-assert.deepEqual(at("pyproject.toml", 'django = "^5.1.0"'), ["Frameworks|Django 5.1|eol"]);
+assert.deepEqual(at("pyproject.toml", 'django = "5.1.4"'), ["Frameworks|Django 5.1|eol"]);       // Poetry bare version = exact
+assert.deepEqual(at("pyproject.toml", 'django = "^5.1.0"'), []);                                 // caret allows 5.2 LTS
+assert.deepEqual(at("pyproject.toml", '"Django~=5.1.3",'), ["Frameworks|Django 5.1|eol"]);
 assert.deepEqual(at("Pipfile", 'django = "==4.2"'), ["Frameworks|Django 4.2|eol"]);
 assert.deepEqual(at("Gemfile.lock", "    rails (7.1.3)"), ["Frameworks|Rails 7.1|eol"]);
 assert.deepEqual(at("Gemfile", "gem 'rails', '~> 7.0.4'"), ["Frameworks|Rails 7.0|eol"]);

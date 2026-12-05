@@ -222,7 +222,9 @@ function frameworkHits(path, line, text) {
   if (REQ_TXT.test(path) || PY_META.test(path)) {
     let v = line.match(/^\s*[Dd]jango\s*(?:\[[^\]]*\])?\s*==\s*(\d+\.\d+)/)?.[1]
          ?? line.match(/^\s*[Dd]jango\s*(?:\[[^\]]*\])?\s*~=\s*(\d+\.\d+)\.\d+/)?.[1]; // ~= needs 3 parts
-    if (!v && PY_META.test(path)) v = line.match(/["']?[Dd]jango["']?\s*(?:=\s*)?["'](?:==|\^|~=)?\s*(\d+\.\d+)(?:\.\d+)?["']/)?.[1];
+    if (!v && PY_META.test(path)) v = line.match(/["']?[Dd]jango["']?\s*(?:=\s*)?["'](?:==)?\s*(\d+\.\d+)(?:\.\d+)?["']/)?.[1]
+      ?? line.match(/["']?[Dd]jango["']?\s*(?:=\s*)?["']~=\s*(\d+\.\d+)\.\d+["']/)?.[1] // ^X.Y allows newer minors
+      ?? line.match(/["'][Dd]jango\s*(?:\[[^\]]*\])?\s*(?:==\s*(\d+\.\d+)|~=\s*(\d+\.\d+)\.\d+)[\d.*]*["']/)?.slice(1).find(Boolean); // PEP 621 "Django==4.2.7"
     eol(fwHit(fwEntry("django", v)), out);
   } else if (/(^|\/)Gemfile\.lock$/.test(path)) {
     eol(fwHit(fwEntry("rails", line.match(/^ {4}rails \((\d+\.\d+)\./)?.[1])), out);
