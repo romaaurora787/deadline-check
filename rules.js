@@ -35,11 +35,18 @@ for (const [date, ids, replacement, manual] of TABLE)
   for (const id of ids) RULES.set(id, { id, date, replacement, manual: !!manual, tier: date === "2026-12-11" ? "breaks" : "upcoming" });
 for (const id of ALIASES) RULES.set(id, { id, date: null, replacement: "pin a current model", manual: false, tier: "alias" });
 
-// An ID counts only right after a quote, or after `=` / `:` (env, YAML, TOML), and must
-// end at a quote, space, comma or line end. So "gpt-5" hits, while "gpt-5.1",
-// "gpt-5-mini", "openai/gpt-5" and a variable called o3 are not read as gpt-5 / o3.
+// An ID counts when it is a whole quoted string ("gpt-5", 'o3', \"o3\" in .ipynb JSON), or an
+// unquoted value after `=` / `:` (env, YAML, TOML) ending at a space, comma, bracket or line end.
+// So "gpt-5" hits, while "gpt-5.1", "gpt-5-mini", "openai/gpt-5", "o3 is a model" (prose) and
+// a variable called o3 do not. Prefix checks (startsWith("o3"), hasPrefix("o3")) name a model
+// family, not a call, so they are skipped.
+// ponytail: a tuple prefix check like startswith(("o1", "o3")) still hits on the second item.
+export const matcher = ids => {
+  const alt = ids.join("|");
+  return new RegExp(`(?<!(?:[Ww]ith|[Pp]refix)\\(\\s*)(?:(["'\`])(${alt})(?=\\\\?\\1)|[=:]\\s*(${alt})(?=[\\s,;)\\]}]|$))`, "gm");
+};
 const ids = [...RULES.keys()].sort((a, b) => b.length - a.length).map(s => s.replace(/[.]/g, "\\."));
-const PATTERN = new RegExp(`(?:["'\`]|[=:]\\s*)(${ids.join("|")})(?=["'\`\\s,;)\\]}\\\\]|$)`, "gm");
+const PATTERN = matcher(ids);
 
 export const EXTENSIONS = /\.(py|ipynb|js|mjs|cjs|jsx|ts|tsx|mts|cts|go|rb|java|kt|cs|php|rs|swift|ya?ml|json|toml|ini|cfg|env|env\.example|env\.sample)$/i;
 export const SKIP_DIRS = /(^|\/)(node_modules|vendor|dist|build|\.next|\.venv|venv|site-packages|__pycache__|\.git)\//;
@@ -52,7 +59,7 @@ export function scanText(path, text) {
   const lines = text.split("\n");
   lines.forEach((line, i) => {
     if (line.length > 2000) return; // ponytail: minified/data lines skipped, they are not hand-written calls
-    for (const m of line.matchAll(PATTERN)) hits.push({ path, line: i + 1, snippet: line.trim().slice(0, 160), ...RULES.get(m[1]) });
+    for (const m of line.matchAll(PATTERN)) hits.push({ path, line: i + 1, snippet: line.trim().slice(0, 160), ...RULES.get(m[2] ?? m[3]) });
   });
   return hits;
 }

@@ -4,12 +4,11 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { scanText, SOURCE } from "./rules.js";
+import { scanText, matcher, SOURCE } from "./rules.js";
 import { collectHits } from "./scan.mjs";
 
-const esc = s => s.replace(/[.]/g, "\\.");
-// Same quote/boundary rule as rules.js PATTERN, restricted to one ID.
-const boundary = id => new RegExp(`(["'\`]|[=:]\\s*)(${esc(id)})(?=["'\`\\s,;)\\]}\\\\]|$)`, "g");
+// Same rule as the scanner, restricted to one ID.
+const boundary = id => matcher([id.replace(/[.]/g, "\\.")]);
 
 export function fix(dir) {
   const before = collectHits(dir);
@@ -28,7 +27,7 @@ export function fix(dir) {
     const lines = readFileSync(file, "utf8").split("\n");
     for (const h of hits) {
       const oldLine = lines[h.line - 1];
-      const newLine = oldLine.replace(boundary(h.id), (m, pre) => pre + h.replacement);
+      const newLine = oldLine.replace(boundary(h.id), m => m.replace(h.id, h.replacement));
       if (newLine === oldLine) continue;
       lines[h.line - 1] = newLine;
       changes.push({ path: h.path, line: h.line, id: h.id, replacement: h.replacement });

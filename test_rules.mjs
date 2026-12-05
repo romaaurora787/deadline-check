@@ -19,6 +19,10 @@ assert.equal(scanText("x", 'm = "gpt-5-pro"')[0].manual, true);
 assert.deepEqual(ids('["o3", "gpt-5-nano"]'), ["o3", "gpt-5-nano"]);
 assert.deepEqual(ids('    "client.chat(model=\\"o3\\")\\n",'), ["o3"]);   // .ipynb JSON
 assert.equal(scanText("a.py", '\n\nx = "o3"')[0].line, 3);
+assert.deepEqual(ids('if lower.startsWith("o3") || low.hasPrefix("o3")'), []);  // family prefix check
+assert.deepEqual(ids('description="o3 is a well-rounded model"'), []);        // prose
+assert.deepEqual(ids("model: gpt-5 # default"), ["gpt-5"]);
+assert.deepEqual(ids("model=`gpt-5`"), ["gpt-5"]);
 
 assert.ok(scannable("src/app.ts") && scannable(".env.example") && scannable("cfg/app.yaml"));
 assert.ok(!scannable("node_modules/a/b.js") && !scannable("package-lock.json") && !scannable("README.md"));
