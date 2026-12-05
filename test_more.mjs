@@ -145,3 +145,17 @@ assert.deepEqual(rm("a.js", "const k = new google.maps.KmlLayer(url);"),
 assert.deepEqual(rm("a.js", "const m = new google.maps.Marker({ position });"), []);              // still live API
 assert.deepEqual(rm("a.js", "const k = new KmlLayer(url);"), []);                                // no google.* reference
 console.log("more google maps ok");
+
+// --- Vendor JDK images and pins ----------------------------------------------------------------------
+assert.deepEqual(at("Dockerfile", "FROM eclipse-temurin:24-jre"), ["Runtimes|Temurin 24|eol"]);
+assert.deepEqual(at("Dockerfile", "FROM container-registry.oracle.com/java/jdk:17"), ["Runtimes|Oracle JDK 17|eol"]);
+assert.match(scanText("Dockerfile", "FROM container-registry.oracle.com/java/jdk:17")[0].message, /Oracle Premier Support for JDK 17 ended on 2026-09-30/);
+assert.deepEqual(at("Dockerfile", "FROM mcr.microsoft.com/openjdk/jdk:21-ubuntu"), []);           // not in data
+assert.deepEqual(at("Dockerfile", "FROM container-registry.oracle.com/java/openjdk:17"), []);    // openjdk not covered
+assert.deepEqual(at("Dockerfile", "FROM eclipse-temurin:17-jdk"), []);                            // supported (eol 2029)
+assert.deepEqual(at("Dockerfile", "FROM openjdk:17"), []);                                        // no vendor data
+assert.deepEqual(at(".sdkmanrc", "java=24.0.2-tem"), ["Runtimes|Temurin 24|eol"]);
+assert.deepEqual(at(".tool-versions", "java temurin-26"), ["Runtimes|Temurin 26|eol"]);
+assert.deepEqual(at("Dockerfile", "# FROM eclipse-temurin:24"), []);                              // comment
+assert.ok(scannable(".sdkmanrc"));
+console.log("more jdks ok");

@@ -1,0 +1,151 @@
+{
+  "checked": "2026-12-05",
+  "sources": [
+    "https://www.oracle.com/java/technologies/java-se-support-roadmap.html",
+    "https://learn.microsoft.com/en-us/java/openjdk/support",
+    "https://adoptium.net/support/"
+  ],
+  "jdks": [
+    {
+      "vendor": "oracle-jdk",
+      "id": "8",
+      "eol": "2022-03-31",
+      "date_kind": "premier_end",
+      "date_precision": "month",
+      "tags": [
+        "container-registry.oracle.com/java/jdk:8"
+      ],
+      "replacement": "Java 21 or 25",
+      "source": "https://www.oracle.com/java/technologies/java-se-support-roadmap.html",
+      "quote": "8 (lts) march 2014 march 2022 december 2030",
+      "verified": true
+    },
+    {
+      "vendor": "oracle-jdk",
+      "id": "11",
+      "eol": "2023-09-30",
+      "date_kind": "premier_end",
+      "date_precision": "month",
+      "tags": [
+        "container-registry.oracle.com/java/jdk:11"
+      ],
+      "replacement": "Java 21 or 25",
+      "source": "https://www.oracle.com/java/technologies/java-se-support-roadmap.html",
+      "quote": "11 (lts) september 2018 september 2023 january 2032",
+      "verified": true
+    },
+    {
+      "vendor": "oracle-jdk",
+      "id": "17",
+      "eol": "2026-09-30",
+      "date_kind": "premier_end",
+      "date_precision": "month",
+      "tags": [
+        "container-registry.oracle.com/java/jdk:17"
+      ],
+      "replacement": "Java 21 or 25",
+      "source": "https://www.oracle.com/java/technologies/java-se-support-roadmap.html",
+      "quote": "17 (lts) september 2021 september 2026 september 2029",
+      "verified": true
+    },
+    {
+      "vendor": "microsoft-openjdk",
+      "id": "11",
+      "eol": "2027-09-30",
+      "date_kind": "eol",
+      "date_precision": "month",
+      "tags": [
+        "mcr.microsoft.com/openjdk/jdk:11-*"
+      ],
+      "replacement": "Java 21 or 25",
+      "source": "https://learn.microsoft.com/en-us/java/openjdk/support",
+      "quote": "openjdk 11 lts may 2021 september 2018 september 2027",
+      "verified": true
+    },
+    {
+      "vendor": "microsoft-openjdk",
+      "id": "17",
+      "eol": "2027-09-30",
+      "date_kind": "eol",
+      "date_precision": "month",
+      "tags": [
+        "mcr.microsoft.com/openjdk/jdk:17-*"
+      ],
+      "replacement": "Java 21 or 25",
+      "source": "https://learn.microsoft.com/en-us/java/openjdk/support",
+      "quote": "openjdk 17 lts september 2021 september 2021 september 2027",
+      "verified": true
+    },
+    {
+      "vendor": "temurin",
+      "id": "24",
+      "eol": "2025-09-30",
+      "date_kind": "eol",
+      "date_precision": "month",
+      "tags": [
+        "eclipse-temurin:24*"
+      ],
+      "replacement": "Java 25 (LTS)",
+      "source": "https://adoptium.net/support/",
+      "quote": "java 24 mar 2025 jul 2025 jdk-24.0.2+12 eosl [2] sep 2025",
+      "verified": true
+    },
+    {
+      "vendor": "temurin",
+      "id": "26",
+      "eol": "2026-09-30",
+      "date_kind": "eol",
+      "date_precision": "month",
+      "tags": [
+        "eclipse-temurin:26*"
+      ],
+      "replacement": "Java 25 (LTS) or 27",
+      "source": "https://adoptium.net/support/",
+      "quote": "java 26 mar 2026 aug 2026 jdk-26.0.2.1+1 eosl [2] sep 2026",
+      "verified": true
+    },
+    {
+      "vendor": "temurin",
+      "id": "17",
+      "eol": "2029-01-31",
+      "date_kind": "eol",
+      "date_precision": "month",
+      "tags": [
+        "eclipse-temurin:17*"
+      ],
+      "replacement": "Java 21 or 25",
+      "source": "https://adoptium.net/support/",
+      "quote": "java 17 (lts) sep 2021 nov 2026 jdk-17.0.21.1+2 jan 2027 jdk-17.0.22 at least jan 2029",
+      "verified": true
+    },
+    {
+      "vendor": "temurin",
+      "id": "11",
+      "eol": "2032-01-31",
+      "date_kind": "eol",
+      "date_precision": "month",
+      "tags": [
+        "eclipse-temurin:11*"
+      ],
+      "replacement": "Java 21 or 25",
+      "source": "https://adoptium.net/support/",
+      "quote": "java 11 (lts) sep 2018 nov 2026 jdk-11.0.33.1+1 jan 2027 jdk-11.0.34 at least jan 2032",
+      "verified": true
+    },
+    {
+      "vendor": "temurin",
+      "id": "8",
+      "eol": "2032-12-31",
+      "date_kind": "eol",
+      "date_precision": "month",
+      "tags": [
+        "eclipse-temurin:8*"
+      ],
+      "replacement": "Java 21 or 25",
+      "source": "https://adoptium.net/support/",
+      "quote": "java 8 (lts) mar 2014 nov 2026 jdk8u514-b01 jan 2027 jdk8u522 at least dec 2032",
+      "verified": true
+    }
+  ],
+  "notes": "Java support is vendor-specific: the same <java.version>17 is past Oracle Premier Support (Sep 2026) but supported by Temurin until at least Jan 2029. Pages give month only; the last day of that month is used. oracle-jdk dates are end of Premier Support (Extended Support is paid). Only flag when the vendor is known from the image or toolchain. Not wired into the scanner."
+}

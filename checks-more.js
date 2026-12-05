@@ -268,7 +268,39 @@ function phpAllowed(spec, eolHit) {
   return allEol("php", allowed, eolHit) ? allowed.sort().pop() : null;
 }
 
-const MORE_RULES = [dotnetHits, goHits, awsSdkHits, baseImageHits, k8sHits, frameworkHits, declHits];
+// --- Vendor JDK images and pins (Temurin, Microsoft OpenJDK, Oracle JDK) -------------------------
+const JDK_VENDOR = { temurin: "Eclipse Temurin", "microsoft-openjdk": "Microsoft Build of OpenJDK", "oracle-jdk": "Oracle JDK" };
+const JDK_SHORT = { temurin: "Temurin", "microsoft-openjdk": "Microsoft OpenJDK", "oracle-jdk": "Oracle JDK" };
+function jdkHit(vendor, n) {
+  const e = (DATA.jdks ?? []).find(j => j.vendor === vendor && j.id === n);
+  if (!e || fmtDays(e.eol) > 183) return null;
+  const msg = vendor === "oracle-jdk"
+    ? `Oracle Premier Support for JDK ${n} ${fmtDays(e.eol) > 0 ? "ends" : "ended"} on ${e.eol} (Extended Support is paid). Move to ${e.replacement}.`
+    : `${JDK_VENDOR[vendor]} ${n} ${fmtDays(e.eol) > 0 ? "reaches end of support" : "reached end of support"} on ${e.eol}. Move to ${e.replacement}.`;
+  return { category: "Runtimes", provider: JDK_VENDOR[vendor], id: `${JDK_SHORT[vendor]} ${n}`, date: e.eol, tier: "eol", effect: "unsupported", replacement: e.replacement, source: e.source, message: msg };
+}
+const SDKMAN_V = { tem: "temurin", ms: "microsoft-openjdk", oracle: "oracle-jdk" };
+const TOOLV_V = { temurin: "temurin", microsoft: "microsoft-openjdk", oracle: "oracle-jdk" };
+function jdkHits(path, line, text) {
+  const out = [];
+  if (DOCKERFILE.test(path)) {
+    if (line.includes("{{")) return out;
+    let v, vendor;
+    if (v = line.match(/^\s*FROM\s+(?:--platform=\S+\s+)?(?:[\w.-]+\/)*eclipse-temurin:(\d+)/)) vendor = "temurin";
+    else if (v = line.match(/^\s*FROM\s+(?:--platform=\S+\s+)?mcr\.microsoft\.com\/openjdk\/jdk:(\d+)/)) vendor = "microsoft-openjdk";
+    else if (v = line.match(/^\s*FROM\s+(?:--platform=\S+\s+)?container-registry\.oracle\.com\/java\/jdk:(\d+)/)) vendor = "oracle-jdk";
+    if (v) eol(jdkHit(vendor, v[1]), out);
+  } else if (/(^|\/)\.sdkmanrc$/.test(path)) {
+    const m = line.match(/^java=(\d+)[\w.]*-(tem|ms|oracle)\b/);
+    if (m) eol(jdkHit(SDKMAN_V[m[2]], m[1]), out);
+  } else if (/(^|\/)\.tool-versions$/.test(path)) {
+    const m = line.match(/^java\s+(temurin|microsoft|oracle)-(\d+)/);
+    if (m) eol(jdkHit(TOOLV_V[m[1]], m[2]), out);
+  }
+  return out;
+}
+
+const MORE_RULES = [dotnetHits, goHits, awsSdkHits, baseImageHits, k8sHits, frameworkHits, declHits, jdkHits];
 
 export function moreHits(path, line, text, eolHit) {
   if (COMMENT.test(line)) return [];

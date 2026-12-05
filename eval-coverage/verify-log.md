@@ -33,3 +33,7 @@ providers/framework-eol.json: 18/18 verified
 $ node ../verify-mark.mjs eval-coverage/tmp-maps.json rules - -
 eval-coverage/tmp-maps.json: 3/3 verified
 Merged into providers/removed-fields.json (3 rules, all shipped as shutdown/breaks).
+
+## Family 10: providers/java-eol.json (jdks/id/eol)
+$ node ../verify-mark.mjs providers/java-eol.json jdks id eol
+providers/java-eol.json: 10/10 verified
