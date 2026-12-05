@@ -1,0 +1,69 @@
+200	0/23 missing	https://ai.google.dev/gemini-api/docs/deprecations  -> https://aistudio.google.com/docs/deprecations?auto_signin=false
+200	0/2 missing	https://api-docs.deepseek.com/updates  -> https://api-docs.deepseek.com/updates/
+200	0/25 missing	https://cloud.google.com/functions/docs/runtime-support  -> https://docs.cloud.google.com/functions/docs/runtime-support
+200	5/5 missing	https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions  -> https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions?hl=zh-tw	[2026-12-13,2027-01-28,2027-04-01,2026-10-20,2026-06-30]
+200	0/8 missing	https://console.groq.com/docs/deprecations
+200	1/1 missing	https://developers.google.com/photos/support/updates  -> https://developers.google.com/photos/support/updates?hl=hi	[2025-03-31]
+200	0/9 missing	https://developers.openai.com/api/docs/deprecations
+200	0/16 missing	https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle-legacy.html
+200	0/1 missing	https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html
+200	0/18 missing	https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html
+200	0/5 missing	https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deprecations/partner-models
+200	0/1 missing	https://docs.cohere.com/docs/deprecations
+200	0/0 missing	https://docs.github.com/en/rest/about-the-rest-api/breaking-changes
+200	0/1 missing	https://docs.grok.com/developers/migration/imagine-image-quality-nov-2.md
+200	0/1 missing	https://docs.grok.com/developers/migration/may-15-retirement.md
+200	0/11 missing	https://docs.mistral.ai/models
+200	0/3 missing	https://docs.perplexity.ai/docs/resources/changelog
+200	1/1 missing	https://docs.slack.dev/changelog/2020-01-deprecating-antecedents-to-the-conversations-api  -> https://docs.slack.dev/changelog/2020-01-deprecating-antecedents-to-the-conversations-api/	[2021-02-24]
+200	0/1 missing	https://docs.slack.dev/changelog/2024-04-a-better-way-to-upload-files-is-here-to-stay  -> https://docs.slack.dev/changelog/2024-04-a-better-way-to-upload-files-is-here-to-stay/
+200	0/0 missing	https://docs.stripe.com/changelog/2022-11-15/removes-charges-attribute-paymentintent
+200	0/0 missing	https://docs.stripe.com/changelog/basil/2025-03-31/adds-new-parent-field-to-invoicing-objects
+200	0/0 missing	https://docs.stripe.com/changelog/basil/2025-03-31/deprecate-subscription-current-period-start-and-end
+200	0/0 missing	https://docs.stripe.com/changelog/basil/2025-03-31/invoice-preview-api-deprecations
+200	0/0 missing	https://docs.stripe.com/changelog/clover/2025-09-30/remove-redirect-to-checkout
+200	0/0 missing	https://docs.stripe.com/changelog/endive/2026-09-30/remove-payment-method-types-checkout-sessions
+200	0/16 missing	https://docs.together.ai/docs/deprecations
+200	0/2 missing	https://docs.x.ai/docs/release-notes  -> https://docs.grok.com/developers/release-notes
+200	0/8 missing	https://endoflife.date/angular
+200	0/4 missing	https://endoflife.date/dotnet
+200	0/27 missing	https://endoflife.date/emberjs
+200	0/2 missing	https://endoflife.date/eslint
+200	0/6 missing	https://endoflife.date/go
+200	0/2 missing	https://endoflife.date/ionic
+200	0/1 missing	https://endoflife.date/jquery-ui
+200	0/4 missing	https://endoflife.date/nextjs
+200	0/8 missing	https://endoflife.date/nodejs
+200	0/2 missing	https://endoflife.date/nuxt
+200	0/6 missing	https://endoflife.date/php
+200	0/8 missing	https://endoflife.date/python
+200	0/15 missing	https://endoflife.date/react-native
+200	0/4 missing	https://endoflife.date/renovate
+200	0/6 missing	https://endoflife.date/ruby
+200	0/1 missing	https://endoflife.date/strapi
+200	0/1 missing	https://endoflife.date/svelte
+200	0/4 missing	https://endoflife.date/tailwind-css
+200	0/1 missing	https://endoflife.date/vue
+200	0/2 missing	https://endoflife.date/vuetify
+200	0/1 missing	https://github.blog/changelog/2024-02-13-deprecation-notice-v1-and-v2-of-the-artifact-actions/  -> https://blog.github.com/changelog/2024-02-13-deprecation-notice-v1-and-v2-of-the-artifact-actions/
+200	1/1 missing	https://github.blog/changelog/2024-04-16-deprecation-notice-v3-of-the-artifact-actions/  -> https://blog.github.com/changelog/2024-04-16-deprecation-notice-v3-of-the-artifact-actions/	[2025-01-30]
+200	1/1 missing	https://github.blog/changelog/2024-08-19-notice-of-upcoming-deprecations-and-breaking-changes-in-github-actions-runners/  -> https://blog.github.com/changelog/2024-08-19-notice-of-upcoming-deprecations-and-breaking-changes-in-github-actions-runners/	[2024-12-03]
+200	0/1 missing	https://github.blog/changelog/2024-09-25-end-of-life-for-actions-node16/  -> https://blog.github.com/changelog/2024-09-25-end-of-life-for-actions-node16/
+200	1/2 missing	https://github.blog/changelog/2025-01-15-github-actions-ubuntu-20-runner-image-brownout-dates-and-other-breaking-changes/  -> https://blog.github.com/changelog/2025-01-15-github-actions-ubuntu-20-runner-image-brownout-dates-and-other-breaking-changes/	[2025-03-01]
+200	0/1 missing	https://github.blog/changelog/2025-04-15-upcoming-breaking-changes-and-releases-for-github-actions/  -> https://blog.github.com/changelog/2025-04-15-upcoming-breaking-changes-and-releases-for-github-actions/
+200	1/1 missing	https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/  -> https://blog.github.com/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/	[2026-09-23]
+200	1/1 missing	https://github.blog/changelog/2025-09-19-github-actions-macos-13-runner-image-is-closing-down/  -> https://blog.github.com/changelog/2025-09-19-github-actions-macos-13-runner-image-is-closing-down/	[2025-12-04]
+200	0/1 missing	https://github.blog/changelog/2026-10-01-github-actions-macos-14-runner-image-retirement/  -> https://blog.github.com/changelog/2026-10-01-github-actions-macos-14-runner-image-retirement/
+200	0/0 missing	https://github.com/openai/openai-node/discussions/217
+200	0/0 missing	https://github.com/openai/openai-python/discussions/742
+200	0/0 missing	https://github.com/twilio/twilio-python/blob/main/UPGRADE.md
+200	0/65 missing	https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule
+200	0/15 missing	https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/retired-models
+200	0/3 missing	https://openrouter.ai/api/v1/models
+200	0/7 missing	https://platform.claude.com/docs/en/about-claude/model-deprecations
+200	0/0 missing	https://platform.claude.com/docs/en/api/migration-2026-10-21
+200	0/2 missing	https://platform.openai.com/docs/deprecations  -> https://developers.openai.com/api/docs/deprecations
+200	0/1 missing	https://shopify.dev/changelog/posts/checkout-apis-will-be-shut-down-april-1-2025
+200	0/0 missing	https://shopify.dev/changelog/posts/removed-session-currentsession-staffmemberid-from-pos-ui-extensions-2026-10
+200	0/1 missing	https://support.google.com/analytics/answer/11583528?hl=en
+urls 68 non-200 0

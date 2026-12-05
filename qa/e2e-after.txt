@@ -1,0 +1,38 @@
+PASS happy path: hits, singular wording, alias note
+PASS alias-only hits -> ok banner notes bare aliases
+PASS XSS fixture: no injection from paths or contents
+PASS proxy 200 HTML -> api fallback
+PASS proxy 500 -> api fallback
+PASS proxy 301 -> api fallback
+PASS proxy network fail -> api fallback
+PASS gh 403 remaining=0 -> token box
+PASS gh 429 retry-after -> token box
+PASS gh 502 -> friendly message
+PASS gh 451 -> blocked message
+PASS gh 403 plain -> refused message
+PASS raw all blocked -> raw-blocked message, nothing cached
+PASS partial raw failure -> results, nothing cached
+PASS everything offline -> connection message
+PASS Brave-like: third-party blocked, proxy ok -> raw-blocked
+PASS slow scan A then B -> only B rendered
+PASS stale scan2: cache entry ignored and pruned
+PASS delayed rules.js + early submit -> pendingRepo scanned
+PASS scan A, scan B, history.back() -> A shown
+PASS account URL -> account message
+PASS gitlab URL -> other-host message
+PASS invalid input -> paste message
+PASS no horizontal overflow index @360
+PASS no horizontal overflow index @390
+PASS no horizontal overflow index @768
+PASS no overflow deadlines @360
+PASS no overflow deadlines @390
+PASS no overflow deadlines @768
+PASS no overflow early @360
+PASS no overflow early @390
+PASS no overflow early @768
+PASS Tab reaches input, Scan, first result link with visible focus
+PASS early.html param injection + validation
+PASS deadlines.html: search, chip, CSV/JSON downloads
+PASS watchdog ignores cross-origin script errors
+
+36 passed, 0 failed
