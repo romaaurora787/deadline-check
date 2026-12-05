@@ -39,7 +39,7 @@ button:disabled{opacity:.5;cursor:wait}
 .cat{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:22px 0 8px;font-weight:700}
 .cov{margin-top:20px;border-top:1px solid var(--line)}
 .cov div{display:grid;grid-template-columns:150px 1fr;gap:4px 14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
-.cov b{font-weight:600}.cov span{color:var(--mute);min-width:0}.cov a{display:inline-block;color:var(--mute);font-size:13px;margin-right:10px}
+.cov b{font-weight:600}.cov b a.catlink{color:var(--ink);font-size:14px;margin:0}.cov span{color:var(--mute);min-width:0}.cov a{display:inline-block;color:var(--mute);font-size:13px;margin-right:10px}
 @media (max-width:560px){.cov div{grid-template-columns:1fr}}
 .hit a{color:var(--ink);font-family:ui-monospace,Consolas,monospace;font-size:14px;overflow-wrap:anywhere}
 .hit code{display:block;margin-top:6px;font-size:13px;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere}
@@ -66,6 +66,7 @@ footer a{color:inherit}
   </form>
   <div class="hint">One scan also checks everything else in the repo that has an official end date. Every date comes from the vendor's own page, linked below and on each result.</div>
   <div class="cov" id="cov" aria-label="What we check"></div>
+  <p class="hint"><a href="deadlines.html"><b>Browse every deadline we track</b></a>: search, filter by month or provider, and download the list as CSV or JSON.</p>
   <div id="token">
     <div class="hint">GitHub limits anonymous scans to 60 API calls an hour per network. Paste a token with no scopes to keep going (it stays in this browser), or <a id="askus" href="#">ask us to run it for you</a>.</div>
     <form id="tf" style="margin-top:8px"><input id="tok" type="password" placeholder="ghp_… (optional)" aria-label="GitHub token"><button>Save &amp; scan</button></form>
@@ -112,7 +113,7 @@ const links = urls => [...urls.reduce((m, u) => m.set(host(u), [...(m.get(host(u
 const models = [...RULES.values()].filter(r => r.tier !== "alias" && !r.copy); // copy: Bedrock us./eu. profile of a listed ID
 const COVERAGE = [{ category: "AI models", count: models.length, what: PROVIDERS.join(", "), sources: [...new Set(models.map(r => r.source))] }, ...coverage()];
 const unit = { "AI models": "models", "Runtimes": "versions", "GitHub Actions": "actions and runners", "Cloud runtimes": "runtimes", "API versions": "versions", "Removed APIs": "removed fields" };
-$("cov").innerHTML = COVERAGE.map(c => `<div><b>${c.category}</b><span>${c.count} ${unit[c.category] ?? "items"}: ${esc(c.what)}<br>${links(c.sources)}</span></div>`).join("");
+$("cov").innerHTML = COVERAGE.map(c => `<div><b><a class="catlink" href="deadlines.html?cat=${encodeURIComponent(c.category)}">${c.category}</a></b><span>${c.count} ${unit[c.category] ?? "items"}: ${esc(c.what)}<br>${links(c.sources)}</span></div>`).join("");
 const ORDER = COVERAGE.map(c => c.category);
 
 function parseRepo(s) {

@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every API deadline · Specfaro</title>
+<meta name="description" content="Every model shutdown, runtime end-of-life, CI deprecation and removed API we track, with the date, what breaks, the replacement and the vendor's own source. Search, filter, download.">
+<meta property="og:title" content="Every API deadline, in one table">
+<meta property="og:description" content="Model shutdowns, runtime end-of-life, GitHub Actions and removed APIs, each with the vendor's own source. Search, filter, download.">
+<meta property="og:url" content="https://specfaro.netlify.app/deadlines.html">
+<meta property="og:image" content="https://specfaro.netlify.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--bg:#f6f5f1;--panel:#fff;--ink:#1b1a17;--mute:#6a675f;--line:#e2dfd6;--red:#c23a22;--red-bg:#fbe9e5;--amb:#9a6400;--amb-bg:#fbf1dc;--blue:#2f5fd0;--blue-bg:#e8eefc;--ok:#2d6a25;--ok-bg:#e7f2e3;--bar:#2f5fd0;--bar-past:#b9b5aa}
+@media (prefers-color-scheme:dark){:root{--bg:#151513;--panel:#1e1e1b;--ink:#ecebe6;--mute:#9b988f;--line:#33322d;--red:#ff8a70;--red-bg:#3a1d17;--amb:#f0b450;--amb-bg:#33280f;--blue:#8aa8ff;--blue-bg:#1c2440;--ok:#9fdc8f;--ok-bg:#1d2b1a;--bar:#8aa8ff;--bar-past:#55524a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:32px 16px 64px}
+.eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);font-weight:700}
+.eyebrow a{color:inherit}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.1;margin:8px 0 12px}
+h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:32px 0 10px;font-weight:700}
+.lede{color:var(--mute);margin:0 0 24px;max-width:680px}
+.lede a{color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.stat:hover,.stat[aria-pressed=true]{border-color:var(--ink)}
+.stat b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--mute)}
+.stat.red b{color:var(--red)}.stat.amb b{color:var(--amb)}
+.chart{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 16px 8px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid var(--line)}
+.bars button{flex:1;min-width:0;height:100%;padding:0;border:0;background:none;display:flex;align-items:flex-end;cursor:pointer}
+.bars i{display:block;width:100%;background:var(--bar);border-radius:4px 4px 0 0;min-height:2px}
+.bars button.past i{background:var(--bar-past)}
+.bars button[aria-pressed=true] i{outline:2px solid var(--ink);outline-offset:1px}
+.months{display:flex;gap:2px;font-size:11px;color:var(--mute);margin-top:4px}
+.months span{flex:1;min-width:0;text-align:center;overflow:hidden;white-space:nowrap}
+.months span.now{color:var(--ink);font-weight:700}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:8px 10px;border-radius:6px;max-width:280px;display:none;z-index:2}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+input,select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+input{flex:1 1 260px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip small{color:inherit;opacity:.7}
+.dl{font:inherit;font-size:14px;font-weight:600;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}
+.dl:hover{border-color:var(--ink)}
+#count{font-size:14px;color:var(--mute);margin:0 0 8px}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);font-weight:700;background:var(--bg)}
+td.id{font-family:ui-monospace,Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
+td.date{white-space:nowrap;font-variant-numeric:tabular-nums}
+td .sub{display:block;font-size:12px;color:var(--mute)}
+td a{color:var(--mute);font-size:13px}
+.tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap;display:inline-block}
+.tag.passed{background:var(--red-bg);color:var(--red)}.tag.soon{background:var(--red-bg);color:var(--red)}
+.tag.near{background:var(--amb-bg);color:var(--amb)}.tag.later{background:var(--ok-bg);color:var(--ok)}.tag.upgrade{background:var(--blue-bg);color:var(--blue)}
+#more{margin-top:12px}
+.cta{margin-top:28px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.cta a{color:var(--ink);font-weight:600}
+footer{margin-top:40px;font-size:13px;color:var(--mute)}
+footer a{color:inherit}
+@media (max-width:700px){
+  thead{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tr{border-bottom:1px solid var(--line);padding:10px 0}
+  td{border:0;padding:1px 12px}
+  td.date{display:flex;gap:8px;align-items:center}td.date .sub{display:inline}
+  td.id{font-size:14px;font-weight:600}
+  td.rep:not(:empty)::before{content:"Use: ";font-family:system-ui,sans-serif;color:var(--mute);font-weight:400}
+  td.rep{font-weight:400;font-size:13px}td.rep.none{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow"><a href="./">← Scan a repo</a></div>
+  <h1>Every API deadline we track</h1>
+  <p class="lede" id="lede">Model shutdowns, runtime end-of-life, GitHub Actions retirements, cloud function runtimes and removed APIs. Each row has its date, what happens after it, the replacement and a link to the vendor's own page. The <a href="./">repo scan</a> checks all of these at once.</p>
+
+  <div class="stats" id="stats"></div>
+
+  <h2>Deadlines per month</h2>
+  <div class="chart" id="chart"><div class="bars" id="bars" role="group" aria-label="Deadlines per month, click a month to filter"></div><div class="months" id="months"></div><div class="tip" id="tip" role="tooltip"></div></div>
+  <div class="note">Grey months have passed. Click a month to list its deadlines. Removed APIs with no date (they break when you upgrade) aren't in the chart.</div>
+
+  <h2>All deadlines</h2>
+  <div class="chips" id="cats" role="group" aria-label="Category"></div>
+  <div class="controls">
+    <input id="q" type="search" placeholder="Search: gpt-5, bedrock, node 18, stripe…" aria-label="Search deadlines" autocomplete="off" spellcheck="false">
+    <select id="prov" aria-label="Provider"><option value="">All providers</option></select>
+    <select id="when" aria-label="When">
+      <option value="">Any date</option><option value="passed">Already passed</option><option value="30">Next 30 days</option><option value="183">Next 6 months</option><option value="later">Later</option><option value="upgrade">On upgrade (no date)</option>
+    </select>
+    <button class="dl" id="csv">Download CSV</button>
+    <button class="dl" id="json">JSON</button>
+  </div>
+  <p id="count" role="status"></p>
+  <table><thead><tr><th>Date</th><th>What</th><th>Who</th><th>What happens</th><th>Replacement</th><th>Source</th></tr></thead><tbody id="rows"></tbody></table>
+  <button class="dl" id="more" hidden>Show more</button>
+
+  <div class="cta">Does your code use any of these? <a href="./">Scan a public GitHub repo</a> to see every line, or add the <a href="https://github.com/koopatroopa787/deadline-check" target="_blank" rel="noopener">deadline-check GitHub Action</a> so CI fails before the date does.</div>
+  <footer>Specfaro: early warning and a proven fix for the APIs you don't control. Every date is copied from the linked vendor page and checked against it; we drop anything we can't find there.</footer>
+</div>
+<script type="module">
+import { RULES } from "./rules.js";
+import { DATA } from "./checks-data.js";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const fmt = d => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const TODAY = new Date().toISOString().slice(0, 10);
+const days = d => Math.ceil((Date.parse(d + "T00:00:00Z") - Date.parse(TODAY + "T00:00:00Z")) / 864e5);
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
+
+// One row per deadline: { cat, who, what, date, happens, replacement, source }
+const rows = [];
+const add = r => rows.push(r);
+const MODEL_EFFECT = { fails: "calls fail", reroutes: "silently rerouted to another model", either: "calls fail or are rerouted" };
+for (const r of RULES.values()) {
+  if (r.tier === "alias" || r.copy) continue;
+  add({ cat: "AI models", who: r.provider, what: r.id, date: r.date, replacement: r.replacement ?? "",
+    happens: r.via ? `retires on ${r.provider} (direct calls unaffected)` : MODEL_EFFECT[r.effect] ?? "calls fail", source: r.source });
+}
+const EOL = { nodejs: "Node.js", python: "Python", ruby: "Ruby", php: "PHP", go: "Go", dotnet: ".NET" };
+for (const [p, cycles] of Object.entries(DATA.eol))
+  for (const [cycle, eol] of cycles)
+    if (eol >= "2024-01-01") add({ cat: "Runtimes", who: EOL[p] ?? p, what: `${EOL[p] ?? p} ${cycle}`, date: eol, happens: "end of life: no more security fixes", replacement: "", source: `https://endoflife.date/${p}` });
+for (const a of DATA.actions) add({ cat: "GitHub Actions", who: "GitHub", what: `${a.uses}@${a.versions.join(", ")}`, date: a.date, happens: a.effect === "fails" ? "jobs using it fail" : "deprecated", replacement: a.replacement ? `${a.uses}@${a.replacement}` : "", source: a.source });
+for (const x of DATA.runners) add({ cat: "GitHub Actions", who: "GitHub", what: `runs-on: ${x.label}`, date: x.date, happens: x.effect === "fails" ? "jobs never start" : "deprecated", replacement: x.replacement ?? "", source: x.source });
+for (const x of DATA.node) add({ cat: "GitHub Actions", who: "GitHub", what: `using: ${x.runtime}`, date: x.date, happens: x.effect === "fails" ? "actions stop running" : "forced onto a newer Node", replacement: x.replacement ?? "", source: x.source });
+const CLOUD = { "aws-lambda": "AWS Lambda", "gcp-functions": "Google Cloud Functions", "azure-functions": "Azure Functions" };
+for (const c of DATA.cloud) add({ cat: "Cloud runtimes", who: CLOUD[c.platform] ?? c.platform, what: c.id, date: c.block_update || c.block_create || c.deprecated,
+  happens: c.block_update ? "updates to functions blocked" : c.block_create ? "new functions blocked" : "deprecated, no security patches", replacement: c.replacement ?? "", source: c.source });
+for (const f of DATA.fields) add({ cat: "Removed APIs", who: f.api, what: f.name, date: f.date,
+  happens: f.kind === "shutdown" ? "calls fail" : `breaks when you upgrade to ${f.since}`, replacement: f.replacement ?? "", source: f.source });
+
+// When-bucket for each row, used by the tag, the stat tiles and the "When" filter.
+for (const r of rows) {
+  r.days = r.date ? days(r.date) : null;
+  r.when = r.date == null ? "upgrade" : r.days < 0 ? "passed" : r.days <= 30 ? "soon" : r.days <= 183 ? "near" : "later";
+  r.text = `${r.cat} ${r.who} ${r.what} ${r.happens} ${r.replacement}`.toLowerCase();
+}
+// Upcoming first (soonest at the top), then ones already passed (most recent first), then undated.
+const rank = r => r.date == null ? [2, ""] : r.days >= 0 ? [0, r.date] : [1, String(-r.days).padStart(6, "0")];
+rows.sort((a, b) => { const [x, dx] = rank(a), [y, dy] = rank(b); return x - y || dx.localeCompare(dy) || a.what.localeCompare(b.what); });
+
+const CATS = ["AI models", "Runtimes", "GitHub Actions", "Cloud runtimes", "Removed APIs"];
+const params = new URLSearchParams(location.search);
+const state = { cat: CATS.includes(params.get("cat")) ? params.get("cat") : "", q: params.get("q") ?? "", prov: "", when: "", month: "", shown: 100 };
+$("q").value = state.q;
+
+// Stat tiles double as quick filters.
+const sources = new Set(rows.map(r => r.source));
+const n = w => rows.filter(r => w(r)).length;
+const TILES = [
+  { k: "", b: rows.length, s: `deadlines from ${sources.size} official pages` },
+  { k: "passed", b: n(r => r.when === "passed"), s: "already passed: code using them is broken or unpatched now", cls: "red" },
+  { k: "30", b: n(r => r.when === "soon"), s: "in the next 30 days", cls: "red" },
+  { k: "183", b: n(r => r.when === "soon" || r.when === "near"), s: "in the next 6 months", cls: "amb" },
+];
+$("stats").innerHTML = TILES.map(t => `<button class="stat ${t.cls ?? ""}" data-when="${t.k}" aria-pressed="false"><b>${t.b}</b><span>${t.s}</span></button>`).join("");
+$("stats").onclick = e => { const b = e.target.closest(".stat"); if (b) { state.when = b.dataset.when; $("when").value = state.when; state.month = ""; render(); } };
+
+// Category chips with counts.
+const chip = (v, label, c) => `<button class="chip" data-cat="${esc(v)}" aria-pressed="false">${esc(label)} <small>${c}</small></button>`;
+$("cats").innerHTML = chip("", "Everything", rows.length) + CATS.map(c => chip(c, c, n(r => r.cat === c))).join("");
+$("cats").onclick = e => { const b = e.target.closest(".chip"); if (b) { state.cat = b.dataset.cat; state.prov = ""; render(); } };
+
+// Deadlines per month: 6 months back to 12 ahead. One series, so no legend; grey = passed.
+const ym = d => d.slice(0, 7), start = new Date(TODAY + "T00:00:00Z");
+const MONTHS = Array.from({ length: 19 }, (_, i) => { const d = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() - 6 + i, 1)); return d.toISOString().slice(0, 7); });
+function drawChart(list) {
+  const by = Object.fromEntries(MONTHS.map(m => [m, []]));
+  for (const r of list) if (r.date && by[ym(r.date)]) by[ym(r.date)].push(r);
+  const max = Math.max(1, ...MONTHS.map(m => by[m].length)), now = ym(TODAY);
+  $("bars").innerHTML = MONTHS.map(m => `<button data-m="${m}" class="${m < now ? "past" : ""}" aria-pressed="${state.month === m}" aria-label="${m}: ${by[m].length} deadlines"><i style="height:${by[m].length ? Math.max(2, by[m].length / max * 100) : 0}%"></i></button>`).join("");
+  $("months").innerHTML = MONTHS.map((m, i) => `<span class="${m === now ? "now" : ""}">${i % 3 === 0 || m === now ? new Date(m + "-01T00:00:00Z").toLocaleDateString("en-GB", { month: "short", year: "2-digit", timeZone: "UTC" }) : ""}</span>`).join("");
+  drawChart.by = by;
+}
+const tip = $("tip");
+$("bars").onmousemove = e => {
+  const b = e.target.closest("button"); if (!b) return (tip.style.display = "none");
+  const list = drawChart.by[b.dataset.m], box = $("chart").getBoundingClientRect(), bb = b.getBoundingClientRect();
+  const label = new Date(b.dataset.m + "-01T00:00:00Z").toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+  tip.innerHTML = `<b>${label}: ${list.length}</b>${list.slice(0, 4).map(r => `<br>${esc(r.what)}`).join("")}${list.length > 4 ? `<br>and ${list.length - 4} more` : ""}`;
+  tip.style.display = "block";
+  tip.style.left = Math.min(bb.left - box.left, box.width - tip.offsetWidth - 8) + "px";
+  tip.style.top = "8px";
+};
+$("bars").onmouseleave = () => (tip.style.display = "none");
+$("bars").onclick = e => { const b = e.target.closest("button"); if (!b) return; state.month = state.month === b.dataset.m ? "" : b.dataset.m; state.when = ""; $("when").value = ""; render(); };
+
+$("q").oninput = () => { state.q = $("q").value; state.shown = 100; render(); };
+$("prov").onchange = () => { state.prov = $("prov").value; render(); };
+$("when").onchange = () => { state.when = $("when").value; state.month = ""; render(); };
+$("more").onclick = () => { state.shown += 200; render(); };
+
+const WHEN = { passed: r => r.when === "passed", 30: r => r.when === "soon", 183: r => r.when === "soon" || r.when === "near", later: r => r.when === "later", upgrade: r => r.when === "upgrade" };
+const filtered = () => {
+  const words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+  return rows.filter(r => (!state.cat || r.cat === state.cat) && (!state.prov || r.who === state.prov)
+    && (!state.when || WHEN[state.when](r)) && (!state.month || (r.date && ym(r.date) === state.month))
+    && words.every(w => r.text.includes(w)));
+};
+const tag = r => r.when === "upgrade" ? `<span class="tag upgrade">on upgrade</span>`
+  : r.when === "passed" ? `<span class="tag passed">passed</span>` : `<span class="tag ${r.when}">in ${r.days} day${r.days === 1 ? "" : "s"}</span>`;
+
+function render() {
+  // Provider list follows the category chip.
+  const provs = [...new Set(rows.filter(r => !state.cat || r.cat === state.cat).map(r => r.who))].sort();
+  if (state.prov && !provs.includes(state.prov)) state.prov = "";
+  $("prov").innerHTML = `<option value="">All providers (${provs.length})</option>` + provs.map(p => `<option${p === state.prov ? " selected" : ""}>${esc(p)}</option>`).join("");
+  for (const b of $("cats").children) b.setAttribute("aria-pressed", b.dataset.cat === state.cat);
+  for (const b of $("stats").children) b.setAttribute("aria-pressed", !state.month && b.dataset.when === state.when);
+
+  const list = filtered();
+  drawChart(rows.filter(r => (!state.cat || r.cat === state.cat) && (!state.prov || r.who === state.prov)));
+  const monthLabel = state.month ? ` in ${new Date(state.month + "-01T00:00:00Z").toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })}` : "";
+  $("count").textContent = `${list.length} deadline${list.length === 1 ? "" : "s"}${monthLabel}${state.cat ? ` in ${state.cat}` : ""}${state.prov ? ` from ${state.prov}` : ""}${state.q ? ` matching “${state.q}”` : ""}.`;
+  $("rows").innerHTML = list.slice(0, state.shown).map(r => `<tr>
+    <td class="date">${r.date ? fmt(r.date) : "—"}<span class="sub">${tag(r)}</span></td>
+    <td class="id">${esc(r.what)}</td>
+    <td>${esc(r.who)}<span class="sub">${esc(r.cat)}</span></td>
+    <td>${esc(r.happens)}</td>
+    <td class="id rep${r.replacement ? "" : " none"}">${r.replacement ? esc(r.replacement) : `<span class="sub">see source</span>`}</td>
+    <td><a href="${esc(r.source)}" target="_blank" rel="noopener">${esc(host(r.source))}</a></td></tr>`).join("")
+    || `<tr><td colspan="6">Nothing matches. Try fewer words or another category.</td></tr>`;
+  $("more").hidden = list.length <= state.shown;
+  $("more").textContent = `Show ${Math.min(200, list.length - state.shown)} more of ${list.length - state.shown}`;
+  const u = new URLSearchParams(); if (state.cat) u.set("cat", state.cat); if (state.q) u.set("q", state.q);
+  history.replaceState(null, "", u.toString() ? `?${u}` : location.pathname);
+}
+
+// Downloads: whatever the current filters show.
+const COLS = ["date", "cat", "who", "what", "happens", "replacement", "source"];
+const save = (name, type, body) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([body], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+$("csv").onclick = () => save("specfaro-deadlines.csv", "text/csv", [COLS.join(","), ...filtered().map(r => COLS.map(c => `"${String(r[c] ?? "").replace(/"/g, '""')}"`).join(","))].join("\n"));
+$("json").onclick = () => save("specfaro-deadlines.json", "application/json", JSON.stringify(filtered().map(r => Object.fromEntries(COLS.map(c => [c, r[c] ?? null]))), null, 2));
+
+render();
+</script>
+</body>
+</html>
