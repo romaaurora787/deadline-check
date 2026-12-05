@@ -16,3 +16,11 @@ Shipped: ubuntu-18.04, macos-10.15, windows-2016, macos-11 (all 4; dropped none)
 ## Family 5: providers/docker-os-images.json (images/id/eol)
 $ node ../verify-mark.mjs providers/docker-os-images.json images id eol
 providers/docker-os-images.json: 15/15 verified
+
+## Family 6: providers/k8s-removed-apis.json — two passes
+$ node ../verify-mark.mjs providers/k8s-removed-apis.json apis id removed
+providers/k8s-removed-apis.json: 28/28 verified
+$ node ../verify-mark.mjs eval-coverage/tmp-k8s.json apis removed_in removed   # source := removed_date_source
+eval-coverage/tmp-k8s.json: 0/28 verified
+ quote/date missing: 28  (release dates are not page text on GitHub release tag pages)
+-> all `removed` dates set to null; see eval-coverage/notes.md

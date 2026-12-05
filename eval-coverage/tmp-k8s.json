@@ -1,0 +1,390 @@
+{
+  "checked": "2026-12-05",
+  "sources": [
+    "https://kubernetes.io/docs/reference/using-api/deprecation-guide/",
+    "https://github.com/kubernetes/kubernetes/releases"
+  ],
+  "apis": [
+    {
+      "id": "extensions/v1beta1",
+      "kinds": [
+        "Deployment",
+        "ReplicaSet"
+      ],
+      "removed_in": "v1.16",
+      "removed": "2019-09-18",
+      "removed_date_source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.16.0",
+      "replacement": "apps/v1",
+      "source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.16.0",
+      "quote": "the extensions/v1beta1 , apps/v1beta1 , and apps/v1beta2 api versions of deployment are no longer served as of v1.16",
+      "verified": false
+    },
+    {
+      "id": "apps/v1beta1",
+      "kinds": [
+        "Deployment",
+        "StatefulSet",
+        "ReplicaSet"
+      ],
+      "removed_in": "v1.16",
+      "removed": "2019-09-18",
+      "removed_date_source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.16.0",
+      "replacement": "apps/v1",
+      "source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.16.0",
+      "quote": "the extensions/v1beta1 , apps/v1beta1 , and apps/v1beta2 api versions of deployment are no longer served as of v1.16",
+      "verified": false
+    },
+    {
+      "id": "apps/v1beta2",
+      "kinds": [
+        "Deployment",
+        "StatefulSet",
+        "DaemonSet",
+        "ReplicaSet"
+      ],
+      "removed_in": "v1.16",
+      "removed": "2019-09-18",
+      "removed_date_source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.16.0",
+      "replacement": "apps/v1",
+      "source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.16.0",
+      "quote": "the extensions/v1beta1 and apps/v1beta2 api versions of daemonset are no longer served as of v1.16",
+      "verified": false
+    },
+    {
+      "id": "extensions/v1beta1",
+      "kinds": [
+        "DaemonSet"
+      ],
+      "removed_in": "v1.16",
+      "removed": "2019-09-18",
+      "removed_date_source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.16.0",
+      "replacement": "apps/v1",
+      "source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.16.0",
+      "quote": "the extensions/v1beta1 and apps/v1beta2 api versions of daemonset are no longer served as of v1.16",
+      "verified": false
+    },
+    {
+      "id": "extensions/v1beta1",
+      "kinds": [
+        "NetworkPolicy"
+      ],
+      "removed_in": "v1.16",
+      "removed": "2019-09-18",
+      "removed_date_source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.16.0",
+      "replacement": "networking.k8s.io/v1",
+      "source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.16.0",
+      "quote": "the extensions/v1beta1 api version of networkpolicy is no longer served as of v1.16",
+      "verified": false
+    },
+    {
+      "id": "extensions/v1beta1",
+      "kinds": [
+        "Ingress"
+      ],
+      "removed_in": "v1.22",
+      "removed": "2021-08-04",
+      "removed_date_source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.22.0",
+      "replacement": "networking.k8s.io/v1",
+      "source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.22.0",
+      "quote": "the extensions/v1beta1 and networking.k8s.io/v1beta1 api versions of ingress is no longer served as of v1.22",
+      "verified": false
+    },
+    {
+      "id": "networking.k8s.io/v1beta1",
+      "kinds": [
+        "Ingress"
+      ],
+      "removed_in": "v1.22",
+      "removed": "2021-08-04",
+      "removed_date_source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.22.0",
+      "replacement": "networking.k8s.io/v1",
+      "source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.22.0",
+      "quote": "the extensions/v1beta1 and networking.k8s.io/v1beta1 api versions of ingress is no longer served as of v1.22",
+      "verified": false
+    },
+    {
+      "id": "networking.k8s.io/v1beta1",
+      "kinds": [
+        "IngressClass"
+      ],
+      "removed_in": "v1.22",
+      "removed": "2021-08-04",
+      "removed_date_source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.22.0",
+      "replacement": "networking.k8s.io/v1",
+      "source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.22.0",
+      "quote": "the networking.k8s.io/v1beta1 api version of ingressclass is no longer served as of v1.22",
+      "verified": false
+    },
+    {
+      "id": "apiextensions.k8s.io/v1beta1",
+      "kinds": [
+        "CustomResourceDefinition"
+      ],
+      "removed_in": "v1.22",
+      "removed": "2021-08-04",
+      "removed_date_source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.22.0",
+      "replacement": "apiextensions.k8s.io/v1",
+      "source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.22.0",
+      "quote": "the apiextensions.k8s.io/v1beta1 api version of customresourcedefinition is no longer served as of v1.22",
+      "verified": false
+    },
+    {
+      "id": "admissionregistration.k8s.io/v1beta1",
+      "kinds": [
+        "MutatingWebhookConfiguration",
+        "ValidatingWebhookConfiguration"
+      ],
+      "removed_in": "v1.22",
+      "removed": "2021-08-04",
+      "removed_date_source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.22.0",
+      "replacement": "admissionregistration.k8s.io/v1",
+      "source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.22.0",
+      "quote": "the admissionregistration.k8s.io/v1beta1 api version of mutatingwebhookconfiguration and validatingwebhookconfiguration is no longer served as of v1.22",
+      "verified": false
+    },
+    {
+      "id": "rbac.authorization.k8s.io/v1beta1",
+      "kinds": [
+        "ClusterRole",
+        "ClusterRoleBinding",
+        "Role",
+        "RoleBinding"
+      ],
+      "removed_in": "v1.22",
+      "removed": "2021-08-04",
+      "removed_date_source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.22.0",
+      "replacement": "rbac.authorization.k8s.io/v1",
+      "source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.22.0",
+      "quote": "the rbac.authorization.k8s.io/v1beta1 api version of clusterrole, clusterrolebinding, role, and rolebinding is no longer served as of v1.22",
+      "verified": false
+    },
+    {
+      "id": "scheduling.k8s.io/v1beta1",
+      "kinds": [
+        "PriorityClass"
+      ],
+      "removed_in": "v1.22",
+      "removed": "2021-08-04",
+      "removed_date_source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.22.0",
+      "replacement": "scheduling.k8s.io/v1",
+      "source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.22.0",
+      "quote": "the scheduling.k8s.io/v1beta1 api version of priorityclass is no longer served as of v1.22",
+      "verified": false
+    },
+    {
+      "id": "storage.k8s.io/v1beta1",
+      "kinds": [
+        "CSIDriver",
+        "CSINode",
+        "StorageClass",
+        "VolumeAttachment"
+      ],
+      "removed_in": "v1.22",
+      "removed": "2021-08-04",
+      "removed_date_source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.22.0",
+      "replacement": "storage.k8s.io/v1",
+      "source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.22.0",
+      "quote": "the storage.k8s.io/v1beta1 api version of csidriver, csinode, storageclass, and volumeattachment is no longer served as of v1.22",
+      "verified": false
+    },
+    {
+      "id": "certificates.k8s.io/v1beta1",
+      "kinds": [
+        "CertificateSigningRequest"
+      ],
+      "removed_in": "v1.22",
+      "removed": "2021-08-04",
+      "removed_date_source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.22.0",
+      "replacement": "certificates.k8s.io/v1",
+      "source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.22.0",
+      "quote": "the certificates.k8s.io/v1beta1 api version of certificatesigningrequest is no longer served as of v1.22",
+      "verified": false
+    },
+    {
+      "id": "coordination.k8s.io/v1beta1",
+      "kinds": [
+        "Lease"
+      ],
+      "removed_in": "v1.22",
+      "removed": "2021-08-04",
+      "removed_date_source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.22.0",
+      "replacement": "coordination.k8s.io/v1",
+      "source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.22.0",
+      "quote": "the coordination.k8s.io/v1beta1 api version of lease is no longer served as of v1.22",
+      "verified": false
+    },
+    {
+      "id": "apiregistration.k8s.io/v1beta1",
+      "kinds": [
+        "APIService"
+      ],
+      "removed_in": "v1.22",
+      "removed": "2021-08-04",
+      "removed_date_source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.22.0",
+      "replacement": "apiregistration.k8s.io/v1",
+      "source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.22.0",
+      "quote": "the apiregistration.k8s.io/v1beta1 api version of apiservice is no longer served as of v1.22",
+      "verified": false
+    },
+    {
+      "id": "batch/v1beta1",
+      "kinds": [
+        "CronJob"
+      ],
+      "removed_in": "v1.25",
+      "removed": "2022-08-23",
+      "removed_date_source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.25.0",
+      "replacement": "batch/v1",
+      "source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.25.0",
+      "quote": "the batch/v1beta1 api version of cronjob is no longer served as of v1.25",
+      "verified": false
+    },
+    {
+      "id": "policy/v1beta1",
+      "kinds": [
+        "PodDisruptionBudget"
+      ],
+      "removed_in": "v1.25",
+      "removed": "2022-08-23",
+      "removed_date_source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.25.0",
+      "replacement": "policy/v1",
+      "source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.25.0",
+      "quote": "the policy/v1beta1 api version of poddisruptionbudget is no longer served as of v1.25",
+      "verified": false
+    },
+    {
+      "id": "policy/v1beta1",
+      "kinds": [
+        "PodSecurityPolicy"
+      ],
+      "removed_in": "v1.25",
+      "removed": "2022-08-23",
+      "removed_date_source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.25.0",
+      "replacement": "Pod Security Admission (no drop-in replacement)",
+      "source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.25.0",
+      "quote": "podsecuritypolicy in the policy/v1beta1 api version is no longer served as of v1.25",
+      "verified": false
+    },
+    {
+      "id": "autoscaling/v2beta1",
+      "kinds": [
+        "HorizontalPodAutoscaler"
+      ],
+      "removed_in": "v1.25",
+      "removed": "2022-08-23",
+      "removed_date_source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.25.0",
+      "replacement": "autoscaling/v2",
+      "source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.25.0",
+      "quote": "the autoscaling/v2beta1 api version of horizontalpodautoscaler is no longer served as of v1.25",
+      "verified": false
+    },
+    {
+      "id": "discovery.k8s.io/v1beta1",
+      "kinds": [
+        "EndpointSlice"
+      ],
+      "removed_in": "v1.25",
+      "removed": "2022-08-23",
+      "removed_date_source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.25.0",
+      "replacement": "discovery.k8s.io/v1",
+      "source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.25.0",
+      "quote": "the discovery.k8s.io/v1beta1 api version of endpointslice is no longer served as of v1.25",
+      "verified": false
+    },
+    {
+      "id": "events.k8s.io/v1beta1",
+      "kinds": [
+        "Event"
+      ],
+      "removed_in": "v1.25",
+      "removed": "2022-08-23",
+      "removed_date_source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.25.0",
+      "replacement": "events.k8s.io/v1",
+      "source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.25.0",
+      "quote": "the events.k8s.io/v1beta1 api version of event is no longer served as of v1.25",
+      "verified": false
+    },
+    {
+      "id": "node.k8s.io/v1beta1",
+      "kinds": [
+        "RuntimeClass"
+      ],
+      "removed_in": "v1.25",
+      "removed": "2022-08-23",
+      "removed_date_source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.25.0",
+      "replacement": "node.k8s.io/v1",
+      "source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.25.0",
+      "quote": "runtimeclass in the node.k8s.io/v1beta1 api version is no longer served as of v1.25",
+      "verified": false
+    },
+    {
+      "id": "autoscaling/v2beta2",
+      "kinds": [
+        "HorizontalPodAutoscaler"
+      ],
+      "removed_in": "v1.26",
+      "removed": "2022-12-09",
+      "removed_date_source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.26.0",
+      "replacement": "autoscaling/v2",
+      "source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.26.0",
+      "quote": "the autoscaling/v2beta2 api version of horizontalpodautoscaler is no longer served as of v1.26",
+      "verified": false
+    },
+    {
+      "id": "flowcontrol.apiserver.k8s.io/v1beta1",
+      "kinds": [
+        "FlowSchema",
+        "PriorityLevelConfiguration"
+      ],
+      "removed_in": "v1.26",
+      "removed": "2022-12-09",
+      "removed_date_source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.26.0",
+      "replacement": "flowcontrol.apiserver.k8s.io/v1",
+      "source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.26.0",
+      "quote": "the flowcontrol.apiserver.k8s.io/v1beta1 api version of flowschema and prioritylevelconfiguration is no longer served as of v1.26",
+      "verified": false
+    },
+    {
+      "id": "storage.k8s.io/v1beta1",
+      "kinds": [
+        "CSIStorageCapacity"
+      ],
+      "removed_in": "v1.27",
+      "removed": "2023-04-11",
+      "removed_date_source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.27.0",
+      "replacement": "storage.k8s.io/v1",
+      "source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.27.0",
+      "quote": "the storage.k8s.io/v1beta1 api version of csistoragecapacity is no longer served as of v1.27",
+      "verified": false
+    },
+    {
+      "id": "flowcontrol.apiserver.k8s.io/v1beta2",
+      "kinds": [
+        "FlowSchema",
+        "PriorityLevelConfiguration"
+      ],
+      "removed_in": "v1.29",
+      "removed": "2023-12-13",
+      "removed_date_source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.29.0",
+      "replacement": "flowcontrol.apiserver.k8s.io/v1",
+      "source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.29.0",
+      "quote": "the flowcontrol.apiserver.k8s.io/v1beta2 api version of flowschema and prioritylevelconfiguration is no longer served as of v1.29",
+      "verified": false
+    },
+    {
+      "id": "flowcontrol.apiserver.k8s.io/v1beta3",
+      "kinds": [
+        "FlowSchema",
+        "PriorityLevelConfiguration"
+      ],
+      "removed_in": "v1.32",
+      "removed": "2024-12-11",
+      "removed_date_source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.32.0",
+      "replacement": "flowcontrol.apiserver.k8s.io/v1",
+      "source": "https://github.com/kubernetes/kubernetes/releases/tag/v1.32.0",
+      "quote": "the flowcontrol.apiserver.k8s.io/v1beta3 api version of flowschema and prioritylevelconfiguration is no longer served as of v1.32",
+      "verified": false
+    }
+  ],
+  "notes": "removed = upstream release date of removed_in (GitHub release published_at, fetched 2026-12-05); the guide itself gives versions, not dates. A team breaks when its cluster reaches removed_in; managed providers force that (EKS 1.31 end of extended support 2026-11-26 forces 1.32, which stops serving flowcontrol v1beta3). Match the (apiVersion, kind) pair, not apiVersion alone. Not wired into the scanner."
+}

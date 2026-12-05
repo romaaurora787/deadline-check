@@ -143,7 +143,34 @@ function baseImageHits(path, line, text) {
     message: `${disp} ${ended ? `${ended} ${d > 0 ? "ends" : "ended"} on ${e.eol}${d > 0 ? ` (${d} days)` : ""} (paid extended support exists)` : `${d > 0 ? "reaches end of life" : "reached end of life"} on ${e.eol}${d > 0 ? ` (${d} days)` : ""}`}. Move to ${e.replacement}.${last ? "" : " This looks like a build stage; the image you ship may differ."}` }];
 }
 
-const MORE_RULES = [dotnetHits, goHits, awsSdkHits, baseImageHits];
+// --- Kubernetes removed apiVersions -------------------------------------------------------------
+const YAML = /\.ya?ml$/;
+function k8sHits(path, line, text) {
+  if (!YAML.test(path) || path.includes(".github/workflows/") || /(^|\/)(third_party|vendor)\//.test(path)) return [];
+  if (!/^kind:/m.test(text) || line.includes("{{")) return [];
+  const m = line.match(/^apiVersion:\s*["']?([\w./-]+)["']?\s*(#.*)?$/);
+  if (!m) return [];
+  // Helm version fallbacks declare a template on the line above apiVersion
+  const lines = text.split("\n"), i = lines.indexOf(line);
+  for (let p = i - 1; p >= 0; p--) {
+    if (!lines[p].trim()) continue;
+    if (lines[p].includes("{{") && /Capabilities|semverCompare|KubeVersion/.test(lines[p])) return [];
+    break;
+  }
+  // the document containing this line (docs split on column-0 ---)
+  const pos = text.indexOf(line);
+  const seps = [...text.matchAll(/^---\s*$/gm)];
+  const docStart = Math.max(0, ...seps.filter(s => s.index < pos).map(s => s.index + s[0].length));
+  const docEnd = Math.min(text.length, ...seps.filter(s => s.index > pos).map(s => s.index));
+  const kind = text.slice(docStart, docEnd).match(/^kind:\s*["']?(\w+)/m)?.[1];
+  if (!kind) return [];
+  const e = (DATA.k8s ?? []).find(k => k.id === m[1] && k.kinds.includes(kind));
+  if (!e) return [];
+  return [{ category: "Removed APIs", provider: "Kubernetes", id: `${e.id} ${kind}`, date: e.removed, tier: "eol", effect: "fails", replacement: e.replacement, source: e.source,
+    message: `${e.id} ${kind} is not served since Kubernetes ${e.removed_in}${e.removed ? ` (released ${e.removed})` : ""}; applying it fails on any cluster at ${e.removed_in} or later. Use ${e.replacement}.` }];
+}
+
+const MORE_RULES = [dotnetHits, goHits, awsSdkHits, baseImageHits, k8sHits];
 
 export function moreHits(path, line, text, eolHit) {
   if (COMMENT.test(line)) return [];

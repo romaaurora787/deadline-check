@@ -75,3 +75,17 @@ assert.deepEqual(at("Dockerfile", "# FROM debian:buster"), []);                 
 assert.match(scanText("Dockerfile", "FROM debian:bullseye AS build\nFROM alpine:3.25\n")[0].message, /build stage/);
 assert.ok(!/build stage/.test(scanText("Dockerfile", "FROM alpine:3.25\nFROM debian:bullseye")[0].message));
 console.log("more base images ok");
+
+// --- Kubernetes removed apiVersions --------------------------------------------------------------
+const K1 = "apiVersion: extensions/v1beta1\nkind: Ingress\nmetadata:\n  name: x\n";
+assert.deepEqual(at("k8s/ingress.yaml", K1), ["Removed APIs|extensions/v1beta1 Ingress|eol"]);
+assert.deepEqual(at("deploy.yaml", "apiVersion: v1\nkind: ConfigMap\n---\n" + K1), ["Removed APIs|extensions/v1beta1 Ingress|eol"]);
+assert.deepEqual(at("deploy.yaml", "apiVersion: apps/v1\nkind: Deployment\n"), []);               // still served
+assert.deepEqual(at("deploy.yaml", "apiVersion: networking.k8s.io/v1beta1\nkind: Deployment\n"), []); // wrong kind pair
+assert.deepEqual(at("k8s/x.yaml", "# apiVersion: extensions/v1beta1\nkind: Ingress\n"), []);      // comment
+assert.deepEqual(at(".github/workflows/x.yml", K1), []);                                         // workflow file
+assert.deepEqual(at("deploy.yaml", "kind: Foo\n  apiVersion: extensions/v1beta1\n"), []);        // indented
+assert.deepEqual(at("k8s/x.yaml", '{{- if .Capabilities.APIVersions.Has "extensions/v1beta1" }}\n' + K1), []); // Helm fallback
+assert.deepEqual(at("k8s/x.yaml", 'apiVersion: "{{ .Values.api }}"\nkind: Ingress\n'), []);      // templated
+assert.ok(scannable("manifests/app.yaml") && scannable("k8s/deploy.yaml"));
+console.log("more k8s ok");
