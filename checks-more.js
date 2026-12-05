@@ -106,7 +106,44 @@ function awsSdkHits(path, line, text) {
   return [];
 }
 
-const MORE_RULES = [dotnetHits, goHits, awsSdkHits];
+// --- Docker OS base images -------------------------------------------------------------------
+const UBU = { bionic: "18.04", focal: "20.04", jammy: "22.04" };
+const DISTRO_PROVIDER = { debian: "Debian", ubuntu: "Ubuntu", alpine: "Alpine Linux", amazonlinux: "Amazon Linux", centos: "CentOS" };
+const imgName = e => e.distro === "debian" ? `Debian ${e.version} (${e.id})`
+  : e.distro === "ubuntu" ? `Ubuntu ${e.id}` : e.distro === "alpine" ? `Alpine ${e.id.replace(/^v/, "")}`
+  : e.distro === "centos" ? "CentOS Linux 7" : e.id.replace(/\b\w/g, c => c.toUpperCase()); // "amazon linux 2" -> "Amazon Linux 2"
+function imageEntry(name, tag) {
+  const D = DATA.images ?? [];
+  let distro = null, key = null, m;
+  if (name === "debian") { if (m = tag.match(/^(stretch|buster|bullseye|bookworm|9|10|11|12)(?:[-.]|$)/)) distro = "debian", key = m[1]; }
+  else if (name === "ubuntu") { if (m = tag.match(/^(18\.04|20\.04|22\.04|bionic|focal|jammy)\b/)) distro = "ubuntu", key = UBU[m[1]] ?? m[1]; }
+  else if (name === "alpine") { if (m = tag.match(/^3\.(1[7-9]|2[0-2])\b/)) distro = "alpine", key = `v3.${m[1]}`; }
+  else if (name === "amazonlinux") { if (/^2(?![0-9])/.test(tag)) distro = "amazonlinux", key = "amazon linux 2"; }
+  else if (name === "centos") { if (/^(?:centos)?7\b/.test(tag)) distro = "centos", key = "centos linux 7"; }
+  if (!distro) { // variant tags on any image: node:18-bullseye, x:1.0-alpine3.18
+    if (m = tag.match(/-(stretch|buster|bullseye|bookworm)(?:-slim)?\b/)) distro = "debian", key = m[1];
+    else if (m = tag.match(/-alpine3\.(1[7-9]|2[0-2])\b/)) distro = "alpine", key = `v3.${m[1]}`;
+  }
+  return distro ? D.find(i => i.distro === distro && (i.id === key || i.version === key)) ?? null : null;
+}
+function baseImageHits(path, line, text) {
+  if (!DOCKERFILE.test(path) || line.includes("{{")) return [];
+  const m = line.match(/^\s*FROM\s+(?:--platform=\S+\s+)?(\S+)/i);
+  if (!m) return [];
+  let img = m[1].replace(/\$\{?(\w+)\}?/g, (s, v) => text.match(new RegExp(`^\\s*ARG\\s+${v}=(\\S+)`, "m"))?.[1] ?? s);
+  if (img.includes("$")) return [];
+  img = img.split("@")[0].replace(/^(?:[\w.-]+(?::\d+)?\/)+/, ""); // registry/path prefix -> name:tag
+  const parts = img.split(":"), name = parts[0].toLowerCase(), tag = (parts[1] ?? "latest").toLowerCase();
+  const e = imageEntry(name, tag);
+  if (!e || fmtDays(e.eol) > 183) return [];
+  const d = fmtDays(e.eol), disp = imgName(e);
+  const ended = e.distro === "debian" || e.distro === "ubuntu" ? "free security support" : null;
+  const last = text.split("\n").filter(l => /^\s*FROM\s/i.test(l)).pop() === line;
+  return [{ category: "Base images", provider: DISTRO_PROVIDER[e.distro], id: disp, date: e.eol, tier: "eol", effect: "unsupported", replacement: e.replacement, source: e.source,
+    message: `${disp} ${ended ? `${ended} ${d > 0 ? "ends" : "ended"} on ${e.eol}${d > 0 ? ` (${d} days)` : ""} (paid extended support exists)` : `${d > 0 ? "reaches end of life" : "reached end of life"} on ${e.eol}${d > 0 ? ` (${d} days)` : ""}`}. Move to ${e.replacement}.${last ? "" : " This looks like a build stage; the image you ship may differ."}` }];
+}
+
+const MORE_RULES = [dotnetHits, goHits, awsSdkHits, baseImageHits];
 
 export function moreHits(path, line, text, eolHit) {
   if (COMMENT.test(line)) return [];

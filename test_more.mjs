@@ -56,3 +56,22 @@ assert.deepEqual(at(".github/workflows/ci.yml", "    runs-on: ubuntu-18.04"), ["
 assert.deepEqual(at(".github/workflows/ci.yml", "    runs-on: windows-2022"), []);
 assert.deepEqual(at("app.py", "    runs-on: macos-11"), []);                                     // not a workflow file
 console.log("more runners ok");
+
+// --- Docker OS base images ---------------------------------------------------------------------
+assert.deepEqual(at("Dockerfile", "FROM debian:bullseye"), ["Base images|Debian 11 (bullseye)|eol"]);
+assert.deepEqual(at("Dockerfile", "FROM ubuntu:20.04"), ["Base images|Ubuntu 20.04|eol"]);
+assert.deepEqual(at("Dockerfile", "FROM ubuntu:focal"), ["Base images|Ubuntu 20.04|eol"]);
+assert.deepEqual(at("Dockerfile", "FROM alpine:3.18"), ["Base images|Alpine 3.18|eol"]);
+assert.deepEqual(at("Dockerfile", "FROM public.ecr.aws/amazonlinux/amazonlinux:2"), ["Base images|Amazon Linux 2|eol"]);
+assert.deepEqual(at("Dockerfile", "FROM centos:7"), ["Base images|CentOS Linux 7|eol"]);
+assert.deepEqual(at("Dockerfile", "FROM node:18-bullseye"), ["Runtimes|Node.js 18|eol", "Base images|Debian 11 (bullseye)|eol"]);
+assert.deepEqual(at("Dockerfile", "ARG TAG=bullseye\nFROM debian:${TAG}"), ["Base images|Debian 11 (bullseye)|eol"]);
+assert.deepEqual(at("Dockerfile", "FROM alpine:latest"), []);                                     // floating
+assert.deepEqual(at("Dockerfile", "FROM alpine:3"), []);                                          // floating
+assert.deepEqual(at("Dockerfile", "FROM debian:stable"), []);                                     // floating
+assert.deepEqual(at("Dockerfile", "FROM debian:bookworm"), []);                                   // supported
+assert.deepEqual(at("Dockerfile", "FROM ubuntu:24.04"), []);                                      // not in data
+assert.deepEqual(at("Dockerfile", "# FROM debian:buster"), []);                                   // comment
+assert.match(scanText("Dockerfile", "FROM debian:bullseye AS build\nFROM alpine:3.25\n")[0].message, /build stage/);
+assert.ok(!/build stage/.test(scanText("Dockerfile", "FROM alpine:3.25\nFROM debian:bullseye")[0].message));
+console.log("more base images ok");
