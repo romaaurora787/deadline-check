@@ -72,11 +72,11 @@ import { RULES, SOURCE, scannable, scanText, daysLeft } from "./rules.js";
 
 // ponytail: fill these from Akshita's landing page once it is deployed; empty = card hidden.
 const CONFIG = {
-  fixUrl: "",      // consent form for a free fix PR, gets ?repo=
-  alertsUrl: "",   // waitlist "email me future deadlines"
-  loiUrl: "",      // agency LOI (?loi=1)
-  payUrl: "",      // Stripe link, £49 Deadline Fix
-  trackUrl: "",    // Apps Script endpoint, receives one beacon per scan
+  fixUrl: "https://romaaurora787.github.io/specfaro/?fix=1",  // consent form for a free fix PR, gets &repo=
+  alertsUrl: "https://romaaurora787.github.io/specfaro/",     // waitlist "email me future deadlines"
+  loiUrl: "https://romaaurora787.github.io/specfaro/?loi=1",  // agency LOI
+  payUrl: "",      // Stripe link, £49 Deadline Fix (pending Akshita)
+  trackUrl: "",    // Apps Script /exec endpoint (pending Akshita)
 };
 const MAX_FILES = 400, MAX_BYTES = 1_000_000, CACHE_MS = 10 * 60_000;
 const $ = id => document.getElementById(id);
@@ -132,6 +132,7 @@ async function scan(repo) {
 
 function card(url, title, body) { return url ? `<a href="${esc(url)}" target="_blank" rel="noopener"><b>${title}</b><span>${body}</span></a>` : ""; }
 const withRepo = (url, repo) => url && url + (url.includes("?") ? "&" : "?") + "repo=" + encodeURIComponent(repo) + "&src=scan";
+const withSrc = url => url && url + (url.includes("?") ? "&" : "?") + "src=scan";
 
 function render(res) {
   const breaks = res.hits.filter(h => h.tier === "breaks"), upcoming = res.hits.filter(h => h.tier === "upcoming"), alias = res.hits.filter(h => h.tier === "alias");
@@ -153,7 +154,7 @@ function render(res) {
     : "";
   $("out").innerHTML = banner + res.hits.map(hit).join("")
     + (notes.length ? `<p class="hint">${notes.join(" ")}</p>` : "")
-    + `<div class="cta">${ctas}${card(CONFIG.alertsUrl, "Email me the next deadline", "OpenAI announced 16 shutdowns this year. We'll tell you before the next one hits your code.")}${card(CONFIG.loiUrl, "Agency with many client apps?", "One plan watches every client repo. Tell us what it would be worth to you.")}</div>`
+    + `<div class="cta">${ctas}${card(withSrc(CONFIG.alertsUrl), "Email me the next deadline", "OpenAI announced 16 shutdowns this year. We'll tell you before the next one hits your code.")}${card(withSrc(CONFIG.loiUrl),"Agency with many client apps?", "One plan watches every client repo. Tell us what it would be worth to you.")}</div>`
     + `<p class="hint">Scanned ${res.scanned} files on <code>${esc(res.branch)}</code> of <a href="https://github.com/${res.repo}" target="_blank" rel="noopener">${esc(res.repo)}</a>. Source: <a href="${SOURCE}" target="_blank" rel="noopener">OpenAI deprecations</a>.</p>`;
   $("status").textContent = "";
 }
@@ -167,7 +168,7 @@ async function run(input) {
   try {
     const res = await scan(repo);
     render(res);
-    if (CONFIG.trackUrl) navigator.sendBeacon(CONFIG.trackUrl, JSON.stringify({ type: "scan", repo: res.repo, breaks: res.hits.filter(h => h.tier === "breaks").length, hits: res.hits.length, src: new URLSearchParams(location.search).get("src") || document.referrer || "direct", at: new Date().toISOString() }));
+    if (CONFIG.trackUrl) fetch(CONFIG.trackUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ type: "scan", source: new URLSearchParams(location.search).get("src") || "direct", extra: res.repo, note: `breaks=${res.hits.filter(h => h.tier === "breaks").length} hits=${res.hits.length}` }) }).catch(() => {});
   } catch (e) {
     if (e instanceof RateLimit) { $("status").textContent = "GitHub's anonymous limit is used up for your network."; $("token").style.display = "block"; }
     else if (e.message === "not-found") $("status").innerHTML = `Can't see <b>${esc(repo)}</b>. It may be private or misspelled.` + (CONFIG.payUrl ? ` Private repo? <a href="${esc(CONFIG.payUrl)}">We can check and fix it for £49.</a>` : "");
