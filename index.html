@@ -171,7 +171,7 @@ async function pool(items, n, fn) {
   await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) await fn(items[i++]); }));
 }
 
-async function scan(repo) {
+async function scan(repo, alive = () => true) {
   const key = CACHE_KEY + repo.toLowerCase();
   const cached = JSON.parse(store.get(key) || "null");
   if (cached && Array.isArray(cached.hits) && Date.now() - cached.at < CACHE_MS) return cached;
@@ -189,7 +189,7 @@ async function scan(repo) {
   await pool(files, 12, async f => {
     const url = `https://raw.githubusercontent.com/${repo}/${encodeURIComponent(branch)}/${f.path.split("/").map(encodeURIComponent).join("/")}`;
     try { const get = () => fetch(url, { signal: AbortSignal.timeout?.(20000) }); let r = await get(); if (!r.ok) r = await get(); if (r.ok) hits.push(...scanText(f.path, await r.text())); else failed++; } catch { failed++; }
-    $("status").textContent = `Reading ${repo}: ${++done} / ${files.length} files…`;
+    if (alive()) { done++; $("status").textContent = `Reading ${repo}: ${done} / ${files.length} files…`; }
   });
   if (files.length && failed === files.length) throw new Error("raw-blocked");
   hits.sort((a, b) => (a.date || "9").localeCompare(b.date || "9") || a.path.localeCompare(b.path) || a.line - b.line);
@@ -243,32 +243,44 @@ function render(res) {
   $("status").textContent = "";
 }
 
-async function run(input) {
+let runId = 0;
+async function run(input, push = true) {
   const p = parseRepo(input);
   if (p.error === "other-host") { $("status").textContent = "Only public GitHub repos can be scanned for now. Paste a github.com/owner/repo link."; return; }
   if (p.error === "account") { $("status").innerHTML = `That's an account, not a repo. Paste one of its repos, like github.com/${esc(p.owner)}/repo-name.`; return; }
   if (!p.repo) { $("status").textContent = "Paste a GitHub repo, like github.com/owner/repo."; return; }
-  const repo = p.repo;
-  history.replaceState(null, "", "?repo=" + repo + (SRC ? "&src=" + encodeURIComponent(SRC) : ""));
-  $("go").disabled = true; $("out").innerHTML = ""; $("token").style.display = "none";
+  const repo = p.repo, id = ++runId, alive = () => id === runId;
+  const cur = new URLSearchParams(location.search).get("repo");
+  if (push) history[cur === repo ? "replaceState" : "pushState"](null, "", "?repo=" + encodeURIComponent(repo) + (SRC ? "&src=" + encodeURIComponent(SRC) : ""));
+  $("go").disabled = true; $("tf").querySelector("button").disabled = true;
+  $("out").innerHTML = ""; $("token").style.display = "none";
   $("status").textContent = `Reading ${repo}…`;
   try {
-    const res = await scan(repo);
+    const res = await scan(repo, alive);
+    if (!alive()) return;
     render(res);
     if (CONFIG.trackUrl) fetch(CONFIG.trackUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ type: "scan", source: SRC || "direct", extra: res.repo, note: `breaks=${res.hits.filter(h => h.tier === "breaks").length} hits=${res.hits.length}` }) }).catch(() => {});
   } catch (e) {
+    if (!alive()) return;
     if (e instanceof RateLimit) { $("status").textContent = "GitHub's anonymous limit is used up for your network." + (+e.message ? ` It resets at ${new Date(e.message * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.` : ""); $("token").style.display = "block"; }
     else if (e.message === "not-found") $("status").innerHTML = `Can't see <b>${esc(repo)}</b>. It may be private or misspelled.` + (CONFIG.payUrl ? ` Private repo? <a href="${esc(CONFIG.payUrl)}">We can check and fix it for £49.</a>` : "");
     else if (e.message === "raw-blocked") $("status").textContent = navigator.onLine === false
       ? "Couldn't reach GitHub. Check your connection or ad blocker and try again."
       : "Couldn't download any files from raw.githubusercontent.com. An ad blocker, Brave Shields or a company network may be blocking it: allow raw.githubusercontent.com and scan again.";
+    else if (e.name === "TimeoutError" || e.name === "AbortError") $("status").textContent = "GitHub took too long to answer. Try again; very large repos can take a minute.";
+    else if (e instanceof TypeError || navigator.onLine === false) $("status").textContent = "Couldn't reach GitHub. Check your connection or ad blocker and try again.";
     else $("status").textContent = "Scan failed: " + e.message;
-  } finally { $("go").disabled = false; }
+  } finally { if (alive()) { $("go").disabled = false; $("tf").querySelector("button").disabled = false; } }
 }
 
 $("f").onsubmit = e => { e.preventDefault(); run($("repo").value); };
 $("tf").onsubmit = e => { e.preventDefault(); store.set("gh_token", $("tok").value.trim()); $("tok").value = ""; run($("repo").value); };
 $("askus").onclick = e => { e.preventDefault(); location.href = withRepo(CONFIG.alertsUrl, $("repo").value) || "#"; };
+addEventListener("popstate", () => {
+  const q = new URLSearchParams(location.search).get("repo");
+  if (q) { $("repo").value = q; run(q, false); }
+  else { runId++; $("go").disabled = false; $("tf").querySelector("button").disabled = false; $("out").innerHTML = ""; $("status").textContent = ""; }
+});
 const q = new URLSearchParams(location.search).get("repo");
 if (q) { $("repo").value = q; run(q); }
 window.scanReady = true;
