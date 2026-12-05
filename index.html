@@ -80,6 +80,7 @@ const CONFIG = {
 };
 const MAX_FILES = 400, MAX_BYTES = 1_000_000, CACHE_MS = 10 * 60_000;
 const $ = id => document.getElementById(id);
+const SRC = new URLSearchParams(location.search).get("src") || "";
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } },
                 set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -138,7 +139,7 @@ function render(res) {
   const breaks = res.hits.filter(h => h.tier === "breaks"), upcoming = res.hits.filter(h => h.tier === "upcoming"), alias = res.hits.filter(h => h.tier === "alias");
   const files = n => new Set(n.map(h => h.path)).size;
   let banner;
-  if (breaks.length) banner = `<div class="banner bad">${breaks.length} call${breaks.length > 1 ? "s" : ""} in ${files(breaks)} file${files(breaks) > 1 ? "s" : ""} stop working on Fri 11 Dec (${left} days).<small>Each line below names the official replacement. Models marked "manual" need more than a rename.</small></div>`;
+  if (breaks.length) banner = `<div class="banner bad">${breaks.length} call${breaks.length > 1 ? "s" : ""} in ${files(breaks)} file${files(breaks) > 1 ? "s" : ""} ${breaks.length > 1 ? "stop" : "stops"} working on Fri 11 Dec (${left} days).<small>Each line below names the official replacement. Models marked "manual" need more than a rename.</small></div>`;
   else if (upcoming.length) banner = `<div class="banner warn">Safe on Friday, but ${upcoming.length} call${upcoming.length > 1 ? "s" : ""} hit a 2027 shutdown.<small>Earliest: ${fmt(upcoming[0].date)}.</small></div>`;
   else banner = `<div class="banner ok">No retiring OpenAI model IDs found in ${res.scanned} files.<small>${alias.length ? `${alias.length} bare alias${alias.length > 1 ? "es" : ""} to check below.` : "Models chosen at runtime (env vars, databases) can't be seen by a static scan."}</small></div>`;
   const hit = h => {
@@ -162,13 +163,13 @@ function render(res) {
 async function run(input) {
   const repo = parseRepo(input);
   if (!repo) { $("status").textContent = "Paste a GitHub repo, like github.com/owner/repo."; return; }
-  history.replaceState(null, "", "?repo=" + repo);
+  history.replaceState(null, "", "?repo=" + repo + (SRC ? "&src=" + encodeURIComponent(SRC) : ""));
   $("go").disabled = true; $("out").innerHTML = ""; $("token").style.display = "none";
   $("status").textContent = `Reading ${repo}…`;
   try {
     const res = await scan(repo);
     render(res);
-    if (CONFIG.trackUrl) fetch(CONFIG.trackUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ type: "scan", source: new URLSearchParams(location.search).get("src") || "direct", extra: res.repo, note: `breaks=${res.hits.filter(h => h.tier === "breaks").length} hits=${res.hits.length}` }) }).catch(() => {});
+    if (CONFIG.trackUrl) fetch(CONFIG.trackUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ type: "scan", source: SRC || "direct", extra: res.repo, note: `breaks=${res.hits.filter(h => h.tier === "breaks").length} hits=${res.hits.length}` }) }).catch(() => {});
   } catch (e) {
     if (e instanceof RateLimit) { $("status").textContent = "GitHub's anonymous limit is used up for your network."; $("token").style.display = "block"; }
     else if (e.message === "not-found") $("status").innerHTML = `Can't see <b>${esc(repo)}</b>. It may be private or misspelled.` + (CONFIG.payUrl ? ` Private repo? <a href="${esc(CONFIG.payUrl)}">We can check and fix it for £49.</a>` : "");
