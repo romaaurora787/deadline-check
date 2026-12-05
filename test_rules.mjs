@@ -154,7 +154,10 @@ assert.deepEqual(T("a.ts", '["o3", "gpt-5-nano"]'), ["o3:breaks", "gpt-5-nano:br
 assert.deepEqual(T("src/a.spec.ts", 'expect(m).toBe("gpt-5")'), ["gpt-5:listed(test file)"]);
 assert.deepEqual(T("tests/test_app.py", 'MODEL = "o3"'), ["o3:listed(test file)"]);
 assert.deepEqual(T("pkg/x_test.go", 'm := "gpt-5"'), ["gpt-5:listed(test file)"]);
+assert.deepEqual(T("core/test/models/llm_test.ts", "model: 'gpt-5',"), ["gpt-5:listed(test file)"]);
+assert.deepEqual(T("src/__tests__/a.js", 'm = "gpt-5"'), ["gpt-5:listed(test file)"]);
 assert.deepEqual(T("src/testing.ts", 'm = "gpt-5"'), ["gpt-5:breaks"]);
+assert.deepEqual(T("src/contest/x.ts", 'm = "gpt-5"'), ["gpt-5:breaks"]);
 // VERTEX: the @YYYYMMDD snapshot form is reported under the base ID, as a manual migration
 assert.deepEqual(T("a.ts", "const m = { sonnet: 'claude-sonnet-4-5@20250929' };"), ["claude-sonnet-4-5:breaks"]);
 assert.equal(scanText("a.ts", "m = 'claude-sonnet-4-5@20250929'")[0].manual, true);

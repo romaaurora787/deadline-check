@@ -93,7 +93,7 @@ const KNOWN = v => KNOWN_IDS.has(v) || MODEL_SHAPE.test(v);
 // Unquoted IDs only count in config files; code always quotes the string it sends.
 const CONFIG_FILE = /\.(ya?ml|env|toml|ini|cfg|conf|properties)$|(^|\/)\.env[\w.-]*$|(^|\/)Dockerfile[^/]*$|\.dockerfile$/i;
 // Model IDs in tests are fixtures more often than calls: shown, never counted.
-const TEST_FILE = /\.(spec|test)\.[cm]?[jt]sx?$|(^|\/)test_[^/]+\.py$|_test\.(py|go)$/;
+const TEST_FILE = /\.(spec|test)\.[cm]?[jt]sx?$|(^|\/)test_[^/]+\.py$|_test\.(py|go|[cm]?[jt]sx?)$|_spec\.rb$|(^|\/)(__tests__|__mocks__|tests?|spec|e2e)\//;
 // A quoted ID that is the value of a display or metadata field names a model, it does not send it.
 const META = /(?<![\w.$-])["']?(?:name|label|display_?name|title|description|version|family|match|replacement)["']?\s*(?:[:=]|=>)\s*$/i;
 
