@@ -1,0 +1,182 @@
+[
+ {
+  "repo": "VeerMuchandi/rad-skills",
+  "path": "adk_developer/examples/live/live_bidi_streaming_multi_agent/agent.py",
+  "line": 36,
+  "id": "gemini-2.5-flash-native-audio-preview-12-2025",
+  "before": "upcoming",
+  "after": null,
+  "why": null
+ },
+ {
+  "repo": "Twigpine/openclaude",
+  "path": "src/integrations/gateways/opencode.ts",
+  "line": 75,
+  "id": "deepseek-v4-flash",
+  "before": "reroute",
+  "after": "listed",
+  "why": "catalogue"
+ },
+ {
+  "repo": "google-gemini/gemini-cli",
+  "path": "packages/core/src/config/defaultModelConfigs.ts",
+  "line": 536,
+  "id": "gemini-3-pro-preview",
+  "before": "breaks",
+  "after": null,
+  "why": null
+ },
+ {
+  "repo": "learningeconomy/LearnCard",
+  "path": "apps/learn-card-app/public/locales/en/translation.json",
+  "line": 4654,
+  "id": "o3",
+  "before": "breaks",
+  "after": null,
+  "why": null
+ },
+ {
+  "repo": "wandb/weave",
+  "path": "sdks/node/src/genai/api.ts",
+  "line": 48,
+  "id": "gpt-4o",
+  "before": "alias",
+  "after": null,
+  "why": null
+ },
+ {
+  "repo": "Twigpine/openclaude",
+  "path": ".env.example",
+  "line": 217,
+  "id": "gpt-4o",
+  "before": "alias",
+  "after": null,
+  "why": null
+ },
+ {
+  "repo": "Twigpine/openclaude",
+  "path": "src/utils/model/modelOptions.ts",
+  "line": 455,
+  "id": "gpt-5.3-codex",
+  "before": "upcoming",
+  "after": "listed",
+  "why": "catalogue"
+ },
+ {
+  "repo": "Twigpine/openclaude",
+  "path": ".env.example",
+  "line": 303,
+  "id": "gpt-4o-mini",
+  "before": "alias",
+  "after": null,
+  "why": null
+ },
+ {
+  "repo": "Twigpine/openclaude",
+  "path": "src/utils/model/copilotModels.ts",
+  "line": 212,
+  "id": "gpt-4.1",
+  "before": "alias",
+  "after": "listed",
+  "why": "catalogue"
+ },
+ {
+  "repo": "LongLeo287/OmniClaw",
+  "path": "ecosystem/skills/atomic_chat/web_app/src/constants/models.ts",
+  "line": 188,
+  "id": "grok-4-fast-reasoning",
+  "before": "reroute",
+  "after": "listed",
+  "why": "catalogue"
+ },
+ {
+  "repo": "LongLeo287/OmniClaw",
+  "path": "ecosystem/skills/aperant/apps/desktop/src/shared/constants/models.ts",
+  "line": 503,
+  "id": "grok-4-0709",
+  "before": "reroute",
+  "after": null,
+  "why": null
+ },
+ {
+  "repo": "VeerMuchandi/rad-skills",
+  "path": "a2ui_ux_designer/specification/v0_9/eval/src/models.ts",
+  "line": 32,
+  "id": "gpt-5.1",
+  "before": "upcoming",
+  "after": "listed",
+  "why": "metadata"
+ },
+ {
+  "repo": "google/adk-js",
+  "path": "samples/code_execution/agent.ts",
+  "line": 38,
+  "id": "gemini-2.5-flash",
+  "before": "breaks",
+  "after": null,
+  "why": null
+ },
+ {
+  "repo": "LongLeo287/OmniClaw",
+  "path": "ecosystem/skills/auto_claude/apps/desktop/src/shared/utils/model-display.ts",
+  "line": 7,
+  "id": "o3",
+  "before": "breaks",
+  "after": null,
+  "why": null
+ },
+ {
+  "repo": "LongLeo287/OmniClaw",
+  "path": "core/telemetry/cost_tracker.py",
+  "line": 39,
+  "id": "gemini-2.0-flash",
+  "before": "breaks",
+  "after": null,
+  "why": null
+ },
+ {
+  "repo": "LongLeo287/OmniClaw",
+  "path": "ecosystem/skills/aperant/apps/desktop/src/shared/types/settings.ts",
+  "line": 182,
+  "id": "gpt-5.3-codex",
+  "before": "upcoming",
+  "after": null,
+  "why": null
+ },
+ {
+  "repo": "Twigpine/openclaude",
+  "path": "src/integrations/gateways/opencode.ts",
+  "line": 66,
+  "id": "gpt-5.1",
+  "before": "upcoming",
+  "after": "listed",
+  "why": "catalogue"
+ },
+ {
+  "repo": "VeerMuchandi/rad-skills",
+  "path": "adk_developer/examples/integrations/gepa/adk_agent.py",
+  "line": 231,
+  "id": "gemini-2.5-flash",
+  "before": "breaks",
+  "after": null,
+  "why": null
+ },
+ {
+  "repo": "LongLeo287/OmniClaw",
+  "path": "ecosystem/skills/aperant/apps/desktop/src/main/ai/client/types.ts",
+  "line": 68,
+  "id": "gemini-2.5-flash-lite",
+  "before": "breaks",
+  "after": null,
+  "why": null
+ },
+ {
+  "repo": "VeriTeknik/pluggedin-app",
+  "path": "db/schema.ts",
+  "line": 2973,
+  "id": "claude-opus-4-5-20251101",
+  "before": "upcoming",
+  "after": null,
+  "why": null
+ }
+]

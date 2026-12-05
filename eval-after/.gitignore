@@ -1,0 +1,6 @@
+# Local only: large hit dumps, a copy of the pre-change scanner, and third-party file contents.
+work/before/
+work/mustflag/
+work/repos/
+work/*.jsonl
+work/ctx-*.txt
