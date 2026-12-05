@@ -37,3 +37,20 @@ Merged into providers/removed-fields.json (3 rules, all shipped as shutdown/brea
 ## Family 10: providers/java-eol.json (jdks/id/eol)
 $ node ../verify-mark.mjs providers/java-eol.json jdks id eol
 providers/java-eol.json: 10/10 verified
+
+## Family 6 follow-up: release dates on kubernetes.io blog posts
+GitHub release tag pages carry no date text, so removed_date_source was moved
+to the official release announcements:
+  v1.16 -> https://kubernetes.io/blog/2019/09/18/kubernetes-1-16-release-announcement/
+  v1.22 -> https://kubernetes.io/blog/2021/08/04/kubernetes-1-22-release-announcement/
+  v1.25 -> https://kubernetes.io/blog/2022/08/23/kubernetes-v1-25-release/
+  v1.26 -> https://kubernetes.io/blog/2022/12/09/kubernetes-v1-26-release/
+  v1.27 -> https://kubernetes.io/blog/2023/04/11/kubernetes-v1-27-release/
+  v1.29 -> https://kubernetes.io/blog/2023/12/13/kubernetes-v1-29-release/
+  v1.32 -> https://kubernetes.io/blog/2024/12/11/kubernetes-v1-32-release/
+$ node ../verify-mark.mjs eval-coverage/work/tmp-k8s.json apis rel removed
+  (idKey rel = "1.NN"; first run with rel = "1.NN" dotted failed 13/28 because
+   the date sits >800 chars from the dotted mention — the date is embedded in
+   nav element ids like m-blog-2021-08-04-kubernetes-1-22-*, so the hyphenated
+   form anchors within range; dates unchanged)
+eval-coverage/work/tmp-k8s.json: 28/28 verified

@@ -145,29 +145,50 @@ function baseImageHits(path, line, text) {
 
 // --- Kubernetes removed apiVersions -------------------------------------------------------------
 const YAML = /\.ya?ml$/;
+// Precompute each apiVersion line's document kind and Helm guard once per file text; an
+// occurrence counter then maps each same-content line to its real index (scanText calls us
+// in line order, and the counter wraps so re-scanning the same text still works).
+function k8sPrecompute(text) {
+  const lines = text.split("\n");
+  const seps = lines.map((l, i) => /^---\s*$/.test(l) ? i : -1).filter(i => i >= 0);
+  const docKind = i => {
+    const s = seps.filter(x => x < i).pop() ?? -1, e = seps.find(x => x > i) ?? lines.length;
+    for (let j = s + 1; j < e; j++) { const k = lines[j].match(/^kind:\s*["']?(\w+)/); if (k) return k[1]; }
+    return null;
+  };
+  return lines.map((line, i) => {
+    const m = line.match(/^apiVersion:\s*["']?([\w./-]+)["']?\s*(#.*)?$/);
+    let hit = null;
+    if (m) {
+      let skip = line.includes("{{");
+      for (let p = i - 1; p >= 0 && !skip; p--) {
+        if (!lines[p].trim()) continue;
+        skip = lines[p].includes("{{") && /Capabilities|semverCompare|KubeVersion/.test(lines[p]);
+        break;
+      }
+      const kind = docKind(i);
+      const e = !skip && kind && (DATA.k8s ?? []).find(k => k.id === m[1] && k.kinds.includes(kind));
+      if (e) hit = { category: "Removed APIs", provider: "Kubernetes", id: `${e.id} ${kind}`, date: e.removed, tier: "eol", effect: "fails", replacement: e.replacement, source: e.source,
+        message: `${e.id} ${kind} is not served since Kubernetes ${e.removed_in}${e.removed ? ` (released ${e.removed})` : ""}; applying it fails on any cluster at ${e.removed_in} or later. Use ${e.replacement}.` };
+    }
+    return { i, line, hit };
+  }).filter(r => /^apiVersion:/.test(r.line));
+}
+// Memoized per-text occurrence lookup: rows = per-line results, counts = consumed occurrences.
+const occurrence = (cache, text, compute, line) => {
+  if (cache.text !== text) { cache.text = text; cache.rows = compute(text); cache.counts = new Map(); }
+  const idxs = cache.rows.filter(r => r.line === line).map(r => r.i);
+  if (!idxs.length) return null;
+  const k = cache.counts.get(line) ?? 0;
+  cache.counts.set(line, k + 1);
+  return cache.rows.find(r => r.i === idxs[k % idxs.length]);
+};
+const k8sCache = {};
 function k8sHits(path, line, text) {
   if (!YAML.test(path) || path.includes(".github/workflows/") || /(^|\/)(third_party|vendor)\//.test(path)) return [];
-  if (!/^kind:/m.test(text) || line.includes("{{")) return [];
-  const m = line.match(/^apiVersion:\s*["']?([\w./-]+)["']?\s*(#.*)?$/);
-  if (!m) return [];
-  // Helm version fallbacks declare a template on the line above apiVersion
-  const lines = text.split("\n"), i = lines.indexOf(line);
-  for (let p = i - 1; p >= 0; p--) {
-    if (!lines[p].trim()) continue;
-    if (lines[p].includes("{{") && /Capabilities|semverCompare|KubeVersion/.test(lines[p])) return [];
-    break;
-  }
-  // the document containing this line (docs split on column-0 ---)
-  const pos = text.indexOf(line);
-  const seps = [...text.matchAll(/^---\s*$/gm)];
-  const docStart = Math.max(0, ...seps.filter(s => s.index < pos).map(s => s.index + s[0].length));
-  const docEnd = Math.min(text.length, ...seps.filter(s => s.index > pos).map(s => s.index));
-  const kind = text.slice(docStart, docEnd).match(/^kind:\s*["']?(\w+)/m)?.[1];
-  if (!kind) return [];
-  const e = (DATA.k8s ?? []).find(k => k.id === m[1] && k.kinds.includes(kind));
-  if (!e) return [];
-  return [{ category: "Removed APIs", provider: "Kubernetes", id: `${e.id} ${kind}`, date: e.removed, tier: "eol", effect: "fails", replacement: e.replacement, source: e.source,
-    message: `${e.id} ${kind} is not served since Kubernetes ${e.removed_in}${e.removed ? ` (released ${e.removed})` : ""}; applying it fails on any cluster at ${e.removed_in} or later. Use ${e.replacement}.` }];
+  if (!/^kind:/m.test(text)) return [];
+  const r = occurrence(k8sCache, text, k8sPrecompute, line);
+  return r?.hit ? [r.hit] : [];
 }
 
 // --- Web frameworks (Django, Rails, Spring Boot, Angular) ---------------------------------------
@@ -183,6 +204,19 @@ function fwHit(e) {
 }
 const REQ_TXT = /(^|\/)requirements[^/]*\.txt$|(^|\/)requirements\/[^/]+\.txt$|(^|\/)setup\.cfg$/;
 const PY_META = /(^|\/)Pipfile$|(^|\/)pyproject\.toml$/;
+const pomCache = {};
+function pomPrecompute(text) {
+  const lines = text.split("\n");
+  return lines.map((line, i) => {
+    let hit = null;
+    if (/<artifactId>spring-boot-(?:starter-parent|dependencies)<\/artifactId>/.test(line)) {
+      let seg = "";
+      for (let j = i; j < lines.length && !(j > i && /<\/parent>|<\/dependency>/.test(lines[j])); j++) seg += lines[j] + "\n";
+      hit = fwHit(fwEntry("spring-boot", seg.match(/<version>(\d+\.\d+)/)?.[1]));
+    }
+    return { i, line, hit };
+  }).filter(r => r.hit !== undefined && /<artifactId>spring-boot-(?:starter-parent|dependencies)<\/artifactId>/.test(r.line));
+}
 function frameworkHits(path, line, text) {
   const out = [];
   if (REQ_TXT.test(path) || PY_META.test(path)) {
@@ -195,10 +229,8 @@ function frameworkHits(path, line, text) {
   } else if (/(^|\/)Gemfile$/.test(path)) {
     eol(fwHit(fwEntry("rails", line.match(/^\s*gem\s+['"]rails['"]\s*,\s*['"](?:~>\s*|=\s*)?(\d+\.\d+)\.\d+/)?.[1])), out);
   } else if (/(^|\/)pom\.xml$/.test(path)) {
-    if (/<artifactId>spring-boot-(?:starter-parent|dependencies)<\/artifactId>/.test(line)) {
-      const seg = text.slice(text.indexOf(line)).split(/<\/parent>|<\/dependency>/)[0];
-      eol(fwHit(fwEntry("spring-boot", seg.match(/<version>(\d+\.\d+)/)?.[1])), out);
-    }
+    const r = occurrence(pomCache, text, pomPrecompute, line);
+    eol(r?.hit ?? null, out);
   } else if (/(^|\/)build\.gradle(?:\.kts)?$/.test(path)) {
     const v = line.match(/id\s*\(?\s*["']org\.springframework\.boot["']\s*\)?\s*version\s*["'](\d+\.\d+)/)?.[1]
            ?? line.match(/spring-boot-gradle-plugin:(\d+\.\d+)/)?.[1];

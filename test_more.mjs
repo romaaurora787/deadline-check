@@ -88,6 +88,20 @@ assert.deepEqual(at("deploy.yaml", "kind: Foo\n  apiVersion: extensions/v1beta1\
 assert.deepEqual(at("k8s/x.yaml", '{{- if .Capabilities.APIVersions.Has "extensions/v1beta1" }}\n' + K1), []); // Helm fallback
 assert.deepEqual(at("k8s/x.yaml", 'apiVersion: "{{ .Values.api }}"\nkind: Ingress\n'), []);      // templated
 assert.ok(scannable("manifests/app.yaml") && scannable("k8s/deploy.yaml"));
+// Regression: identical apiVersion lines resolve to their own document, not the first occurrence.
+const PSP = "apiVersion: policy/v1beta1\nkind: PodSecurityPolicy\n---\napiVersion: policy/v1beta1\nkind: Foo\n";
+{
+  const h = scanText("k8s/psp.yaml", PSP);
+  assert.deepEqual(h.map(x => `${x.line}|${x.id}`), ["1|policy/v1beta1 PodSecurityPolicy"]);
+}
+{
+  const h = scanText("k8s/mixed.yaml", "apiVersion: extensions/v1beta1\nkind: Deployment\n---\napiVersion: extensions/v1beta1\nkind: Ingress\n");
+  assert.deepEqual(h.map(x => `${x.line}|${x.id}`), ["1|extensions/v1beta1 Deployment", "4|extensions/v1beta1 Ingress"]);
+}
+{
+  const h = scanText("k8s/helm.yaml", K1 + "---\n{{- if .Capabilities.APIVersions.Has \"extensions/v1beta1\" }}\n" + K1);
+  assert.deepEqual(h.map(x => `${x.line}|${x.id}`), ["1|extensions/v1beta1 Ingress"]); // only the first doc's occurrence fires
+}
 console.log("more k8s ok");
 
 // --- Web frameworks (Django, Rails, Spring Boot, Angular) ------------------------------------------
