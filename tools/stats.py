@@ -16,7 +16,8 @@ from urllib.parse import urlsplit, parse_qs
 SINCE = datetime(2026, 12, 5, tzinfo=timezone.utc)
 OUT = "/opt/api-agent/web/deadline/stats.json"
 LINE = re.compile(r'^(\S+) .*?\[([^\]]+)\] "GET (\S+) [^"]*" (\d{3}) \S+ "[^"]*" "([^"]*)"')
-BOT = re.compile(r"bot|crawl|spider|whatsapp|preview|curl|python|headless|facebookexternalhit|slack|discord|telegram", re.I)
+BOT = re.compile(r"Claude/|bot|crawl|spider|whatsapp|preview|curl|python|headless|facebookexternalhit|slack|discord|telegram", re.I)
+OURS = {"internal-qa", "devin-qa", "video-capture", "merge-check", "qa"}  # our own test and capture runs
 REPO = re.compile(r"^(?:https?://)?(?:www\.)?(?:github\.com/)?([\w-]+/[\w.-]+?)(?:\.git)?/?$", re.I)
 
 
@@ -34,7 +35,7 @@ def stats(lines):
             continue
         ip, t, u = m.group(1), datetime.strptime(m.group(2), "%d/%b/%Y:%H:%M:%S %z"), urlsplit(m.group(3))
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
-        if t < SINCE or q.get("src") == "internal-qa":
+        if t < SINCE or q.get("src") in OURS or q.get("src", "").startswith("internal"):
             continue
         if u.path == "/deadline/rules.js":
             code.setdefault(ip, []).append(t)
@@ -73,6 +74,8 @@ if __name__ == "__main__":
             f'1.2.3.4 - - [05/Dec/2026:15:01:00 +0000] "GET /deadline/beacon.txt?f=9&h=2&b=0&src=x HTTP/2.0" 200 0 {ua}',
             f'1.2.3.4 - - [05/Dec/2026:15:02:00 +0000] "GET /deadline/beacon.txt?f=9&h=7&b=7&src=internal-qa&r=a/b HTTP/2.0" 200 0 {ua}',
             '1.2.3.4 - - [05/Dec/2026:15:03:00 +0000] "GET /deadline/?repo=c/d HTTP/2.0" 200 1 "-" "WhatsApp/2.2"',
+            f'1.2.3.4 - - [05/Dec/2026:15:04:00 +0000] "GET /deadline/beacon.txt?f=9&h=9&b=9&src=video-capture HTTP/2.0" 200 0 {ua}',
+            '1.2.3.4 - - [05/Dec/2026:15:05:00 +0000] "GET /deadline/beacon.txt?f=9&h=9&b=9&src=x HTTP/2.0" 200 0 "-" "Mozilla/5.0 Claude/18.1 Chrome/156"',
             f'1.2.3.4 - - [04/Dec/2026:15:03:00 +0000] "GET /deadline/?repo=e/f HTTP/2.0" 200 1 {ua}',
         ]
         s = stats(demo)
