@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Early access · Specfaro</title><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700..900&family=Kode+Mono:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fef0d5;--panel:#fff8ea;--ink:#0048ae;--mute:#3a5e9e;--line:#0048ae38;--display:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif;--mono:"Kode Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--mono)}
+main{max-width:620px;margin:0 auto;padding:56px 20px}
+h1{font:900 clamp(40px,8vw,64px)/.95 var(--display);margin:0 0 20px;text-wrap:balance}
+p{margin:0 0 14px}.mute{color:var(--mute);font-size:14px}
+.btn{display:inline-block;font:800 18px/1 var(--display);text-transform:uppercase;letter-spacing:.04em;padding:14px 24px;background:var(--ink);color:var(--bg);text-decoration:none;margin:10px 0 24px}
+.box{background:var(--panel);border:1px solid var(--line);padding:16px;margin:20px 0}
+a{color:var(--ink)}
+</style></head><body><main>
+<h1>Thanks. This plan isn't live yet.</h1>
+<div class="box" id="pick"></div>
+<p>We're checking whether enough teams want this before we build it. Nothing has been charged, and this page didn't save any of your details.</p>
+<p>If you'd like it at this price when it launches, join the early list:</p>
+<a class="btn" id="join" href="https://romaaurora787.github.io/specfaro/">Get early access</a>
+<p class="mute">Meanwhile the free scan and the <a href="https://github.com/koopatroopa787/deadline-check">GitHub Action</a> keep working. <a id="back" href="./">Back to the scan</a></p>
+</main><script>
+const q = new URLSearchParams(location.search), esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const PLANS = { watch: ["Watch every repo", "every repo in your org, private ones too, with an email or Slack alert before each deadline reaches your code"], fix: ["Watch and fix", "everything in Watch, plus fix pull requests opened for you"] };
+const id = PLANS[q.get("plan")] ? q.get("plan") : "watch", price = /^\d{1,3}$/.test(q.get("price") || "") ? q.get("price") : "", repo = q.get("repo") || "", src = q.get("src") || "direct";
+document.getElementById("pick").innerHTML = `You picked <b>${esc(PLANS[id][0])}${price ? ` at $${esc(price)}/month` : ""}</b>: ${esc(PLANS[id][1])}.`;
+const p = new URLSearchParams({ plan: id, price, src: "early-" + src }); if (repo) p.set("repo", repo);
+document.getElementById("join").href = "https://romaaurora787.github.io/specfaro/?" + p;
+if (repo) document.getElementById("back").href = "./?repo=" + encodeURIComponent(repo) + "&src=" + encodeURIComponent(src);
+</script></body></html>

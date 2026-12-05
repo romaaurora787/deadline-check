@@ -185,10 +185,16 @@ function render(res) {
     ? card(withRepo(CONFIG.fixUrl, res.repo), "Fix it for me, free", "We open one pull request that swaps the IDs and adds a test that fails before and passes after. You review and merge.")
       + card(CONFIG.payUrl, "Private repo? Deadline Fix, £49", "Done before Friday. Full refund if it isn't merged by 11 Dec.")
     : "";
+  // Price test (5 Dec): paid plans aren't built yet; early.html says so and counts interest per plan via the access log.
+  const plan = (id, price, title, body) => card(`early.html?plan=${id}&price=${price}&repo=${encodeURIComponent(res.repo)}&src=${encodeURIComponent(SRC || "direct")}`, `${title} · $${price}/month`, body);
+  const plans = `<div class="cat">Want this on every repo, automatically?</div><div class="cta">`
+    + plan("watch", 19, "Watch every repo", "Every repo in your GitHub org, private ones too. Email or Slack before a deadline reaches your code, with the exact lines.")
+    + plan("fix", 49, "Watch and fix", "Everything in Watch, plus we open the fix pull requests for you, ready to review and merge.") + `</div>`;
   const rank = { breaks: 0, upcoming: 1, reroute: 2, eol: 3, alias: 4 };
   const groups = ORDER.map(c => [c, res.hits.filter(h => (h.category ?? "AI models") === c).sort((a, b) => rank[a.tier] - rank[b.tier] || (a.date || "9").localeCompare(b.date || "9"))]).filter(([, g]) => g.length);
   $("out").innerHTML = banner + groups.map(([c, g]) => `<div class="cat">${esc(c)} · ${g.length}</div>` + g.map(hit).join("")).join("")
     + (notes.length ? `<p class="hint">${notes.join(" ")}</p>` : "")
+    + plans
     + `<div class="cta">${ctas}${card(withSrc(CONFIG.alertsUrl), "Email me the next deadline", "OpenAI announced 16 shutdowns this year. We'll tell you before the next one hits your code.")}${card(withSrc(CONFIG.loiUrl),"Agency with many client apps?", "One plan watches every client repo. Tell us what it would be worth to you.")}</div>`
     + `<p class="hint">Scanned ${res.scanned} files on <code>${esc(res.branch)}</code> of <a href="https://github.com/${res.repo}" target="_blank" rel="noopener">${esc(res.repo)}</a>. Checked ${PROVIDERS.length} providers: ${PROVIDERS.join(", ")}.</p>`;
   $("status").textContent = "";
