@@ -70,7 +70,7 @@ footer a{color:inherit}
   <div class="cov" id="cov" aria-label="What we check"></div>
   <p class="hint"><a href="deadlines.html"><b>Browse every deadline we track</b></a>: search, filter by month or provider, and download the list as CSV or JSON.</p>
   <div id="token">
-    <div class="hint">GitHub limits anonymous scans to 60 API calls an hour per network. A token raises that to 5,000 and also lets this page read your private repos. Create a <a id="patlink" target="_blank" rel="noopener">fine-grained personal access token</a>: Repository access "Only select repositories" → <b>owner/repo</b>; Repository permissions "Contents: Read-only"; the shortest expiry that suits you. The token is stored only in this browser (localStorage) and sent only to api.github.com. Or <a id="askus" href="#">ask us to run it for you</a>.</div>
+    <div class="hint">GitHub limits anonymous scans to 60 API calls an hour per network. A token raises that to 5,000 and also lets this page read your private repos. Create a <a id="patlink" target="_blank" rel="noopener">fine-grained personal access token</a>: Repository access "Only select repositories" → <b id="patrepo">that repo</b>; Repository permissions "Contents: Read-only"; the shortest expiry that suits you. The token is stored only in this browser (localStorage) and sent only to api.github.com. Or <a id="askus" href="#">ask us to run it for you</a>.</div>
     <form id="tf" style="margin-top:8px"><input id="tok" type="password" placeholder="github_pat_…" aria-label="GitHub token"><button>Save &amp; scan</button> <button type="button" id="forget" style="display:none">Forget token</button></form>
   </div>
   <div id="private">
@@ -265,7 +265,8 @@ async function run(input) {
 
 function showToken() {
   // https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#pre-filling-fine-grained-personal-access-token-details-using-url-parameters
-  const owner = (parseRepo($("repo").value) || "").split("/")[0];
+  const repo = parseRepo($("repo").value), owner = (repo || "").split("/")[0];
+  $("patrepo").textContent = repo || "that repo";
   $("patlink").href = `https://github.com/settings/personal-access-tokens/new?name=Specfaro+deadline+scan&description=Read-only+access+for+one+Specfaro+deadline+scan${owner ? `&target_name=${encodeURIComponent(owner)}` : ""}&expires_in=7&contents=read`; // repo selection itself can't be pre-filled, hence the step above
   $("forget").style.display = store.get("gh_token") ? "" : "none";
   $("token").style.display = "block";
