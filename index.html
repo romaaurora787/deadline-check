@@ -70,8 +70,8 @@ footer a{color:inherit}
   <div class="cov" id="cov" aria-label="What we check"></div>
   <p class="hint"><a href="deadlines.html"><b>Browse every deadline we track</b></a>: search, filter by month or provider, and download the list as CSV or JSON.</p>
   <div id="token">
-    <div class="hint">GitHub limits anonymous scans to 60 API calls an hour per network. Paste a token with no scopes to keep going (it stays in this browser), or <a id="askus" href="#">ask us to run it for you</a>.</div>
-    <form id="tf" style="margin-top:8px"><input id="tok" type="password" placeholder="ghp_… (optional)" aria-label="GitHub token"><button>Save &amp; scan</button></form>
+    <div class="hint">GitHub limits anonymous scans to 60 API calls an hour per network. A token raises that to 5,000 and also lets this page read your private repos. Create a <a id="patlink" target="_blank" rel="noopener">fine-grained personal access token</a>: Repository access "Only select repositories" → <b>owner/repo</b>; Repository permissions "Contents: Read-only"; the shortest expiry that suits you. The token is stored only in this browser (localStorage) and sent only to api.github.com. Or <a id="askus" href="#">ask us to run it for you</a>.</div>
+    <form id="tf" style="margin-top:8px"><input id="tok" type="password" placeholder="github_pat_…" aria-label="GitHub token"><button>Save &amp; scan</button> <button type="button" id="forget" style="display:none">Forget token</button></form>
   </div>
   <div id="private">
     <div class="hint">Private repos can't be read anonymously. Two ways:</div>
@@ -119,7 +119,8 @@ const MAX_FILES = 400, MAX_BYTES = 1_000_000, CACHE_MS = 10 * 60_000;
 const $ = id => document.getElementById(id);
 const SRC = new URLSearchParams(location.search).get("src") || "";
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } },
-                set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+                set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+                del(k) { try { localStorage.removeItem(k); } catch {} } };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const fmt = d => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
@@ -145,12 +146,11 @@ function parseRepo(s) {
   return m ? `${m[1]}/${m[2]}` : null;
 }
 class RateLimit extends Error {}
-async function gh(path) {
-  const tok = store.get("gh_token");
+async function gh(path, tok) {
   const r = await fetch("https://api.github.com" + path, { headers: { Accept: "application/vnd.github+json", ...(tok ? { Authorization: `Bearer ${tok}` } : {}) } });
   if ((r.status === 403 || r.status === 429) && r.headers.get("x-ratelimit-remaining") === "0") throw new RateLimit(r.headers.get("x-ratelimit-reset") || "");
-  if (r.status === 401) { store.set("gh_token", ""); throw new Error("That token was rejected. It has been removed; try again."); }
-  if (r.status === 404) throw new Error("not-found");
+  if (r.status === 401) { store.del("gh_token"); throw new Error("That token was rejected. It has been removed; try again."); }
+  if (r.status === 404) throw new Error(tok ? "not-visible" : "not-found");
   if (r.status === 409) return { tree: [] }; // empty repo
   if (!r.ok) throw new Error(`GitHub said ${r.status}`);
   return r.json();
@@ -161,10 +161,11 @@ async function pool(items, n, fn) {
 }
 
 async function scan(repo) {
-  const cached = JSON.parse(store.get("scan2:" + repo) || "null");
+  const tok = store.get("gh_token"); // one read, used for the whole scan
+  const cached = tok ? null : JSON.parse(store.get("scan2:" + repo) || "null"); // token scans never touch the cache
   if (cached && Date.now() - cached.at < CACHE_MS) return cached;
   const branch = "HEAD"; // one API call per scan: everyone at an event shares 60 an hour
-  const tree = await gh(`/repos/${repo}/git/trees/HEAD?recursive=1`);
+  const tree = await gh(`/repos/${repo}/git/trees/HEAD?recursive=1`, tok);
   // Workflows, Dockerfiles and version files first: few and small, so the file limit never drops them.
   // Then paths that look like model/config code; tests, docs and examples last. ponytail: path heuristic, not content.
   const LIKELY = /(^|[\/_.-])(llms?|models?|ai|openai|anthropic|gemini|claude|agents?|providers?|config|settings|prompts?|chat|\.env)([\/_.-]|$)/i;
@@ -175,13 +176,27 @@ async function scan(repo) {
   const hits = [];
   let done = 0, failed = 0;
   await pool(files, 12, async f => {
-    const url = `https://raw.githubusercontent.com/${repo}/${encodeURIComponent(branch)}/${f.path.split("/").map(encodeURIComponent).join("/")}`;
-    try { let r = await fetch(url); if (!r.ok) r = await fetch(url); if (r.ok) hits.push(...scanText(f.path, await r.text())); else failed++; } catch { failed++; }
+    if (tok) { // private repo: blob API, raw payload; raw.githubusercontent.com is anonymous-only
+      const url = `https://api.github.com/repos/${repo}/git/blobs/${f.sha}`;
+      const headers = { Accept: "application/vnd.github.raw", Authorization: `Bearer ${tok}` };
+      try {
+        let r = await fetch(url, { headers }); if (!r.ok) r = await fetch(url, { headers });
+        if (r.ok) {
+          if ((r.headers.get("content-type") || "").includes("json")) { // raw refused (e.g. 1 MB+): decode the JSON envelope
+            const j = await r.json();
+            hits.push(...scanText(f.path, new TextDecoder("utf-8").decode(Uint8Array.from(atob(j.content.replace(/\s/g, "")), c => c.charCodeAt(0)))));
+          } else hits.push(...scanText(f.path, await r.text()));
+        } else failed++;
+      } catch { failed++; }
+    } else {
+      const url = `https://raw.githubusercontent.com/${repo}/${encodeURIComponent(branch)}/${f.path.split("/").map(encodeURIComponent).join("/")}`;
+      try { let r = await fetch(url); if (!r.ok) r = await fetch(url); if (r.ok) hits.push(...scanText(f.path, await r.text())); else failed++; } catch { failed++; }
+    }
     $("status").textContent = `Reading ${repo}: ${++done} / ${files.length} files…`;
   });
   hits.sort((a, b) => (a.date || "9").localeCompare(b.date || "9") || a.path.localeCompare(b.path) || a.line - b.line);
-  const result = { repo, branch, failed, scanned: files.length, skipped: eligible.length - files.length, truncated: !!tree.truncated, hits, at: Date.now() };
-  store.set("scan2:" + repo, JSON.stringify(result));
+  const result = { repo, branch, failed, scanned: files.length, skipped: eligible.length - files.length, truncated: !!tree.truncated, hits, at: Date.now(), private: !!tok };
+  if (!tok) store.set("scan2:" + repo, JSON.stringify(result));
   return result;
 }
 
@@ -212,11 +227,11 @@ function render(res) {
                  res.skipped && `${res.skipped} more eligible files were skipped (limit ${MAX_FILES}). The GitHub Action reads them all.`,
                  res.failed && `${res.failed} files could not be read (network or GitHub error).`].filter(Boolean);
   const ctas = res.hits.length
-    ? card(withRepo(CONFIG.fixUrl, res.repo), "Fix it for me, free", "We open one pull request that swaps the IDs and adds a test that fails before and passes after. You review and merge.")
+    ? card(res.private ? withSrc(CONFIG.fixUrl) : withRepo(CONFIG.fixUrl, res.repo), "Fix it for me, free", "We open one pull request that swaps the IDs and adds a test that fails before and passes after. You review and merge.")
       + card(CONFIG.payUrl, "Private repo? Deadline Fix, £49", "Done before Friday. Full refund if it isn't merged by 11 Dec.")
     : "";
   // Price test (5 Dec): paid plans aren't built yet; early.html says so and counts interest per plan via the access log.
-  const plan = (id, price, title, body) => card(`early.html?plan=${id}&price=${price}&repo=${encodeURIComponent(res.repo)}&src=${encodeURIComponent(SRC || "direct")}`, `${title} · $${price}/month`, body);
+  const plan = (id, price, title, body) => card(`early.html?plan=${id}&price=${price}${res.private ? "" : `&repo=${encodeURIComponent(res.repo)}`}&src=${encodeURIComponent(SRC || "direct")}`, `${title} · $${price}/month`, body); // private scans never leak the repo name off-site
   const plans = `<div class="cat">Want this on every repo, automatically? <a href="/#pricing">Compare Free, Plus and Pro</a></div><div class="cta">`
     + plan("plus", 19, "Plus: watch every repo", "Every repo in your GitHub org, private ones too. Email or Slack before a deadline reaches your code, with the exact lines.")
     + plan("pro", 49, "Pro: watch and fix", "Everything in Plus, and we open the fix pull requests for you, ready to review and merge.") + `</div>`;
@@ -234,24 +249,33 @@ async function run(input) {
   const repo = parseRepo(input);
   if (!repo) { $("status").textContent = "Paste a GitHub repo, like github.com/owner/repo."; return; }
   history.replaceState(null, "", "?repo=" + repo + (SRC ? "&src=" + encodeURIComponent(SRC) : ""));
-  $("go").disabled = true; $("out").innerHTML = ""; $("token").style.display = "none";
+  $("go").disabled = true; $("out").innerHTML = ""; $("token").style.display = "none"; $("private").style.display = "none";
   $("status").textContent = `Reading ${repo}…`;
   try {
     const res = await scan(repo);
     render(res);
-    if (CONFIG.trackUrl) fetch(CONFIG.trackUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ type: "scan", source: SRC || "direct", extra: res.repo, note: `breaks=${res.hits.filter(h => h.tier === "breaks").length} hits=${res.hits.length}` }) }).catch(() => {});
+    if (CONFIG.trackUrl) fetch(CONFIG.trackUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ type: "scan", source: SRC || "direct", extra: res.private ? "private" : res.repo, note: `breaks=${res.hits.filter(h => h.tier === "breaks").length} hits=${res.hits.length}` }) }).catch(() => {});
   } catch (e) {
-    if (e instanceof RateLimit) { $("status").textContent = "GitHub's anonymous limit is used up for your network." + (+e.message ? ` It resets at ${new Date(e.message * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.` : ""); $("token").style.display = "block"; }
+    if (e instanceof RateLimit) { $("status").textContent = "GitHub's anonymous limit is used up for your network." + (+e.message ? ` It resets at ${new Date(e.message * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.` : ""); showToken(); }
+    else if (e.message === "not-visible") { $("status").innerHTML = `Your token can't see <b>${esc(repo)}</b>. Check that the token's Repository access includes it ("Only select repositories" → that repo) and that Contents is Read-only, then save it again.`; showToken(); }
     else if (e.message === "not-found") { $("status").innerHTML = `Can't see <b>${esc(repo)}</b>. It's misspelled, or it's private.` + (CONFIG.payUrl ? ` Private repo? <a href="${esc(CONFIG.payUrl)}">We can check and fix it for £49.</a>` : ""); $("private").style.display = "block"; }
     else $("status").textContent = "Scan failed: " + e.message;
   } finally { $("go").disabled = false; }
 }
 
+function showToken() {
+  // https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#pre-filling-fine-grained-personal-access-token-details-using-url-parameters
+  const owner = (parseRepo($("repo").value) || "").split("/")[0];
+  $("patlink").href = `https://github.com/settings/personal-access-tokens/new?name=Specfaro+deadline+scan&description=Read-only+access+for+one+Specfaro+deadline+scan${owner ? `&target_name=${encodeURIComponent(owner)}` : ""}&expires_in=7&contents=read`; // repo selection itself can't be pre-filled, hence the step above
+  $("forget").style.display = store.get("gh_token") ? "" : "none";
+  $("token").style.display = "block";
+}
 $("f").onsubmit = e => { e.preventDefault(); run($("repo").value); };
+$("forget").onclick = () => { store.del("gh_token"); $("forget").style.display = "none"; $("status").textContent = "Token forgotten."; };
 $("tf").onsubmit = e => { e.preventDefault(); store.set("gh_token", $("tok").value.trim()); $("tok").value = ""; run($("repo").value); };
-$("askus").onclick = e => { e.preventDefault(); location.href = withRepo(CONFIG.alertsUrl, $("repo").value) || "#"; };
+$("askus").onclick = e => { e.preventDefault(); location.href = (store.get("gh_token") ? withSrc(CONFIG.alertsUrl) : withRepo(CONFIG.alertsUrl, $("repo").value)) || "#"; };
 $("privlink").onclick = e => { e.preventDefault(); const p = $("private"); p.style.display = p.style.display === "block" ? "none" : "block"; };
-$("privtoken").onclick = e => { e.preventDefault(); $("token").style.display = "block"; $("tok").focus(); };
+$("privtoken").onclick = e => { e.preventDefault(); showToken(); $("tok").focus(); };
 $("copywf").onclick = async () => {
   try { await navigator.clipboard.writeText($("wf").textContent); }
   catch { const r = document.createRange(); r.selectNodeContents($("wf")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand("copy"); s.removeAllRanges(); }
