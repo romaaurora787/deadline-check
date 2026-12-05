@@ -53,24 +53,71 @@ standard tier) or `null` when either price is unknown. Prices in
 `prices.json` were read off
 https://developers.openai.com/api/docs/pricing on 2026-12-05 for gpt-5,
 gpt-5-mini, gpt-5-nano, o3, gpt-6.2-sol, gpt-6.1-terra and gpt-6-luna —
-each entry carries its `source` URL and `checked` date. Anthropic prices
-were not fetched (time box), so Anthropic findings report no cost change.
+each entry carries its `source` URL and `checked` date. Extended with
+standard-tier per-1M-token prices (checked 2026-12-05) for the Anthropic
+models appearing as `id`/`replacement` in `providers/anthropic.json`
+(claude-opus-5-5, claude-sonnet-5-5, claude-opus-4-8,
+claude-haiku-4-5-20251001, claude-opus-4-5/-20251101,
+claude-sonnet-4-5/-20250929, claude-opus-4-1-20250805,
+claude-sonnet-4-20250514, claude-opus-4-20250514) from
+https://platform.claude.com/docs/en/about-claude/pricing, and for 21
+Gemini models from https://ai.google.dev/gemini-api/docs/pricing.
+`gemini-2.5-flash-image` was skipped (page shows per-image pricing only);
+retired Claude 3.x IDs no longer appear on the pricing page and were
+skipped.
 
 Shown in: `specfaro scan`/`check` output and `--json`, the MCP `check_model`
 and scan results (`cost` field), and a new optional "Cost change" column in
 scan.mjs's markdown step summary — the column only appears when at least one
 hit has a known price, so existing output is unchanged otherwise.
 
-## 4. More model IDs — deliberately skipped
+## 4. Coverage added
 
-Checked https://developers.openai.com/api/docs/deprecations: every ID in the
-"upcoming deprecations" table is already in `rules.js` TABLE. The page's
-"recently shutdown" table lists ~40 retired IDs we don't track (gpt-4,
-gpt-3.5-turbo, o1, o4-mini, gpt-image-1, ...). Importing them would mark
-long-dead IDs like `"gpt-4"` as `breaks`, which contradicts the expected
-verdicts baked into `eval-after/` corpora and would break `test_eval.mjs`.
-That needs a decision on how to score already-retired IDs against the eval
-fixtures — left for a follow-up rather than rushed in. 0 IDs added.
+Model-ID coverage before -> after (entries in generated `providers.js`):
+
+| Provider | Before | After |
+| --- | --- | --- |
+| OpenAI | 0 | 50 |
+| Google | 64 | 66 |
+| Anthropic | 11 | 11 |
+| Mistral | 42 | 42 |
+| xAI | 11 | 11 |
+| Cohere | 5 | 5 |
+| Platforms (Bedrock, Azure, Vertex, OpenRouter, Together, Groq, DeepSeek, Perplexity, Fireworks) | 550* | 530* |
+| **Total** | **683** | **715** |
+
+\* Platform entries dedupe against direct provider IDs; new direct OpenAI
+IDs (gpt-5, o3, ...) shadowed same-named OpenRouter/Azure entries.
+
+New `providers/openai.json`: 50 upcoming shutdown IDs (alias + dated
+snapshots) from OpenAI's own deprecations page — gpt-5 family, o3, o3-pro,
+tts-1(-hd), gpt-4o/gpt-4.1 dated snapshots, realtime/audio/transcribe
+models, gpt-image-2, whisper-1, gpt-5.3-codex, gpt-5.4-nano, gpt-5.1,
+gpt-realtime-2, gpt-live-1. `providers/google.json` gained the two
+managed-agent deprecations (deep-research-pro-preview-12-2025,
+antigravity-preview-05-2026). Already-shutdown IDs were still excluded.
+
+Sources fetched 2026-12-05:
+- https://developers.openai.com/api/docs/deprecations
+- https://ai.google.dev/gemini-api/docs/deprecations
+- https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+- https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deprecations/partner-models
+- https://platform.claude.com/docs/en/about-claude/model-deprecations
+- https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule
+- https://docs.mistral.ai/models
+- https://docs.cohere.com/docs/deprecations
+- https://console.groq.com/docs/deprecations
+- https://docs.together.ai/docs/deprecations
+- https://docs.fireworks.ai/updates/changelog
+- https://docs.perplexity.ai/docs/resources/changelog
+- https://api-docs.deepseek.com/updates
+- https://openrouter.ai/api/v1/models
+- AWS Bedrock lifecycle pages returned 403 to fetching; existing 57
+  Bedrock entries kept unchanged.
+
+Still deliberately skipped: already-retired IDs (e.g. the "recently
+shutdown" table on the OpenAI page) — adding dead IDs flips eval verdicts
+in `eval-after/` corpora.
 
 ## Tests
 
