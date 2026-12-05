@@ -1,5 +1,5 @@
 name: deadline-check
-description: Scans the repo for OpenAI model IDs that shut down soon; errors on models shutting down 2026-12-11.
+description: Flags retiring AI models, EOL runtimes and packages, retired GitHub Actions, cloud function runtimes and removed API fields.
 branding:
   icon: alert-triangle
   color: red

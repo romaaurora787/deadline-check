@@ -51,7 +51,8 @@ button:disabled{opacity:.5;cursor:wait}
 .cta b{display:block}.cta span{font-size:14px;color:var(--mute)}
 details{margin-top:32px;font-size:14px;color:var(--mute)}
 table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
-#token{display:none;margin-top:12px}
+#token,#private{display:none;margin-top:12px}
+#wf{overflow-x:auto;max-width:100%;background:var(--panel);border:1px solid var(--line);padding:10px 12px;font:13px/1.5 var(--mono);margin:6px 0;color:var(--ink)}
 footer{margin-top:40px;font-size:13px;color:var(--mute)}
 footer a{color:inherit}
 </style>
@@ -65,12 +66,33 @@ footer a{color:inherit}
     <input id="repo" placeholder="github.com/owner/repo" autocomplete="off" autocapitalize="none" autocorrect="off" inputmode="url" spellcheck="false" aria-label="GitHub repository">
     <button id="go">Scan</button>
   </form>
-  <div class="hint">One scan also checks everything else in the repo that has an official end date. Every date comes from the vendor's own page, linked below and on each result.</div>
+  <div class="hint">One scan also checks everything else in the repo that has an official end date. Every date comes from the vendor's own page, linked below and on each result. <a href="#" id="privlink">Private repo?</a></div>
   <div class="cov" id="cov" aria-label="What we check"></div>
   <p class="hint"><a href="deadlines.html"><b>Browse every deadline we track</b></a>: search, filter by month or provider, and download the list as CSV or JSON.</p>
   <div id="token">
     <div class="hint">GitHub limits anonymous scans to 60 API calls an hour per network. Paste a token with no scopes to keep going (it stays in this browser), or <a id="askus" href="#">ask us to run it for you</a>.</div>
     <form id="tf" style="margin-top:8px"><input id="tok" type="password" placeholder="ghp_… (optional)" aria-label="GitHub token"><button>Save &amp; scan</button></form>
+  </div>
+  <div id="private">
+    <div class="hint">Private repos can't be read anonymously. Two ways:</div>
+    <div class="hint"><b>(a) Run the GitHub Action in your own CI</b> — add <code>.github/workflows/deadline-check.yml</code>: <button type="button" id="copywf">Copy</button></div>
+    <pre id="wf">name: deadline-check
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 7 * * 1"
+permissions:
+  contents: read
+jobs:
+  deadline-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: koopatroopa787/deadline-check@v1
+        with:
+          fail-on: breaks</pre>
+    <div class="hint"><b>(b)</b> Or <a href="#" id="privtoken">scan it here with a read-only token</a>.</div>
   </div>
   <div id="status" role="status"></div>
   <div id="out"></div>
@@ -220,7 +242,7 @@ async function run(input) {
     if (CONFIG.trackUrl) fetch(CONFIG.trackUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ type: "scan", source: SRC || "direct", extra: res.repo, note: `breaks=${res.hits.filter(h => h.tier === "breaks").length} hits=${res.hits.length}` }) }).catch(() => {});
   } catch (e) {
     if (e instanceof RateLimit) { $("status").textContent = "GitHub's anonymous limit is used up for your network." + (+e.message ? ` It resets at ${new Date(e.message * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.` : ""); $("token").style.display = "block"; }
-    else if (e.message === "not-found") $("status").innerHTML = `Can't see <b>${esc(repo)}</b>. It may be private or misspelled.` + (CONFIG.payUrl ? ` Private repo? <a href="${esc(CONFIG.payUrl)}">We can check and fix it for £49.</a>` : "");
+    else if (e.message === "not-found") { $("status").innerHTML = `Can't see <b>${esc(repo)}</b>. It's misspelled, or it's private.` + (CONFIG.payUrl ? ` Private repo? <a href="${esc(CONFIG.payUrl)}">We can check and fix it for £49.</a>` : ""); $("private").style.display = "block"; }
     else $("status").textContent = "Scan failed: " + e.message;
   } finally { $("go").disabled = false; }
 }
@@ -228,6 +250,13 @@ async function run(input) {
 $("f").onsubmit = e => { e.preventDefault(); run($("repo").value); };
 $("tf").onsubmit = e => { e.preventDefault(); store.set("gh_token", $("tok").value.trim()); $("tok").value = ""; run($("repo").value); };
 $("askus").onclick = e => { e.preventDefault(); location.href = withRepo(CONFIG.alertsUrl, $("repo").value) || "#"; };
+$("privlink").onclick = e => { e.preventDefault(); const p = $("private"); p.style.display = p.style.display === "block" ? "none" : "block"; };
+$("privtoken").onclick = e => { e.preventDefault(); $("token").style.display = "block"; $("tok").focus(); };
+$("copywf").onclick = async () => {
+  try { await navigator.clipboard.writeText($("wf").textContent); }
+  catch { const r = document.createRange(); r.selectNodeContents($("wf")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand("copy"); s.removeAllRanges(); }
+  $("copywf").textContent = "Copied"; setTimeout(() => { $("copywf").textContent = "Copy"; }, 1500);
+};
 const q = new URLSearchParams(location.search).get("repo");
 if (q) { $("repo").value = q; run(q); }
 </script>

@@ -9,7 +9,7 @@ point at a retiring snapshot. Data verified against the
 ## Usage
 
 ```yaml
-- uses: actions/checkout@v4
+- uses: actions/checkout@v7
 - uses: koopatroopa787/deadline-check@v1
 ```
 
