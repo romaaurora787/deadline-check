@@ -1,9 +1,9 @@
 {
-  "gpt-5": { "in": 1.25, "out": 10.0, "source": "https://developers.openai.com/api/docs/pricing", "checked": "2026-12-05" },
-  "gpt-5-mini": { "in": 0.25, "out": 2.0, "source": "https://developers.openai.com/api/docs/pricing", "checked": "2026-12-05" },
-  "gpt-5-nano": { "in": 0.05, "out": 0.4, "source": "https://developers.openai.com/api/docs/pricing", "checked": "2026-12-05" },
-  "o3": { "in": 2.0, "out": 8.0, "source": "https://developers.openai.com/api/docs/pricing", "checked": "2026-12-05" },
-  "gpt-6.2-sol": { "in": 2.0, "out": 10.0, "source": "https://developers.openai.com/api/docs/pricing", "checked": "2026-12-05" },
-  "gpt-6.1-terra": { "in": 1.0, "out": 5.0, "source": "https://developers.openai.com/api/docs/pricing", "checked": "2026-12-05" },
-  "gpt-6-luna": { "in": 0.1, "out": 0.5, "source": "https://developers.openai.com/api/docs/pricing", "checked": "2026-12-05" }
+  "gpt-5": {"in": 1.25, "out": 10.0, "source": "https://developers.openai.com/api/docs/models/gpt-5", "checked": "2026-12-05"},
+  "gpt-5-mini": {"in": 0.25, "out": 2.0, "source": "https://developers.openai.com/api/docs/models/gpt-5-mini", "checked": "2026-12-05"},
+  "gpt-5-nano": {"in": 0.05, "out": 0.4, "source": "https://developers.openai.com/api/docs/models/gpt-5-nano", "checked": "2026-12-05"},
+  "o3": {"in": 2.0, "out": 8.0, "source": "https://developers.openai.com/api/docs/models/o3", "checked": "2026-12-05"},
+  "gpt-6.2-sol": {"in": 2.0, "out": 10.0, "source": "https://developers.openai.com/api/docs/models/gpt-6.2-sol", "checked": "2026-12-05"},
+  "gpt-6.1-terra": {"in": 1.0, "out": 5.0, "source": "https://developers.openai.com/api/docs/models/gpt-6.1-terra", "checked": "2026-12-05"},
+  "gpt-6-luna": {"in": 0.1, "out": 0.5, "source": "https://developers.openai.com/api/docs/models/gpt-6-luna", "checked": "2026-12-05"}
 }
