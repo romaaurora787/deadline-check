@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { scanText, matcher, SOURCE } from "./rules.js";
+import { scanText, matcher, SOURCE, RULES } from "./rules.js";
 import { collectHits } from "./scan.mjs";
 
 // Same rule as the scanner, restricted to one ID.
@@ -13,11 +13,14 @@ const boundary = id => matcher([id.replace(/[.]/g, "\\.")]);
 export function fix(dir) {
   const before = collectHits(dir);
   const changes = [];
-  const manual = before.filter(h => h.tier === "breaks" && h.manual);
+  // Only model IDs are rewritten; removed APIs (Assistants API etc.) always need a human.
+  const auto = h => h.tier === "breaks" && !h.manual && h.category === "AI models";
+  const manual = before.filter(h => h.tier === "breaks" && !auto(h));
+  const left = new Set(); // lines deliberately left alone, so the sanity check below skips them
 
   const byFile = new Map();
   for (const h of before) {
-    if (h.tier !== "breaks" || h.manual) continue;
+    if (!auto(h)) continue;
     if (!byFile.has(h.path)) byFile.set(h.path, []);
     byFile.get(h.path).push(h);
   }
@@ -29,6 +32,13 @@ export function fix(dir) {
       const oldLine = lines[h.line - 1];
       const newLine = oldLine.replace(boundary(h.id), m => m.replace(h.id, h.replacement));
       if (newLine === oldLine) continue;
+      // The replacement can be retired on another platform the same file names (Groq's
+      // openai/gpt-oss-120b retires on Together AI): leave that line for a human.
+      if (scanText(rel, lines.with(h.line - 1, newLine).join("\n")).some(x => x.line === h.line && x.tier === "breaks" && x.id === h.replacement)) {
+        manual.push({ ...h, note: `suggested \`${h.replacement}\` is retiring too (${RULES.get(h.replacement)?.provider ?? "another platform"})` });
+        left.add(`${rel}:${h.line}:${h.id}`);
+        continue;
+      }
       lines[h.line - 1] = newLine;
       changes.push({ path: h.path, line: h.line, id: h.id, replacement: h.replacement, source: h.source });
     }
@@ -38,7 +48,7 @@ export function fix(dir) {
   // Sanity: re-scan rewritten files, confirm no non-manual breaks hit survives.
   for (const [rel] of byFile) {
     const leftover = scanText(rel, readFileSync(join(dir, rel), "utf8"))
-      .filter(h => h.tier === "breaks" && !h.manual);
+      .filter(h => auto(h) && !left.has(`${rel}:${h.line}:${h.id}`));
     if (leftover.length) throw new Error(`still hits after fix in ${rel}: ${JSON.stringify(leftover)}`);
   }
 
@@ -63,9 +73,9 @@ export function prBody({ before, after, changes, manual }) {
     md.push("");
   }
   if (manual.length) {
-    md.push("### Needs a human", "", "| File | Line | Model | Note |", "|---|---|---|---|");
+    md.push("### Needs a human", "", "| File | Line | What | Note |", "|---|---|---|---|");
     for (const h of manual)
-      md.push(`| ${h.path} | ${h.line} | \`${h.id}\` | ${h.provider === "OpenAI" ? "needs a manual migration to the Responses API" : "no single replacement, see the provider's page"} |`);
+      md.push(`| ${h.path} | ${h.line} | \`${h.id}\` | ${h.note ?? (h.category !== "AI models" ? h.message : h.provider === "OpenAI" ? "needs a manual migration to the Responses API" : "no single replacement, see the provider's page")} |`);
     md.push("");
   }
   md.push((manual.length ? "This proves no retired model IDs remain apart from the ones listed under Needs a human." : "This proves no retired model IDs remain.")

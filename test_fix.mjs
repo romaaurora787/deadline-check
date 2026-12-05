@@ -32,4 +32,12 @@ assert.ok(out.includes("needs a manual migration to the Responses API"));
 assert.ok(out.includes("It does not prove the new model behaves the same; please run your own tests or evals before merging."));
 assert.ok(out.includes("Hits before:") && out.includes("Hits after:"), "missing before/after counts");
 
+// Prevalence-study crashes: removed APIs and replacements retiring on another platform the file names go to a human.
+const d2 = mkdtempSync(join(tmpdir(), "fix2-"));
+writeFileSync(join(d2, "chat.py"), 'from groq import Groq\nfrom together import Together\nMODEL = "llama-3.3-70b-versatile"\n');
+writeFileSync(join(d2, "asst.py"), 'import openai\nclient.beta.assistants.create(model="gpt-6.2-sol")\n');
+const out2 = execFileSync("node", ["fix.mjs", d2], { encoding: "utf8" });
+assert.ok(readFileSync(join(d2, "chat.py"), "utf8").includes('"llama-3.3-70b-versatile"'), "cross-platform chain left alone");
+assert.ok(out2.includes("is retiring too (Together AI)") && out2.includes("Assistants API shut down"));
+
 console.log("fix ok");
