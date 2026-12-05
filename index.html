@@ -81,6 +81,13 @@ footer a{color:inherit}
   </details>
   <footer>Specfaro: early warning and a proven fix for the APIs you don't control. Built at Accelerate:ME, Manchester. <a href="https://dotte.duckdns.org/">See the full Specfaro site</a>.</footer>
 </div>
+<script>
+// ponytail: plain script, so it still runs when the module below can't load (old browser, blocked or stale file).
+const say = t => { const s = document.getElementById("status"); if (s) s.textContent = t; };
+addEventListener("error", e => { if (e instanceof ErrorEvent || e.target?.tagName === "SCRIPT") say("Something went wrong: " + (e.message || "part of the page didn't load") + ". Reload the page; if it keeps happening, tell us what you see."); }, true);
+addEventListener("unhandledrejection", e => say("Something went wrong: " + (e.reason?.message || e.reason) + ". Reload the page and try again."));
+setTimeout(() => { if (!window.scanReady) say("The scanner didn't load. Reload the page (Ctrl+Shift+R, or Cmd+Shift+R on a Mac)."); }, 10000);
+</script>
 <script type="module">
 import { RULES, SOURCE, PROVIDERS, scannable, scanText, daysLeft, describe } from "./rules.js?v=1205npm";
 import { coverage, CHECK_FILES } from "./checks.js?v=1205npm";
@@ -125,7 +132,7 @@ function parseRepo(s) {
 class RateLimit extends Error {}
 async function gh(path) {
   const tok = store.get("gh_token");
-  const r = await fetch("https://api.github.com" + path, { headers: { Accept: "application/vnd.github+json", ...(tok ? { Authorization: `Bearer ${tok}` } : {}) } });
+  const r = await fetch("https://api.github.com" + path, { signal: AbortSignal.timeout?.(20000), headers: { Accept: "application/vnd.github+json", ...(tok ? { Authorization: `Bearer ${tok}` } : {}) } });
   if ((r.status === 403 || r.status === 429) && r.headers.get("x-ratelimit-remaining") === "0") throw new RateLimit(r.headers.get("x-ratelimit-reset") || "");
   if (r.status === 401) { store.set("gh_token", ""); throw new Error("That token was rejected. It has been removed; try again."); }
   if (r.status === 404) throw new Error("not-found");
@@ -154,7 +161,7 @@ async function scan(repo) {
   let done = 0, failed = 0;
   await pool(files, 12, async f => {
     const url = `https://raw.githubusercontent.com/${repo}/${encodeURIComponent(branch)}/${f.path.split("/").map(encodeURIComponent).join("/")}`;
-    try { let r = await fetch(url); if (!r.ok) r = await fetch(url); if (r.ok) hits.push(...scanText(f.path, await r.text())); else failed++; } catch { failed++; }
+    try { const get = () => fetch(url, { signal: AbortSignal.timeout?.(20000) }); let r = await get(); if (!r.ok) r = await get(); if (r.ok) hits.push(...scanText(f.path, await r.text())); else failed++; } catch { failed++; }
     $("status").textContent = `Reading ${repo}: ${++done} / ${files.length} files…`;
   });
   hits.sort((a, b) => (a.date || "9").localeCompare(b.date || "9") || a.path.localeCompare(b.path) || a.line - b.line);
@@ -230,6 +237,7 @@ $("tf").onsubmit = e => { e.preventDefault(); store.set("gh_token", $("tok").val
 $("askus").onclick = e => { e.preventDefault(); location.href = withRepo(CONFIG.alertsUrl, $("repo").value) || "#"; };
 const q = new URLSearchParams(location.search).get("repo");
 if (q) { $("repo").value = q; run(q); }
+window.scanReady = true;
 </script>
 </body>
 </html>
