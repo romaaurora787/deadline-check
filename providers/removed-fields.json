@@ -50,7 +50,7 @@
     {
       "api": "Stripe",
       "name": "Subscription.current_period_start/current_period_end removed",
-      "pattern": "\\bsub(?:scription)?\\??(?:\\.|->)current_period_(?:start|end)\\b|\\bsubscription\\[['\"]current_period_(?:start|end)['\"]\\]",
+      "pattern": "\\bsub(?:scription)?\\??(?:\\.|->)current_period_(?:start|end)\\b|\\bsubscription\\[['\"]current_period_(?:start|end)['\"]\\]|\\bsub(?:scription)?\\.get\\(\\s*['\"]current_period_(?:start|end)['\"]",
       "languages": [
         "js",
         "ts",
@@ -322,7 +322,7 @@
     {
       "api": "Slack",
       "name": "files.upload Web API method sunset",
-      "pattern": "\\bfiles[._]upload\\b",
+      "pattern": "\\.files[._]upload\\s*\\(|(?:api_?[cC]all|_apiCall|\\bcall)\\(\\s*['\"]files\\.upload\\b|\\bapi/files\\.upload\\b",
       "languages": [
         "js",
         "ts",
