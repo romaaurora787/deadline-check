@@ -84,7 +84,13 @@ footer a{color:inherit}
 <script>
 // ponytail: plain script, so it still runs when the module below can't load (old browser, blocked or stale file).
 const say = t => { const s = document.getElementById("status"); if (s) s.textContent = t; };
-addEventListener("error", e => { if (e instanceof ErrorEvent || e.target?.tagName === "SCRIPT") say("Something went wrong: " + (e.message || "part of the page didn't load") + ". Reload the page; if it keeps happening, tell us what you see."); }, true);
+addEventListener("error", e => {
+  if (e instanceof ErrorEvent && e.filename) { try { if (new URL(e.filename).origin !== location.origin) return; } catch {} }
+  if (e instanceof ErrorEvent || e.target?.tagName === "SCRIPT") say("Something went wrong: " + (e.message || "part of the page didn't load") + ". Reload the page; if it keeps happening, tell us what you see.");
+}, true);
+// A submit before the module loads must not reload the page; hold the repo for it instead.
+document.getElementById("f").onsubmit = e => { e.preventDefault(); window.pendingRepo = document.getElementById("repo").value; say("Loading the scanner…"); };
+document.getElementById("tf").onsubmit = e => e.preventDefault();
 addEventListener("unhandledrejection", e => say("Something went wrong: " + (e.reason?.message || e.reason) + ". Reload the page and try again."));
 setTimeout(() => { if (!window.scanReady) say("The scanner didn't load. Reload the page (Ctrl+Shift+R, or Cmd+Shift+R on a Mac)."); }, 10000);
 </script>
@@ -281,8 +287,10 @@ addEventListener("popstate", () => {
   if (q) { $("repo").value = q; run(q, false); }
   else { runId++; $("go").disabled = false; $("tf").querySelector("button").disabled = false; $("out").innerHTML = ""; $("status").textContent = ""; }
 });
+if ($("status").textContent.startsWith("The scanner didn't load")) $("status").textContent = "";
 const q = new URLSearchParams(location.search).get("repo");
 if (q) { $("repo").value = q; run(q); }
+else if (window.pendingRepo) { $("repo").value = window.pendingRepo; run(window.pendingRepo); }
 window.scanReady = true;
 </script>
 </body>
