@@ -82,15 +82,24 @@ function cloudHits(line) {
   if (!m) return [];
   return DATA.cloud.filter(c => c.id === m[1]).slice(0, 1).map(cloudHit);
 }
-// serverless.yml / template.yaml: a whole line whose value is an exact runtime ID
-// (defaultLambda: 'nodejs16.x'), not only after a `runtime` key.
+// serverless.yml / template.yaml: a whole line whose value is an exact runtime ID, nested under a
+// runtime key (runtime:\n  defaultLambda: 'nodejs16.x'). Other keys (BuildMethod: python3.8) are not runtimes.
 const NESTED_YML = /(^|\/)(serverless|template)[^/]*\.ya?ml$/i;
-function nestedHits(line) {
-  if (!DATA.cloud.length) return [];
+let nestedText, nestedLines;
+function nestedHits(line, text, i) {
+  if (!DATA.cloud.length || text == null || i == null) return [];
   nestedRe ??= new RegExp(`^\\s*[\\w-]+:\\s*['"]?(${cloudIds()})['"]?\\s*(?:#.*)?$`);
   const m = line.match(nestedRe);
   if (!m || cloudRes().test(line)) return []; // already reported by the runtime: match
-  return DATA.cloud.filter(c => c.id === m[1]).slice(0, 1).map(cloudHit);
+  if (text !== nestedText) nestedText = text, nestedLines = text.split("\n");
+  const ind = line.match(/^\s*/)[0].length;
+  for (let k = i - 1; k >= 0; k--) {
+    const l = nestedLines[k];
+    if (!l.trim() || /^\s*#/.test(l) || l.match(/^\s*/)[0].length >= ind) continue;
+    if (!/^\s*[\w-]*runtime[\w-]*\s*:/i.test(l)) return [];
+    return DATA.cloud.filter(c => c.id === m[1]).slice(0, 1).map(cloudHit);
+  }
+  return [];
 }
 
 // --- pinned API versions and removed fields (regexes come from the research files) -------------
@@ -127,7 +136,7 @@ const CODE = /\.(py|js|mjs|cjs|jsx|ts|tsx|mts|cts|rb|php|go|java|kt|cs)$/i;
 
 export const CHECK_FILES = [WORKFLOW, INFRA, /(^|\/)Dockerfile[^/]*$|\.dockerfile$/i, /(^|\/)\.(nvmrc|node-version|python-version|ruby-version|tool-versions)$/];
 
-export function checkLine(path, line, text) {
+export function checkLine(path, line, text, i) {
   const out = [];
   for (const r of RUNTIME_LINE) {
     if (!r.file.test(path)) continue;
@@ -137,7 +146,7 @@ export function checkLine(path, line, text) {
   }
   if (WORKFLOW.test(path)) out.push(...actionHits(line));
   if (INFRA.test(path)) out.push(...cloudHits(line));
-  if (NESTED_YML.test(path)) out.push(...nestedHits(line));
+  if (NESTED_YML.test(path)) out.push(...nestedHits(line, text, i));
   if (CODE.test(path) || INFRA.test(path)) out.push(...apiHits(line));
   if (CODE.test(path)) out.push(...fieldHits(line, text));
   return out;
