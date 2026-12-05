@@ -119,6 +119,7 @@ console.log("more k8s ok");
 // --- Web frameworks (Django, Rails, Spring Boot, Angular) ------------------------------------------
 assert.deepEqual(at("requirements.txt", "Django==4.2.7"), ["Frameworks|Django 4.2|eol"]);
 assert.deepEqual(at("requirements/prod.txt", "django[argon2]~=5.1.2"), ["Frameworks|Django 5.1|eol"]);
+assert.deepEqual(at("local-requirements.txt", "Django==4.2.24"), ["Frameworks|Django 4.2|eol"]);  // prefixed name (microsoft/playwright-pytest)
 assert.deepEqual(at("requirements.txt", "django>=4.2"), []);                                     // lower bound
 assert.deepEqual(at("requirements.txt", "django~=4.2"), []);                                     // two-part ~= allows newer minors
 assert.deepEqual(at("requirements.txt", "# Django==4.2.7"), []);                                 // comment

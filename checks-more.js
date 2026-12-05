@@ -17,7 +17,7 @@ export const MORE_FILES = [
   /(^|\/)go\.mod$/,
   DOCKERFILE,
   /(^|\/)package\.json$/, /(^|\/)composer\.json$/,
-  /(^|\/)requirements[^/]*\.txt$/, /(^|\/)requirements\/[^/]+\.txt$/, /(^|\/)Pipfile$/,
+  /(^|\/)[\w.-]*requirements[^/]*\.txt$/, /(^|\/)requirements\/[^/]+\.txt$/, /(^|\/)Pipfile$/,
   /(^|\/)pyproject\.toml$/, /(^|\/)setup\.cfg$/,
   /(^|\/)Gemfile(?:\.lock)?$/,
   /(^|\/)pom\.xml$/, /(^|\/)build\.gradle(?:\.kts)?$/,
@@ -202,7 +202,7 @@ function fwHit(e) {
   return { category: "Frameworks", provider: name, id: `${name} ${e.id}`, date: e.eol, tier: "eol", effect: "unsupported", replacement: e.replacement, source: e.source,
     message: `${name} ${e.id} open-source support ${d > 0 ? `ends on ${e.eol} (${d} days)` : `ended on ${e.eol}`} (paid support may exist). Move to ${e.replacement}.` };
 }
-const REQ_TXT = /(^|\/)requirements[^/]*\.txt$|(^|\/)requirements\/[^/]+\.txt$|(^|\/)setup\.cfg$/;
+const REQ_TXT = /(^|\/)[\w.-]*requirements[^/]*\.txt$|(^|\/)requirements\/[^/]+\.txt$|(^|\/)setup\.cfg$/;
 const PY_META = /(^|\/)Pipfile$|(^|\/)pyproject\.toml$/;
 const pomCache = {};
 function pomPrecompute(text) {
