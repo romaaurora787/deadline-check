@@ -22,13 +22,13 @@ const ver = (f, k) => (load(`providers/${f}`)?.[k] ?? []).filter(e => e.verified
 
 // Removed APIs: only entries verify-mark.mjs found on their source page. "shutdown" ones fail for
 // everyone now; the rest are removed in a newer API version or SDK major, so they only warn.
-const SHUTDOWN = /Assistants API|realtime=v1|Storefront API Checkout|files\.upload|channels\.\*|Photos Library API scopes|shared albums|Universal Analytics/;
+const SHUTDOWN = /Assistants API|realtime=v1|Storefront API Checkout|files\.upload|channels\.\*|Photos Library API scopes|shared albums|Universal Analytics|Heatmap Layer|Drawing Library|KmlLayer/;
 // ponytail: sampling-params rule matches any messages.create(temperature=...) and only bites on an
 // opted-in API version; upload-artifact is already covered by the GitHub Actions check.
 const DROP = /sampling parameters|upload-artifact/;
 // A rule only counts in a file that mentions the API's library, so app code with its own
 // subscription.current_period_end or invoice.subscription is not flagged.
-const NEEDS = { Stripe: "stripe", OpenAI: "openai", Anthropic: "anthropic", Shopify: "shopify|storefront", Twilio: "twilio", Slack: "slack", GitHub: "octokit|github", Google: "google|photoslibrary|gtag|analytics" };
+const NEEDS = { Stripe: "stripe", OpenAI: "openai", Anthropic: "anthropic", Shopify: "shopify|storefront", Twilio: "twilio", Slack: "slack", GitHub: "octokit|github", Google: "google|photoslibrary|gtag|analytics", "Google Maps": "google" };
 
 const data = {
   eol,

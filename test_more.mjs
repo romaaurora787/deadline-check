@@ -131,3 +131,17 @@ assert.deepEqual(at("Gemfile", "ruby '>= 3.0'"), []);                           
 assert.deepEqual(at("netlify.toml", '# NODE_VERSION = "18"'), []);                               // comment
 assert.ok(scannable("netlify.toml") && scannable("vercel.json") && scannable("composer.json"));
 console.log("more declarations ok");
+
+// --- Google Maps legacy APIs (shutdown rules via providers/removed-fields.json) --------------------
+const rm = (path, src) => scanText(path, src).filter(h => h.category === "Removed APIs").map(h => `${h.id}|${h.tier}`);
+assert.deepEqual(rm("a.js", "const h = new google.maps.visualization.HeatmapLayer({ data });"),
+  ["Maps JavaScript API Heatmap Layer|breaks"]);
+assert.deepEqual(rm("a.tsx", "const m = () => <HeatmapLayer />; import google from 'google';"),
+  ["Maps JavaScript API Heatmap Layer|breaks"]);
+assert.deepEqual(rm("a.js", "const d = new google.maps.drawing.DrawingManager();"),
+  ["Maps JavaScript API Drawing Library|breaks"]);
+assert.deepEqual(rm("a.js", "const k = new google.maps.KmlLayer(url);"),
+  ["Maps JavaScript API KmlLayer|breaks"]);
+assert.deepEqual(rm("a.js", "const m = new google.maps.Marker({ position });"), []);              // still live API
+assert.deepEqual(rm("a.js", "const k = new KmlLayer(url);"), []);                                // no google.* reference
+console.log("more google maps ok");

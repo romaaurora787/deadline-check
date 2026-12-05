@@ -28,3 +28,8 @@ eval-coverage/tmp-k8s.json: 0/28 verified
 ## Family 7: providers/framework-eol.json (frameworks/id/eol)
 $ node ../verify-mark.mjs providers/framework-eol.json frameworks id eol
 providers/framework-eol.json: 18/18 verified
+
+## Family 9: Google Maps rules (temp copy eval-coverage/tmp-maps.json, rules/-/-)
+$ node ../verify-mark.mjs eval-coverage/tmp-maps.json rules - -
+eval-coverage/tmp-maps.json: 3/3 verified
+Merged into providers/removed-fields.json (3 rules, all shipped as shutdown/breaks).
