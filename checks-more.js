@@ -215,7 +215,60 @@ function frameworkHits(path, line, text) {
   return out;
 }
 
-const MORE_RULES = [dotnetHits, goHits, awsSdkHits, baseImageHits, k8sHits, frameworkHits];
+// --- Node/PHP/Ruby version declarations ---------------------------------------------------------
+// A constraint only fires when every cycle it allows is EOL-or-within-window: exact pins or
+// ranges confined to one cycle family. Lower bounds, unions and wildcards never fire.
+const esc = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const allEol = (product, cycles, eolHit) => cycles.length > 0 && cycles.every(c => eolHit(product, c));
+function declHits(path, line, text, eolHit) {
+  const out = [];
+  if (PKG_JSON.test(path)) {
+    let j; try { j = JSON.parse(text); } catch { j = null; }
+    const spec = j?.engines?.node;
+    if (spec != null) {
+      const m = String(spec).match(/^[\^~]?v?(\d+)(?:\.(?:\d+|x))*$/);
+      if (m && (line.includes('"engines"') || text.indexOf('"engines"') < text.indexOf(line))
+        && new RegExp(`"node"\\s*:\\s*"${esc(spec)}"`).test(line))
+        eol(eolHit("nodejs", m[1]), out);
+    }
+  } else if (/(^|\/)netlify\.toml$/.test(path)) {
+    const m = line.match(/^\s*NODE_VERSION\s*=\s*["']v?(\d+)/);
+    if (m) eol(eolHit("nodejs", m[1]), out);
+  } else if (/(^|\/)vercel\.json$/.test(path)) {
+    const m = line.match(/"nodeVersion"\s*:\s*"(\d+)/);
+    if (m) eol(eolHit("nodejs", m[1]), out);
+  } else if (/(^|\/)composer\.json$/.test(path)) {
+    let j; try { j = JSON.parse(text); } catch { j = null; }
+    const specs = [j?.require?.php, j?.config?.platform?.php].filter(s => typeof s === "string");
+    for (const spec of specs) {
+      const cycle = phpAllowed(spec, eolHit);
+      if (cycle && new RegExp(`"php"\\s*:\\s*"${esc(spec)}"`).test(line)) eol(eolHit("php", cycle), out);
+    }
+  } else if (/(^|\/)Gemfile$/.test(path)) {
+    const m = line.match(/^\s*ruby\s+['"](~>\s*)?(\d+\.\d+)(\.\d+)?['"]/);
+    if (m) {
+      let cycles = [m[2]];
+      if (m[1] && !m[3]) cycles = (DATA.eol.ruby ?? []).map(([c]) => c).filter(c => c.startsWith(m[2].split(".")[0] + ".") && c >= m[2]);
+      const cycle = allEol("ruby", cycles, eolHit) ? cycles.sort().pop() : null;
+      if (cycle) eol(eolHit("ruby", cycle), out);
+    }
+  }
+  return out;
+}
+// The cycle a composer php constraint collapses to, or null. `^7.2`/`~7.2` allow every 7.x >= 7.2
+// (fire only if all are EOL, report the highest); `~8.1.0`/`8.1.*`/`8.1`/`8.1.0` pin cycle 8.1.
+function phpAllowed(spec, eolHit) {
+  const t = spec.trim();
+  if (!/^[~^]?v?\d+\.\d+(?:\.\d+|\.\*)?$/.test(t)) return null; // skips >=, ||, bare *, spaces, commas
+  const nums = t.replace(/^[~^]v?/, "").replace(/\.\*$/, "").split(".");
+  const base = `${nums[0]}.${nums[1]}`;
+  const range = t.startsWith("^") || (t.startsWith("~") && nums.length === 2);
+  if (!range) return eolHit("php", base) ? base : null;
+  const allowed = (DATA.eol.php ?? []).map(([c]) => c).filter(c => c.startsWith(nums[0] + ".") && c >= base);
+  return allEol("php", allowed, eolHit) ? allowed.sort().pop() : null;
+}
+
+const MORE_RULES = [dotnetHits, goHits, awsSdkHits, baseImageHits, k8sHits, frameworkHits, declHits];
 
 export function moreHits(path, line, text, eolHit) {
   if (COMMENT.test(line)) return [];

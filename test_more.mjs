@@ -110,3 +110,24 @@ assert.deepEqual(at("package.json", '{"dependencies":{"@angular/core":"^18.2.0"}
 assert.deepEqual(at("package.json", '{"dependencies":{"@angular/core":">=18.0.0"}}'), []);       // range
 assert.ok(scannable("requirements.txt") && scannable("Pipfile") && scannable("Gemfile.lock") && scannable("pom.xml") && scannable("build.gradle"));
 console.log("more frameworks ok");
+
+// --- Node/PHP/Ruby declarations ---------------------------------------------------------------------
+assert.deepEqual(at("package.json", '{\n  "engines": {\n    "node": "18.x"\n  }\n}'), ["Runtimes|Node.js 18|eol"]);
+assert.deepEqual(at("package.json", '{"engines":{"node":"^18.0.0"}}'), ["Runtimes|Node.js 18|eol"]);
+assert.deepEqual(at("package.json", '{"engines":{"node":">=18"}}'), []);                          // open range
+assert.deepEqual(at("package.json", '{"engines":{"node":"18 || 20"}}'), []);                     // union
+assert.deepEqual(at("package.json", '{\n  "engines": {\n    "node": "24.x"\n  }\n}'), []);        // supported
+assert.deepEqual(at("netlify.toml", 'NODE_VERSION = "18"'), ["Runtimes|Node.js 18|eol"]);
+assert.deepEqual(at("vercel.json", '{"build": {"nodeVersion": "16.x"}}'), ["Runtimes|Node.js 16|eol"]);
+assert.deepEqual(at("composer.json", '{"require":{"php":"^7.2"}}'), ["Runtimes|PHP 7.4|eol"]);
+assert.deepEqual(at("composer.json", '{"require":{"php":"~8.1.0"}}'), ["Runtimes|PHP 8.1|eol"]);
+assert.deepEqual(at("composer.json", '{"config":{"platform":{"php":"8.0.30"}}}'), ["Runtimes|PHP 8.0|eol"]);
+assert.deepEqual(at("composer.json", '{"require":{"php":"^8.1"}}'), []);                         // allows supported 8.x
+assert.deepEqual(at("composer.json", '{"require":{"php":">=7.4"}}'), []);                        // lower bound
+assert.deepEqual(at("Gemfile", "ruby '3.1.4'"), ["Runtimes|Ruby 3.1|eol"]);
+assert.deepEqual(at("Gemfile", "ruby '~> 3.1.4'"), ["Runtimes|Ruby 3.1|eol"]);
+assert.deepEqual(at("Gemfile", "ruby '~> 2.7'"), ["Runtimes|Ruby 2.7|eol"]);
+assert.deepEqual(at("Gemfile", "ruby '>= 3.0'"), []);                                            // lower bound
+assert.deepEqual(at("netlify.toml", '# NODE_VERSION = "18"'), []);                               // comment
+assert.ok(scannable("netlify.toml") && scannable("vercel.json") && scannable("composer.json"));
+console.log("more declarations ok");
