@@ -82,8 +82,8 @@ footer a{color:inherit}
   <footer>Specfaro: early warning and a proven fix for the APIs you don't control. Built at Accelerate:ME, Manchester. <a href="https://dotte.duckdns.org/">See the full Specfaro site</a>.</footer>
 </div>
 <script type="module">
-import { RULES, SOURCE, PROVIDERS, scannable, scanText, daysLeft, describe } from "./rules.js";
-import { coverage, CHECK_FILES } from "./checks.js";
+import { RULES, SOURCE, PROVIDERS, scannable, scanText, daysLeft, describe } from "./rules.js?v=1205npm";
+import { coverage, CHECK_FILES } from "./checks.js?v=1205npm";
 
 // ponytail: fill these from Akshita's landing page once it is deployed; empty = card hidden.
 const CONFIG = {
@@ -113,7 +113,7 @@ const links = urls => [...urls.reduce((m, u) => m.set(host(u), [...(m.get(host(u
   .map(([h, us]) => `<a href="${esc(us[0])}" target="_blank" rel="noopener">${esc(h)}${us.length > 1 ? ` (${us.length} pages)` : ""}</a>`).join("");
 const models = [...RULES.values()].filter(r => r.tier !== "alias" && !r.copy); // copy: Bedrock us./eu. profile of a listed ID
 const COVERAGE = [{ category: "AI models", count: models.length, what: PROVIDERS.join(", "), sources: [...new Set(models.map(r => r.source))] }, ...coverage()];
-const unit = { "AI models": "models", "Runtimes": "versions", "GitHub Actions": "actions and runners", "Cloud runtimes": "runtimes", "API versions": "versions", "Removed APIs": "removed fields" };
+const unit = { "AI models": "models", "Runtimes": "versions", "Packages": "versions", "GitHub Actions": "actions and runners", "Cloud runtimes": "runtimes", "API versions": "versions", "Removed APIs": "removed fields" };
 $("cov").innerHTML = COVERAGE.map(c => `<div><b><a class="catlink" href="deadlines.html?cat=${encodeURIComponent(c.category)}">${c.category}</a></b><span>${c.count} ${unit[c.category] ?? "items"}: ${esc(c.what)}<br>${links(c.sources)}</span></div>`).join("");
 const ORDER = COVERAGE.map(c => c.category);
 
@@ -174,7 +174,7 @@ function render(res) {
   let banner;
   const dead = breaks.filter(h => !h.date || daysLeft(h.date) <= 0), friday = breaks.filter(h => h.date && daysLeft(h.date) > 0);
   const calls = (x, what) => `${n(x.length, "line")} in ${n(files(x), "file")} ${what}`;
-  const later = [upcoming.length && `${n(upcoming.length, "line")} hit a later shutdown (earliest ${fmt(upcoming[0].date)})`, reroute.length && `${n(reroute.length, "model call")} silently served by a different model`, eol.length && `${n(eol.length, "line")} on a runtime past or near end of life`].filter(Boolean).join(". ");
+  const later = [upcoming.length && `${n(upcoming.length, "line")} hit a later shutdown (earliest ${fmt(upcoming[0].date)})`, reroute.length && `${n(reroute.length, "model call")} silently served by a different model`, eol.length && `${n(eol.length, "line")} on a runtime or package past or near end of life`].filter(Boolean).join(". ");
   if (breaks.length) banner = `<div class="banner bad">${[dead.length && calls(dead, "already fail"), friday.length && calls(friday, `stop working on Fri 11 Dec (${left} days)`)].filter(Boolean).join(". ")}.<small>${later ? later + ". " : ""}Each result names the replacement and links the official source.</small></div>`;
   else if (later) banner = `<div class="banner warn">Nothing fails on Friday, but ${n(upcoming.length + reroute.length + eol.length, "line")} need${upcoming.length + reroute.length + eol.length === 1 ? "s" : ""} attention.<small>${later}.</small></div>`;
   else if (!res.scanned) banner = `<div class="banner warn">No code or config files here to check.</div>`;

@@ -6,9 +6,10 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 const load = f => existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : null;
 
 // endoflife.date cycles: { product: [[cycle, eol, releaseDate, lts]] } keeping only cycles with a real EOL date.
-const eol = {};
+const eol = {}, cycles = {}; // cycles: every cycle name, newest first, dated or not (npm caret ranges float to the newest)
 for (const f of existsSync("providers/eol") ? readdirSync("providers/eol") : []) {
   const p = f.replace(".json", "");
+  cycles[p] = load(`providers/eol/${f}`).map(c => String(c.cycle));
   eol[p] = load(`providers/eol/${f}`).filter(c => typeof c.eol === "string").map(c => [String(c.cycle), c.eol, c.releaseDate ?? null, !!c.lts]);
 }
 
@@ -28,7 +29,7 @@ const DROP = /sampling parameters|upload-artifact/;
 const NEEDS = { Stripe: "stripe", OpenAI: "openai", Anthropic: "anthropic", Shopify: "shopify|storefront", Twilio: "twilio", Slack: "slack", GitHub: "octokit|github", Google: "google|photoslibrary|gtag|analytics" };
 
 const data = {
-  eol,
+  eol, cycles,
   actions: gha.actions ?? [], runners: gha.runners ?? [],
   // One entry per Node runtime: the latest announced date (node16 warned first, then failed).
   node: Object.values(Object.fromEntries((gha.node ?? []).sort((x, y) => x.date.localeCompare(y.date)).map(n => [n.runtime, n]))),

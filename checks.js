@@ -1,13 +1,33 @@
 // Non-model checks: runtime end-of-life, GitHub Actions, cloud function runtimes, pinned API
 // versions and removed API fields. Each returns hits shaped like model hits (rules.js), with a
 // ready-made `message`, a `category` and a `source`. None of them ever counts as "alias".
-import { DATA } from "./checks-data.js";
+import { DATA } from "./checks-data.js?v=1205npm";
 
 const TODAY = () => new Date().toISOString().slice(0, 10);
 const fmtDays = date => Math.ceil((Date.parse(date + "T00:00:00Z") - Date.now()) / 864e5);
 
 // --- runtime end-of-life (endoflife.date) ---------------------------------------------------
-const EOL_NAME = { nodejs: "Node.js", python: "Python", ruby: "Ruby", php: "PHP", go: "Go", dotnet: ".NET" };
+export const EOL_NAME = { nodejs: "Node.js", python: "Python", ruby: "Ruby", php: "PHP", go: "Go", dotnet: ".NET" };
+// npm packages with dated end-of-life cycles on endoflife.date (purl pkg:npm/...): package -> [product, name].
+const NPM = { "@adonisjs/core": ["adonisjs", "AdonisJS"], "@angular/core": ["angular", "Angular"], angular: ["angularjs", "AngularJS"],
+  bootstrap: ["bootstrap", "Bootstrap"], "ember-source": ["emberjs", "Ember"], eslint: ["eslint", "ESLint"], express: ["express", "Express"],
+  grunt: ["grunt", "Grunt"], "@ionic/core": ["ionic", "Ionic"], "jquery-ui": ["jquery-ui", "jQuery UI"], next: ["nextjs", "Next.js"],
+  nuxt: ["nuxt", "Nuxt"], protractor: ["protractor", "Protractor"], quasar: ["quasar", "Quasar"], "react-native": ["react-native", "React Native"],
+  renovate: ["renovate", "Renovate"], "@strapi/strapi": ["strapi", "Strapi"], svelte: ["svelte", "Svelte"], tailwindcss: ["tailwind-css", "Tailwind CSS"],
+  vue: ["vue", "Vue"], vuetify: ["vuetify", "Vuetify"] };
+const NPM_PRODUCT = new Set(Object.values(NPM).map(([p]) => p));
+for (const [p, name] of Object.values(NPM)) EOL_NAME[p] = name;
+export const eolCategory = p => NPM_PRODUCT.has(p) ? "Packages" : "Runtimes";
+// "^20.1.0" -> newest Angular 20.x cycle; "~4.1.2" / "4.1.2" / "^0.72.4" -> 4.1 / 0.72. Ranges with >=, ||, *, tags, git or
+// workspace: are skipped: they don't pin a cycle. ponytail: the lockfile would be exact, but it is often huge or absent.
+function npmCycle(product, spec) {
+  const m = spec.match(/^\s*([\^~]?)v?(\d+)(?:\.(\d+|x|\*))?(?:\.(?:\d+|x|\*))?(?:[-+][\w.]+)?\s*$/);
+  if (!m) return null;
+  const [, op, x, y] = m;
+  if (y === undefined || y === "x" || y === "*" || (op === "^" && x !== "0"))
+    return (DATA.cycles?.[product] ?? []).find(c => c === x || c.startsWith(x + ".")) ?? null; // newest first
+  return `${x}.${y}`;
+}
 function eolHit(product, version) {
   const cycles = DATA.eol[product];
   if (!cycles) return null;
@@ -17,9 +37,11 @@ function eolHit(product, version) {
   const [cycle, eol] = c, d = fmtDays(eol);
   if (d > 183) return null; // ponytail: only past EOL or within ~6 months, so results stay actionable
   // Newest released cycle with over a year left; for Node.js, an LTS one.
-  const newest = cycles.find(([, e, rel, lts]) => fmtDays(e) > 365 && rel && fmtDays(rel) <= 0 && (product !== "nodejs" || lts))?.[0];
+  const top = DATA.cycles?.[product]?.[0]; // newest cycle; undated means no end announced yet
+  const newest = cycles.find(([, e, rel, lts]) => fmtDays(e) > 365 && rel && fmtDays(rel) <= 0 && (product !== "nodejs" || lts))?.[0]
+    ?? (NPM_PRODUCT.has(product) && top && !cycles.some(([cy]) => cy === top) ? top : undefined);
   return {
-    category: "Runtimes", provider: EOL_NAME[product], id: `${EOL_NAME[product]} ${cycle}`, date: eol,
+    category: eolCategory(product), provider: EOL_NAME[product], id: `${EOL_NAME[product]} ${cycle}`, date: eol,
     tier: "eol", effect: "unsupported", replacement: newest ? `${EOL_NAME[product]} ${newest}` : null,
     source: `https://endoflife.date/${product}`,
     message: d > 0 ? `${EOL_NAME[product]} ${cycle} reaches end of life on ${eol} (${d} days): no more security fixes.${newest ? ` Move to ${newest}.` : ""}`
@@ -30,6 +52,7 @@ const DOCKER = { node: "nodejs", python: "python", ruby: "ruby", php: "php", gol
 const RUNTIME_LINE = [
   // Dockerfile: FROM node:18-alpine, FROM python:3.9-slim, FROM docker.io/library/golang:1.21
   { file: /(^|\/)Dockerfile[^/]*$|\.dockerfile$/i, re: /^\s*FROM\s+(?:[\w.-]+\/)*(node|python|ruby|php|golang):v?(\d+(?:\.\d+)?)/i, map: m => [DOCKER[m[1].toLowerCase()], m[2]] },
+  { file: /(^|\/)package\.json$/, re: /^\s*"((?:@[\w.-]+\/)?[\w.-]+)"\s*:\s*"([^"]+)"/, map: m => { const n = NPM[m[1]], c = n && npmCycle(n[0], m[2]); return c ? [n[0], c] : []; } },
   { file: /(^|\/)\.(nvmrc|node-version)$/, re: /^\s*v?(\d+)/, map: m => ["nodejs", m[1]] },
   { file: /(^|\/)\.python-version$/, re: /^\s*(\d+\.\d+)/, map: m => ["python", m[1]] },
   { file: /(^|\/)\.ruby-version$/, re: /^\s*(?:ruby-)?(\d+\.\d+)/, map: m => ["ruby", m[1]] },
@@ -110,7 +133,7 @@ function fieldHits(line, text) {
 }
 const CODE = /\.(py|js|mjs|cjs|jsx|ts|tsx|mts|cts|rb|php|go|java|kt|cs)$/i;
 
-export const CHECK_FILES = [WORKFLOW, INFRA, /(^|\/)Dockerfile[^/]*$|\.dockerfile$/i, /(^|\/)\.(nvmrc|node-version|python-version|ruby-version|tool-versions)$/];
+export const CHECK_FILES = [WORKFLOW, INFRA, /(^|\/)Dockerfile[^/]*$|\.dockerfile$/i, /(^|\/)\.(nvmrc|node-version|python-version|ruby-version|tool-versions)$|(^|\/)package\.json$/];
 
 export function checkLine(path, line, text) {
   const out = [];
@@ -131,7 +154,8 @@ export function checkLine(path, line, text) {
 export function coverage() {
   const uniq = a => [...new Set(a.filter(Boolean))];
   return [
-    { category: "Runtimes", count: Object.values(DATA.eol).reduce((s, c) => s + c.length, 0), what: Object.keys(DATA.eol).map(p => EOL_NAME[p]).join(", "), sources: Object.keys(DATA.eol).map(p => `https://endoflife.date/${p}`) },
+    ...["Runtimes", "Packages"].map(cat => { const ps = Object.keys(DATA.eol).filter(p => eolCategory(p) === cat);
+      return { category: cat, count: ps.reduce((s, p) => s + DATA.eol[p].length, 0), what: ps.map(p => EOL_NAME[p]).join(", ") + (cat === "Packages" ? " (package.json)" : ""), sources: ps.map(p => `https://endoflife.date/${p}`) }; }),
     { category: "GitHub Actions", count: DATA.actions.length + DATA.runners.length + DATA.node.length, what: "official actions, runner images, action Node runtimes", sources: uniq([...DATA.actions, ...DATA.runners, ...DATA.node].map(x => x.source)) },
     { category: "Cloud runtimes", count: DATA.cloud.length, what: uniq(DATA.cloud.map(c => ({ "aws-lambda": "AWS Lambda", "gcp-functions": "Google Cloud Functions", "azure-functions": "Azure Functions" })[c.platform] ?? c.platform)).join(", "), sources: uniq(DATA.cloud.map(c => c.source)) },
     { category: "API versions", count: DATA.apis.reduce((s, a) => s + a.versions.length, 0), what: DATA.apis.map(a => a.api).join(", "), sources: uniq(DATA.apis.flatMap(a => a.versions.map(v => v.source))) },

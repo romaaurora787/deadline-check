@@ -107,7 +107,7 @@ footer a{color:inherit}
   <footer>Specfaro: early warning and a proven fix for the APIs you don't control. Every date is copied from the linked vendor page and checked against it; we drop anything we can't find there. <a href="https://dotte.duckdns.org/">See the full Specfaro site</a>.</footer>
 </div>
 <script type="module">
-import { rows, CATS, TODAY, days, fmt, host } from "./rows.js";
+import { rows, CATS, TODAY, days, fmt, host } from "./rows.js?v=1205npm";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
