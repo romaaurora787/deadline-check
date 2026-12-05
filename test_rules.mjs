@@ -127,6 +127,7 @@ assert.deepEqual(T("a.py", 'm = "o3" if fast else "gpt-5"'), ["o3:breaks", "gpt-
 assert.deepEqual(T("a.ts", "{ id: 'openai/o9', name: 'o3', replacement: \"gpt-5\" }"), ["o3:listed(metadata)", "gpt-5:listed(metadata)"]);
 assert.deepEqual(T("main.json", '{"model": {"format": "OpenAI", "name": "gpt-5-mini", "version": "2025-08-07"}}'), ["gpt-5-mini:breaks"]);
 assert.deepEqual(T("a.py", 'self.name = "o3"\nmodel_name = "gpt-5"'), ["o3:breaks", "gpt-5:breaks"]);
+assert.deepEqual(T("models.rs", 'ModelSpec {\n    name: "gemini-2.0-flash".into(),\n    display_name: "Gemini 2.0 Flash".into(),\n}'), ["gemini-2.0-flash:breaks"]); // has its own display field, so name is the ID
 // UNQUOTED_CODE: the unquoted value branch is for config files only
 assert.deepEqual(T("cli.ts", "  OpenAI:     gpt-5, gpt-5-mini, o3"), []);
 assert.deepEqual(T("Dockerfile", "ENV OPENAI_MODEL=o3"), ["o3:breaks"]);

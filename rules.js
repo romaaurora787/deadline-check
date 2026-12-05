@@ -95,7 +95,7 @@ const CONFIG_FILE = /\.(ya?ml|env|toml|ini|cfg|conf|properties)$|(^|\/)\.env[\w.
 // Model IDs in tests are fixtures more often than calls: shown, never counted.
 const TEST_FILE = /\.(spec|test)\.[cm]?[jt]sx?$|(^|\/)test_[^/]+\.py$|_test\.(py|go|[cm]?[jt]sx?)$|_spec\.rb$|(^|\/)(__tests__|__mocks__|tests?|spec|e2e)\//;
 // A quoted ID that is the value of a display or metadata field names a model, it does not send it.
-const META = /(?<![\w.$-])["']?(?:name|label|display_?name|title|description|version|family|match|replacement)["']?\s*(?:[:=]|=>)\s*$/i;
+const META = /(?<![\w.$-])["']?(name|label|display_?name|title|description|version|family|match|replacement)["']?\s*(?:[:=]|=>)\s*$/i;
 
 // Why a quoted/unquoted ID match is not a call: "skip" drops it, a listedWhy string down-tiers it.
 function judge(m, code, config, lit) {
@@ -107,7 +107,8 @@ function judge(m, code, config, lit) {
   if (lit?.prefix) return "skip";                                                                  // PREFIX: ("gpt-", "o3")
   if (config) return null;
   if (lit?.cat) return "catalogue";
-  if (META.test(before) && !lit?.ownProt) return "metadata";
+  const meta = before.match(META)?.[1].toLowerCase();
+  if (meta && !lit?.ownProt && !(meta === "name" && lit?.labelled)) return "metadata"; // { name: "gemini-..", display_name: "Gemini .." }: name is the ID
   return null;
 }
 

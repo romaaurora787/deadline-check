@@ -186,10 +186,11 @@ export function literals(lang, text, known) {
       if (stack.length > 1) { const n = stack.pop(); if (isOp(toks[k + 1], ".", "?.") && toks[k + 2]?.t === "w" && ITER.has(toks[k + 2].v)) n.iterated = true; }
       union = null; continue;
     }
-    if (t.t === "w" && isOp(toks[k + 1], ":", "=", "=>") && startsMember(p) && PROT_KEY(t.v)) top.prot = true;
+    if (t.t === "w" && isOp(toks[k + 1], ":", "=", "=>") && startsMember(p)) { (top.keys ??= new Set()).add(t.v.replace(/[-_]/g, "").toLowerCase()); if (PROT_KEY(t.v)) top.prot = true; }
     if (t.t !== "s") { if (!isOp(t, "|")) union = null; continue; }
     // string token
     const isKey = isOp(toks[k + 1], ":", "=>") && startsMember(p);
+    if (isKey) (top.keys ??= new Set()).add(t.v.replace(/[-_]/g, "").toLowerCase());
     if (isKey && PROT_KEY(t.v)) top.prot = true;
     let box = top, mem = member(k);
     if (lang === "py" && top === root && enumAt.has(t.ln) && isOp(p, "=") && pp?.t === "w") { box = enumAt.get(t.ln); mem = true; if (!root.kids.includes(box)) root.kids.push(box), box.parent = root; }
@@ -224,7 +225,8 @@ export function literals(lang, text, known) {
       if (qualifies(n)) { cat = true; break; }
       if (!n.member || !(LIT.has(n.kind) || n.kind === "call")) break;
     }
-    info.set(t.s, { cat, prefix: mem && !!box.prefix, ownProt: !!box.ownProt });
+    // labelled: the object has its own display field, so its `name` is the API ID, not a label
+    info.set(t.s, { cat, prefix: mem && !!box.prefix, ownProt: !!box.ownProt, labelled: !!box.keys && ["displayname", "label", "title"].some(x => box.keys.has(x)) });
   }
   return info;
 }
