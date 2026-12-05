@@ -1,8 +1,8 @@
 // Every deadline we track, one row each: { cat, who, what, date, days, when, happens, replacement, source }.
 // Shared by deadlines.html and the Specfaro site (deadlines section, folders, "closing soon" rail).
-import { RULES } from "./rules.js?v=1205npm";
-import { DATA } from "./checks-data.js?v=1205npm";
-import * as checks from "./checks.js?v=1205npm";
+import { RULES } from "./rules.js?v=1205qa";
+import { DATA } from "./checks-data.js?v=1205qa";
+import * as checks from "./checks.js?v=1205qa";
 const EOL = checks.EOL_NAME ?? { nodejs: "Node.js", python: "Python", ruby: "Ruby", php: "PHP", go: "Go", dotnet: ".NET" };
 const eolCategory = checks.eolCategory ?? (() => "Runtimes"); // ponytail: guards against a stale cached checks.js
 

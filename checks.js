@@ -1,10 +1,11 @@
 // Non-model checks: runtime end-of-life, GitHub Actions, cloud function runtimes, pinned API
 // versions and removed API fields. Each returns hits shaped like model hits (rules.js), with a
 // ready-made `message`, a `category` and a `source`. None of them ever counts as "alias".
-import { DATA } from "./checks-data.js?v=1205npm";
+import { DATA } from "./checks-data.js?v=1205qa";
 
 const TODAY = () => new Date().toISOString().slice(0, 10);
 const fmtDays = date => Math.ceil((Date.parse(date + "T00:00:00Z") - Date.now()) / 864e5);
+const dys = d => `${d} day${d === 1 ? "" : "s"}`;
 
 // --- runtime end-of-life (endoflife.date) ---------------------------------------------------
 export const EOL_NAME = { nodejs: "Node.js", python: "Python", ruby: "Ruby", php: "PHP", go: "Go", dotnet: ".NET" };
@@ -44,7 +45,7 @@ function eolHit(product, version) {
     category: eolCategory(product), provider: EOL_NAME[product], id: `${EOL_NAME[product]} ${cycle}`, date: eol,
     tier: "eol", effect: "unsupported", replacement: newest ? `${EOL_NAME[product]} ${newest}` : null,
     source: `https://endoflife.date/${product}`,
-    message: d > 0 ? `${EOL_NAME[product]} ${cycle} reaches end of life on ${eol} (${d} days): no more security fixes.${newest ? ` Move to ${newest}.` : ""}`
+    message: d > 0 ? `${EOL_NAME[product]} ${cycle} reaches end of life on ${eol} (${dys(d)}): no more security fixes.${newest ? ` Move to ${newest}.` : ""}`
                    : `${EOL_NAME[product]} ${cycle} reached end of life on ${eol}: no security fixes since.${newest ? ` Move to ${newest}.` : ""}`,
   };
 }
@@ -113,7 +114,7 @@ function apiHits(line) {
     if (v && fmtDays(v.until) <= 183)
       out.push({ category: "API versions", provider: a.api, id: `${a.api} ${v.version}`, date: v.until, effect: "fails", replacement: v.replacement, source: v.source,
         tier: fmtDays(v.until) <= 6 ? "breaks" : "upcoming",
-        message: `${a.api} ${v.version} ${fmtDays(v.until) > 0 ? `is supported until ${v.until} (${fmtDays(v.until)} days)` : `stopped being supported on ${v.until}`}.${v.replacement ? ` Move to ${v.replacement}.` : ""}` });
+        message: `${a.api} ${v.version} ${fmtDays(v.until) > 0 ? `is supported until ${v.until} (${dys(fmtDays(v.until))})` : `stopped being supported on ${v.until}`}.${v.replacement ? ` Move to ${v.replacement}.` : ""}` });
   }
   return out;
 }

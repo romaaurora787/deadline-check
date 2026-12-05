@@ -89,8 +89,8 @@ addEventListener("unhandledrejection", e => say("Something went wrong: " + (e.re
 setTimeout(() => { if (!window.scanReady) say("The scanner didn't load. Reload the page (Ctrl+Shift+R, or Cmd+Shift+R on a Mac)."); }, 10000);
 </script>
 <script type="module">
-import { RULES, SOURCE, PROVIDERS, scannable, scanText, daysLeft, describe } from "./rules.js?v=1205npm";
-import { coverage, CHECK_FILES } from "./checks.js?v=1205npm";
+import { RULES, SOURCE, PROVIDERS, scannable, scanText, daysLeft, describe } from "./rules.js?v=1205qa";
+import { coverage, CHECK_FILES } from "./checks.js?v=1205qa";
 
 // ponytail: fill these from Akshita's landing page once it is deployed; empty = card hidden.
 const CONFIG = {

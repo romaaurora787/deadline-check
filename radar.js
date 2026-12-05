@@ -1,6 +1,6 @@
 // The Specfaro site's "Deadlines" section and "Closing soon" rail, drawn from rows.js.
 // Loaded at runtime by the site (frontend/src/main.tsx), so the data lives in one place: /deadline/.
-import { rows, CATS, fmt, host } from "./rows.js?v=1205npm";
+import { rows, CATS, fmt, host } from "./rows.js?v=1205qa";
 
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const when = r => r.when === "upgrade" ? "On upgrade" : r.when === "passed" ? "Passed" : `In ${r.days} day${r.days === 1 ? "" : "s"}`;
