@@ -23,3 +23,15 @@ assert.deepEqual(at(".github/workflows/ci.yml", "          dotnet-version: 10.0.
 assert.deepEqual(at(".tool-versions", "dotnet 7.0.410"), ["Runtimes|.NET 7|eol"]);
 assert.ok(scannable("x.csproj") && scannable("Directory.Build.props") && scannable("global.json") && scannable("Containerfile"));
 console.log("more .NET ok");
+
+// --- Go (go.mod, toolchain, setup-go) ---------------------------------------------------------
+assert.deepEqual(at("go.mod", "module example.com/x\n\ngo 1.21\n"), ["Runtimes|Go 1.21|eol"]);
+assert.match(scanText("go.mod", "go 1.21")[0].message, /minimum Go version/);
+assert.deepEqual(at("go.mod", "go 1.27\ntoolchain go1.22\n"), ["Runtimes|Go 1.22|eol"]);
+assert.deepEqual(at("go.mod", "go 1.27"), []);                                                  // supported
+assert.deepEqual(at("go.mod", "// go 1.21"), []);                                                // comment
+assert.deepEqual(at(".github/workflows/ci.yml", "          go-version: '1.20'"), ["Runtimes|Go 1.20|eol"]);
+assert.deepEqual(at(".github/workflows/ci.yml", "          go-version: stable"), []);            // floating
+assert.deepEqual(at(".github/workflows/ci.yml", "          go-version-file: go.mod"), []);       // near-miss key
+assert.ok(scannable("go.mod"));
+console.log("more Go ok");

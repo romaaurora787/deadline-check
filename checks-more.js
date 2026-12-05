@@ -60,7 +60,26 @@ function dotnetHits(path, line, text, eolHit) {
   return out;
 }
 
-const MORE_RULES = [dotnetHits];
+// --- Go: go.mod go/toolchain lines, setup-go -------------------------------------------------
+const GO_MOD = /(^|\/)go\.mod$/;
+function goHits(path, line, text, eolHit) {
+  const out = [];
+  if (GO_MOD.test(path)) {
+    let m = line.match(/^go\s+(\d+\.\d+)/);
+    if (m) {
+      const h = eolHit("go", m[1]);
+      if (h) { h.message += " Note: go.mod's go line is the minimum Go version the module supports, not necessarily the one you build with."; out.push(h); }
+    }
+    m = line.match(/^toolchain\s+go(\d+\.\d+)/);
+    if (m) eol(eolHit("go", m[1]), out);
+  } else if (WORKFLOW.test(path)) {
+    const m = line.match(/\bgo-version:\s*['"]?v?(\d+\.\d+)/);
+    if (m) eol(eolHit("go", m[1]), out);
+  }
+  return out;
+}
+
+const MORE_RULES = [dotnetHits, goHits];
 
 export function moreHits(path, line, text, eolHit) {
   if (COMMENT.test(line)) return [];
