@@ -1,0 +1,714 @@
+{
+  "generated": "2026-12-05T15:16:34.780Z",
+  "wallSeconds": 0,
+  "families": {
+    "dotnet": {
+      "repos": [
+        {
+          "repo": "nightroman/Invoke-Build",
+          "via": "\"<TargetFramework>net6.0</TargetFramework>\" extension:csproj",
+          "newHits": 1,
+          "base": 0,
+          "nu": 1,
+          "rankedFirst": 5,
+          "scannable": 9
+        },
+        {
+          "repo": "microsoft/infersharp",
+          "via": "\"FROM mcr.microsoft.com/dotnet/sdk:6.0\" filename:Dockerfile",
+          "newHits": 6,
+          "base": 0,
+          "nu": 8,
+          "rankedFirst": 6,
+          "scannable": 119
+        },
+        {
+          "repo": "pardeike/Harmony",
+          "via": "\"dotnet-version: 6.0\" path:.github/workflows",
+          "newHits": 8,
+          "base": 0,
+          "nu": 8,
+          "rankedFirst": 29,
+          "scannable": 201
+        },
+        {
+          "repo": "nukata/lisp-in-cs",
+          "via": "\"<TargetFramework>net6.0</TargetFramework>\" extension:csproj",
+          "newHits": 1,
+          "base": 0,
+          "nu": 1,
+          "rankedFirst": 1,
+          "scannable": 4
+        },
+        {
+          "repo": "ixre/cms",
+          "via": "\"FROM mcr.microsoft.com/dotnet/sdk:6.0\" filename:Dockerfile",
+          "newHits": 5,
+          "base": 0,
+          "nu": 5,
+          "rankedFirst": 15,
+          "scannable": 807
+        }
+      ],
+      "queries": [
+        "\"<TargetFramework>net6.0</TargetFramework>\" extension:csproj",
+        "\"FROM mcr.microsoft.com/dotnet/sdk:6.0\" filename:Dockerfile",
+        "\"dotnet-version: 6.0\" path:.github/workflows"
+      ],
+      "newHits": 21,
+      "byTier": {
+        "eol": 21
+      },
+      "byId": {
+        ".NET 6": 14,
+        ".NET 3.0": 1,
+        ".NET 3.1": 1,
+        ".NET 5": 1,
+        ".NET 7": 1,
+        ".NET 8": 1,
+        ".NET 9": 1,
+        ".NET 2.2": 1
+      }
+    },
+    "go": {
+      "repos": [
+        {
+          "repo": "grpc-ecosystem/go-grpc-middleware",
+          "via": "\"go 1.22\" filename:go.mod",
+          "newHits": 2,
+          "base": 0,
+          "nu": 2,
+          "rankedFirst": 6,
+          "scannable": 119
+        },
+        {
+          "repo": "browsh-org/browsh",
+          "via": "\"go-version: 1.21\" path:.github/workflows",
+          "newHits": 2,
+          "base": 1,
+          "nu": 3,
+          "rankedFirst": 5,
+          "scannable": 65
+        },
+        {
+          "repo": "fortio/fortio",
+          "via": "\"toolchain go1.23\" filename:go.mod",
+          "newHits": 0,
+          "base": 0,
+          "nu": 0,
+          "rankedFirst": 8,
+          "scannable": 64
+        },
+        {
+          "repo": "yassinebenaid/bunster",
+          "via": "\"go 1.22\" filename:go.mod",
+          "newHits": 3,
+          "base": 1,
+          "nu": 4,
+          "rankedFirst": 5,
+          "scannable": 122
+        },
+        {
+          "repo": "emicklei/go-restful",
+          "via": "\"go-version: 1.21\" path:.github/workflows",
+          "newHits": 26,
+          "base": 0,
+          "nu": 26,
+          "rankedFirst": 26,
+          "scannable": 107
+        }
+      ],
+      "queries": [
+        "\"go 1.22\" filename:go.mod",
+        "\"go-version: 1.21\" path:.github/workflows",
+        "\"toolchain go1.23\" filename:go.mod"
+      ],
+      "newHits": 33,
+      "byTier": {
+        "eol": 33
+      },
+      "byId": {
+        "Go 1.24": 3,
+        "Go 1.21": 2,
+        "Go 1.22": 1,
+        "Go 1.23": 2,
+        "Go 1.14": 22,
+        "Go 1.19": 1,
+        "Go 1.18": 1,
+        "Go 1.13": 1
+      }
+    },
+    "aws": {
+      "repos": [
+        {
+          "repo": "mapbox/nepomuk",
+          "via": "\"\\\"aws-sdk\\\":\" filename:package.json",
+          "newHits": 0,
+          "base": 0,
+          "nu": 0,
+          "rankedFirst": 3,
+          "scannable": 19
+        },
+        {
+          "repo": "stelligent/dromedary",
+          "via": "\"require('aws-sdk')\" language:JavaScript",
+          "newHits": 3,
+          "base": 0,
+          "nu": 3,
+          "rankedFirst": 3,
+          "scannable": 54
+        },
+        {
+          "repo": "aws-samples/eb-node-express-sample",
+          "via": "\"\\\"aws-sdk\\\":\" filename:package.json",
+          "newHits": 2,
+          "base": 0,
+          "nu": 2,
+          "rankedFirst": 1,
+          "scannable": 4
+        },
+        {
+          "repo": "mapbox/cfn-config",
+          "via": "\"require('aws-sdk')\" language:JavaScript",
+          "newHits": 10,
+          "base": 0,
+          "nu": 10,
+          "rankedFirst": 2,
+          "scannable": 26
+        },
+        {
+          "repo": "sakazuki/step-functions-draw.io",
+          "via": "\"\\\"aws-sdk\\\":\" filename:package.json",
+          "newHits": 2,
+          "base": 0,
+          "nu": 2,
+          "rankedFirst": 1,
+          "scannable": 34
+        }
+      ],
+      "queries": [
+        "\"\\\"aws-sdk\\\":\" filename:package.json",
+        "\"require('aws-sdk')\" language:JavaScript"
+      ],
+      "newHits": 17,
+      "byTier": {
+        "eol": 17
+      },
+      "byId": {
+        "aws-sdk (v2)": 17
+      }
+    },
+    "runners": {
+      "repos": [
+        {
+          "repo": "El-Potato-Slayer/the-next-web-clone",
+          "via": "\"runs-on: ubuntu-18.04\" path:.github/workflows",
+          "newHits": 0,
+          "base": 0,
+          "nu": 0,
+          "rankedFirst": 0,
+          "scannable": 2
+        },
+        {
+          "repo": "cocos2d/cocos2d-x",
+          "via": "\"runs-on: macos-11\" path:.github/workflows",
+          "newHits": 5,
+          "base": 4,
+          "nu": 9,
+          "rankedFirst": 17,
+          "scannable": 166
+        },
+        {
+          "repo": "casadi/casadi",
+          "via": "\"runs-on: windows-2016\" path:.github/workflows",
+          "newHits": 0,
+          "base": 2,
+          "nu": 10,
+          "rankedFirst": 22,
+          "scannable": 648
+        },
+        {
+          "repo": "mysqljs/mysql",
+          "via": "\"runs-on: ubuntu-18.04\" path:.github/workflows",
+          "newHits": 1,
+          "base": 0,
+          "nu": 1,
+          "rankedFirst": 2,
+          "scannable": 272
+        },
+        {
+          "repo": "openscad/openscad",
+          "via": "\"runs-on: macos-11\" path:.github/workflows",
+          "newHits": 0,
+          "base": 0,
+          "nu": 1,
+          "rankedFirst": 19,
+          "scannable": 106
+        }
+      ],
+      "queries": [
+        "\"runs-on: ubuntu-18.04\" path:.github/workflows",
+        "\"runs-on: macos-11\" path:.github/workflows",
+        "\"runs-on: windows-2016\" path:.github/workflows"
+      ],
+      "newHits": 6,
+      "byTier": {
+        "breaks": 6
+      },
+      "byId": {
+        "runs-on: ubuntu-18.04": 2,
+        "runs-on: macos-10.15": 2,
+        "runs-on: macos-11": 2
+      }
+    },
+    "docker": {
+      "repos": [
+        {
+          "repo": "zu1k/book-searcher",
+          "via": "\"FROM debian:bullseye\" filename:Dockerfile",
+          "newHits": 3,
+          "base": 11,
+          "nu": 14,
+          "rankedFirst": 10,
+          "scannable": 78
+        },
+        {
+          "repo": "automl/auto-sklearn",
+          "via": "\"FROM ubuntu:20.04\" filename:Dockerfile",
+          "newHits": 1,
+          "base": 9,
+          "nu": 10,
+          "rankedFirst": 20,
+          "scannable": 434
+        },
+        {
+          "repo": "botpress/botpress",
+          "via": "\"FROM node\" \"bullseye\" filename:Dockerfile",
+          "newHits": 4,
+          "base": 88,
+          "nu": 92,
+          "rankedFirst": 178,
+          "scannable": 3411
+        },
+        {
+          "repo": "RedisJSON/RedisJSON",
+          "via": "\"FROM amazonlinux:2\" filename:Dockerfile",
+          "newHits": 9,
+          "base": 0,
+          "nu": 9,
+          "rankedFirst": 66,
+          "scannable": 337
+        },
+        {
+          "repo": "Dusk-Labs/dim",
+          "via": "\"FROM debian:bullseye\" filename:Dockerfile",
+          "newHits": 6,
+          "base": 15,
+          "nu": 21,
+          "rankedFirst": 9,
+          "scannable": 339
+        }
+      ],
+      "queries": [
+        "\"FROM debian:bullseye\" filename:Dockerfile",
+        "\"FROM ubuntu:20.04\" filename:Dockerfile",
+        "\"FROM node\" \"bullseye\" filename:Dockerfile",
+        "\"FROM amazonlinux:2\" filename:Dockerfile"
+      ],
+      "newHits": 23,
+      "byTier": {
+        "eol": 23
+      },
+      "byId": {
+        "Debian 11 (bullseye)": 18,
+        "Ubuntu 20.04": 2,
+        "Amazon Linux 2": 1,
+        "Ubuntu 18.04": 1,
+        "Ubuntu 22.04": 1
+      }
+    },
+    "k8s": {
+      "repos": [
+        {
+          "repo": "mpromonet/webrtc-streamer",
+          "via": "\"apiVersion: extensions/v1beta1\" \"kind: Ingress\" language:YAML",
+          "newHits": 1,
+          "base": 0,
+          "nu": 1,
+          "rankedFirst": 16,
+          "scannable": 35
+        },
+        {
+          "repo": "motiv-labs/janus",
+          "via": "\"apiVersion: policy/v1beta1\" language:YAML",
+          "newHits": 2,
+          "base": 2,
+          "nu": 7,
+          "rankedFirst": 6,
+          "scannable": 239
+        },
+        {
+          "repo": "GoogleCloudPlatform/professional-services",
+          "via": "\"apiVersion: batch/v1beta1\" language:YAML",
+          "newHits": 1,
+          "base": 45,
+          "nu": 47,
+          "rankedFirst": 23,
+          "scannable": 301
+        },
+        {
+          "repo": "boz/kail",
+          "via": "\"apiVersion: extensions/v1beta1\" \"kind: Ingress\" language:YAML",
+          "newHits": 8,
+          "base": 0,
+          "nu": 10,
+          "rankedFirst": 4,
+          "scannable": 28
+        },
+        {
+          "repo": "jpetazzo/container.training",
+          "via": "\"apiVersion: policy/v1beta1\" language:YAML",
+          "newHits": 17,
+          "base": 1,
+          "nu": 18,
+          "rankedFirst": 155,
+          "scannable": 395
+        }
+      ],
+      "queries": [
+        "\"apiVersion: extensions/v1beta1\" \"kind: Ingress\" language:YAML",
+        "\"apiVersion: policy/v1beta1\" language:YAML",
+        "\"apiVersion: batch/v1beta1\" language:YAML"
+      ],
+      "newHits": 29,
+      "byTier": {
+        "eol": 29
+      },
+      "byId": {
+        "extensions/v1beta1 Ingress": 4,
+        "policy/v1beta1 PodDisruptionBudget": 1,
+        "apiextensions.k8s.io/v1beta1 CustomResourceDefinition": 10,
+        "extensions/v1beta1 ReplicaSet": 3,
+        "apps/v1beta2 Deployment": 1,
+        "apps/v1beta1 Deployment": 2,
+        "networking.k8s.io/v1beta1 Ingress": 2,
+        "admissionregistration.k8s.io/v1beta1 ValidatingWebhookConfiguration": 1,
+        "storage.k8s.io/v1beta1 CSIDriver": 1,
+        "storage.k8s.io/v1beta1 StorageClass": 2,
+        "policy/v1beta1 PodSecurityPolicy": 2
+      }
+    },
+    "frameworks": {
+      "repos": [
+        {
+          "repo": "highcharts/highcharts-angular",
+          "via": "\"\\\"@angular/core\\\": \\\"^19\" filename:package.json",
+          "newHits": 1,
+          "base": 0,
+          "nu": 1,
+          "rankedFirst": 4,
+          "scannable": 49
+        },
+        {
+          "repo": "microsoft/playwright-pytest",
+          "via": "\"Django==4.2\" filename:requirements.txt",
+          "newHits": 0,
+          "base": 1,
+          "nu": 1,
+          "rankedFirst": 8,
+          "scannable": 24
+        },
+        {
+          "repo": "roytuts/spring-batch",
+          "via": "\"spring-boot-starter-parent\" \"3.5\" filename:pom.xml",
+          "newHits": 0,
+          "base": 0,
+          "nu": 0,
+          "rankedFirst": 7,
+          "scannable": 51
+        },
+        {
+          "repo": "zendesk/arturo",
+          "via": "\"rails (8.0\" filename:Gemfile.lock",
+          "newHits": 1,
+          "base": 1,
+          "nu": 2,
+          "rankedFirst": 6,
+          "scannable": 66
+        },
+        {
+          "repo": "Broadcom/bdc-walkthrough",
+          "via": "\"\\\"@angular/core\\\": \\\"^19\" filename:package.json",
+          "newHits": 1,
+          "base": 0,
+          "nu": 1,
+          "rankedFirst": 2,
+          "scannable": 38
+        }
+      ],
+      "queries": [
+        "\"\\\"@angular/core\\\": \\\"^19\" filename:package.json",
+        "\"Django==4.2\" filename:requirements.txt",
+        "\"spring-boot-starter-parent\" \"3.5\" filename:pom.xml",
+        "\"rails (8.0\" filename:Gemfile.lock"
+      ],
+      "newHits": 3,
+      "byTier": {
+        "eol": 3
+      },
+      "byId": {
+        "Angular 19": 2,
+        "Rails 7.2": 1
+      }
+    },
+    "decl": {
+      "repos": [
+        {
+          "repo": "uku/Unblock-Youku",
+          "via": "\"\\\"node\\\": \\\"18.x\\\"\" filename:package.json",
+          "newHits": 1,
+          "base": 2,
+          "nu": 3,
+          "rankedFirst": 3,
+          "scannable": 39
+        },
+        {
+          "repo": "buttplugio/awesome-buttplug",
+          "via": "NODE_VERSION filename:netlify.toml",
+          "newHits": 1,
+          "base": 0,
+          "nu": 1,
+          "rankedFirst": 2,
+          "scannable": 32
+        },
+        {
+          "repo": "PHPAuth/PHPAuth",
+          "via": "\"\\\"php\\\": \\\"^7.4\\\"\" filename:composer.json",
+          "newHits": 1,
+          "base": 0,
+          "nu": 1,
+          "rankedFirst": 1,
+          "scannable": 48
+        },
+        {
+          "repo": "typesense/showcase-recipe-search",
+          "via": "\"ruby \\\"2.7\" filename:Gemfile",
+          "newHits": 1,
+          "base": 2,
+          "nu": 3,
+          "rankedFirst": 5,
+          "scannable": 12
+        },
+        {
+          "repo": "fixie-ai/ai-jsx",
+          "via": "\"\\\"node\\\": \\\"18.x\\\"\" filename:package.json",
+          "newHits": 1,
+          "base": 5,
+          "nu": 6,
+          "rankedFirst": 20,
+          "scannable": 298
+        }
+      ],
+      "queries": [
+        "\"\\\"node\\\": \\\"18.x\\\"\" filename:package.json",
+        "NODE_VERSION filename:netlify.toml",
+        "\"\\\"php\\\": \\\"^7.4\\\"\" filename:composer.json",
+        "\"ruby \\\"2.7\" filename:Gemfile"
+      ],
+      "newHits": 5,
+      "byTier": {
+        "eol": 5
+      },
+      "byId": {
+        "Node.js 18": 2,
+        "Node.js 22": 1,
+        "PHP 7.4": 1,
+        "Ruby 2.7": 1
+      }
+    },
+    "maps": {
+      "repos": [
+        {
+          "repo": "RocketMap/RocketMap",
+          "via": "\"google.maps.visualization.HeatmapLayer\"",
+          "newHits": 1,
+          "base": 2,
+          "nu": 3,
+          "rankedFirst": 4,
+          "scannable": 60
+        },
+        {
+          "repo": "tomchentw/react-google-maps",
+          "via": "\"google.maps.drawing.DrawingManager\"",
+          "newHits": 21,
+          "base": 0,
+          "nu": 21,
+          "rankedFirst": 1,
+          "scannable": 93
+        },
+        {
+          "repo": "mapsplugin/cordova-plugin-googlemaps",
+          "via": "\"google.maps.KmlLayer\"",
+          "newHits": 0,
+          "base": 0,
+          "nu": 0,
+          "rankedFirst": 2,
+          "scannable": 108
+        },
+        {
+          "repo": "fullstackreact/google-maps-react",
+          "via": "\"google.maps.visualization.HeatmapLayer\"",
+          "newHits": 1,
+          "base": 3,
+          "nu": 4,
+          "rankedFirst": 2,
+          "scannable": 42
+        },
+        {
+          "repo": "mysociety/fixmystreet",
+          "via": "\"google.maps.KmlLayer\"",
+          "newHits": 1,
+          "base": 1,
+          "nu": 3,
+          "rankedFirst": 9,
+          "scannable": 184
+        }
+      ],
+      "queries": [
+        "\"google.maps.visualization.HeatmapLayer\"",
+        "\"google.maps.drawing.DrawingManager\"",
+        "\"google.maps.KmlLayer\""
+      ],
+      "newHits": 24,
+      "byTier": {
+        "breaks": 24
+      },
+      "byId": {
+        "Maps JavaScript API Heatmap Layer": 8,
+        "Maps JavaScript API Drawing Library": 9,
+        "Maps JavaScript API KmlLayer": 7
+      }
+    },
+    "java": {
+      "repos": [
+        {
+          "repo": "yacy/yacy_search_server",
+          "via": "\"FROM eclipse-temurin:24\" filename:Dockerfile",
+          "newHits": 2,
+          "base": 0,
+          "nu": 3,
+          "rankedFirst": 25,
+          "scannable": 1233
+        },
+        {
+          "repo": "oracle/docker-images",
+          "via": "\"container-registry.oracle.com/java/jdk\" filename:Dockerfile",
+          "newHits": 1,
+          "base": 0,
+          "nu": 1,
+          "rankedFirst": 277,
+          "scannable": 479
+        },
+        {
+          "repo": "JDatePicker/JDatePicker",
+          "via": "\"-oracle\" filename:.sdkmanrc",
+          "newHits": 1,
+          "base": 0,
+          "nu": 1,
+          "rankedFirst": 4,
+          "scannable": 54
+        },
+        {
+          "repo": "slackhq/astra",
+          "via": "\"FROM eclipse-temurin:24\" filename:Dockerfile",
+          "newHits": 1,
+          "base": 1,
+          "nu": 3,
+          "rankedFirst": 11,
+          "scannable": 357
+        },
+        {
+          "repo": "Minds/mobile-native",
+          "via": "\"-oracle\" filename:.sdkmanrc",
+          "newHits": 0,
+          "base": 3,
+          "nu": 4,
+          "rankedFirst": 8,
+          "scannable": 1407
+        }
+      ],
+      "queries": [
+        "\"FROM eclipse-temurin:24\" filename:Dockerfile",
+        "\"container-registry.oracle.com/java/jdk\" filename:Dockerfile",
+        "\"-oracle\" filename:.sdkmanrc"
+      ],
+      "newHits": 5,
+      "byTier": {
+        "eol": 5
+      },
+      "byId": {
+        "Temurin 24": 3,
+        "Oracle JDK 17": 2
+      }
+    }
+  },
+  "prevalence": {
+    "MCG-NJU/VideoChat3": {
+      "skipped": "clone failed: Command failed: git clone --depth 1 https://github.com/MCG-NJU/VideoChat3 E:\\Hackathons\\accelerate-me\\specfaro-scan-coverage\\eval-coverage\\work\\MCG-NJU__VideoChat3\nCloning into 'E:\\Hackathons\\accelera"
+    },
+    "google/adk-js": {
+      "byFamily": {
+        "go": 3
+      },
+      "newHits": 3,
+      "rankedFirst": 32,
+      "scannable": 1394
+    },
+    "Azure-Samples/azure-openai-chat-frontend": {
+      "byFamily": {},
+      "newHits": 0,
+      "rankedFirst": 3,
+      "scannable": 46
+    },
+    "cortexkit/antigravity-auth": {
+      "byFamily": {},
+      "newHits": 0,
+      "rankedFirst": 13,
+      "scannable": 1452
+    },
+    "VeriTeknik/pluggedin-app": {
+      "byFamily": {},
+      "newHits": 0,
+      "rankedFirst": 8,
+      "scannable": 1425
+    },
+    "dctanner/jelly": {
+      "byFamily": {},
+      "newHits": 0,
+      "rankedFirst": 1,
+      "scannable": 324
+    },
+    "udecode/plate": {
+      "byFamily": {},
+      "newHits": 0,
+      "rankedFirst": 28,
+      "scannable": 5244
+    },
+    "prismatic-io/components": {
+      "byFamily": {},
+      "newHits": 0,
+      "rankedFirst": 181,
+      "scannable": 15136
+    },
+    "Twigpine/openclaude": {
+      "byFamily": {},
+      "newHits": 0,
+      "rankedFirst": 12,
+      "scannable": 3666
+    },
+    "braintrustdata/braintrust-sdk-javascript": {
+      "skipped": "clone failed: Command failed: git clone --depth 1 https://github.com/braintrustdata/braintrust-sdk-javascript E:\\Hackathons\\accelerate-me\\specfaro-scan-coverage\\eval-coverage\\work\\braintrustdata__braintrust-sdk-jav"
+    }
+  },
+  "others": []
+}
